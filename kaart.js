@@ -116,8 +116,9 @@
   function panel() {
     var P = $('panel'); if (!P) return;
     if (!S.gestart) {
-      P.innerHTML = '<h2>Klaar om te beginnen?</h2><p class="intro">Je maakt de kaart van de Koude Oorlog in drie rondes.</p><ul class="rondes"><li><span>Ronde 1</span>Zet bij elk punt de plaats, het jaartal en de gebeurtenis.</li><li><span>Ronde 2</span>Kies waarom het gebeurde en wat het gevolg was.</li><li><span>Ronde 3</span>Wat je nog niet hoorde: nieuwe feitjes.</li></ul><p class="tijdmelding"><b>Let op: zodra je op Start drukt, loopt de tijd.</b> Hoe sneller je een punt goed hebt, hoe meer punten je krijgt.</p><button class="go" id="startbtn" type="button">Start en zet de tijd aan</button>';
-      $('startbtn').onclick = startNu; return;
+      P.innerHTML = '<h2>Klaar om te beginnen?</h2><p class="intro">Je maakt de kaart van de Koude Oorlog in drie rondes.</p><ul class="rondes"><li><span>Ronde 1</span>Zet bij elk punt de plaats, het jaartal en de gebeurtenis.</li><li><span>Ronde 2</span>Kies waarom het gebeurde en wat het gevolg was.</li><li><span>Ronde 3</span>Wat je nog niet hoorde: nieuwe feitjes.</li></ul><label class="v" for="naam">Je naam<input id="naam" type="text" maxlength="40" autocomplete="name" placeholder="Voornaam en achternaam" value="' + esc(S.naam) + '"></label><p class="tijdmelding"><b>Let op: zodra je op Start drukt, loopt de tijd.</b> Hoe sneller je een punt goed hebt, hoe meer punten je krijgt.</p><button class="go" id="startbtn" type="button">Start en zet de tijd aan</button><p class="hint" style="font-size:14px">Je naam komt in de bestandsnaam van je kaart en je score.</p>';
+      var kl = function () { S.naam = $('naam').value.trim(); $('startbtn').disabled = S.naam.length < 2; };
+      $('naam').oninput = kl; kl(); $('startbtn').onclick = startNu; return;
     }
     if (S.eind) { resultaat(P); return; }
     var r = S.ronde;
@@ -234,20 +235,17 @@
 
   /* ---------- download van de kaart ---------- */
   function dlHtml(rondes) {
-    var h = '<div class="dl"><label for="naam">Je naam</label><input id="naam" type="text" maxlength="40" autocomplete="name" value="' + esc(S.naam) + '">';
+    var h = '<div class="dl"><p>Gedownload als ' + esc(S.naam) + '.</p>';
     if (gedaan(1) === 8) h += '<button class="go" id="dlk" type="button">Download je kaart (plaatje)</button>';
     rondes.forEach(function (r) { h += '<button class="go" id="dls' + r + '" type="button">Download je score van ronde ' + r + ' (A4)</button>'; });
-    return h + '<p>Zet je kaart in Teams in de map De wereld van de Koude Oorlog.</p><p class="msg" id="dlmsg" aria-live="polite"></p></div>';
+    return h + '<p>Zet je kaart in Teams in de map De wereld van de Koude Oorlog. Je naam staat in de bestandsnaam.</p><p class="msg" id="dlmsg" aria-live="polite"></p></div>';
   }
   function dlBind() {
-    if (!$('naam')) return;
-    $('naam').oninput = function (e) { S.naam = e.target.value; };
     function knop(id, werk) {
       var b = $(id); if (!b) return;
       b.onclick = function () {
-        var m = $('dlmsg'), naam = $('naam').value.trim();
-        if (!naam) { m.textContent = 'Vul eerst je naam in.'; m.className = 'msg bad'; return; }
-        S.naam = naam; m.textContent = 'Bezig met maken...'; m.className = 'msg';
+        var m = $('dlmsg'), naam = S.naam;
+        m.textContent = 'Bezig met maken...'; m.className = 'msg';
         werk(naam, function (ok) { m.textContent = ok ? 'Klaar. Kijk in je downloads.' : 'Het maken lukte niet. Probeer het opnieuw.'; m.className = 'msg ' + (ok ? 'ok' : 'bad'); });
       };
     }
@@ -366,7 +364,7 @@
   }
 
   /* ---------- opbouw van de pagina ---------- */
-  function startNu() { S.gestart = true; S.t0 = Date.now(); $('mapbox').classList.remove('wacht'); stats(); panel(); clearInterval(tick); tick = setInterval(stats, 1000); }
+  function startNu() { if (!S.naam || S.naam.length < 2) return; S.gestart = true; S.t0 = Date.now(); $('mapbox').classList.remove('wacht'); stats(); panel(); clearInterval(tick); tick = setInterval(stats, 1000); }
   function begin() {
     clearInterval(tick);
     app.innerHTML =
