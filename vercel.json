@@ -231,6 +231,10 @@
       "destination": "/oefenen-koude-oorlog"
     },
     {
+      "source": "/koude-oorlog/kaart",
+      "destination": "/kaart"
+    },
+    {
       "source": "/koude-oorlog/tijdlijn",
       "destination": "/tijdlijn"
     },
