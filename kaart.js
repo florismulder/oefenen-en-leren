@@ -7,7 +7,7 @@
   var VB = { w: [0, 0, 1800, 937], e: [880, 238, 200, 104] };
   var EU = [2, 5, 6, 8];
   var S, tick = null, vb = VB.w.slice();
-  var MAPSRC = window.KAART_IMG || '/kaart-wereld.jpg', LOGOSRC = window.KAART_LOGO || '/logo-ma.jpg';
+  var MAPSRC = window.KAART_IMG || '/kaart-wereld.jpg', LOGOSRC = window.KAART_LOGO || '/logo-ma.jpg', EUSRC = window.KAART_EU || '/kaart-europa.jpg';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function shuf(a) { return a.map(function (v) { return [Math.random(), v]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; }); }
@@ -65,6 +65,7 @@
   function draw() {
     var svg = $('svg'), layer = $('layer'); if (!svg) return;
     svg.setAttribute('viewBox', vb.join(' '));
+    if ($('euimg')) $('euimg').style.display = vb[2] < 1000 ? '' : 'none';
     var u = vb[2] / px();
     layer.innerHTML = '';
     K.punten.forEach(function (p) { if (S.zoom === 'e' || EU.indexOf(p.id) < 0) dotFor(layer, p, u); });
@@ -80,7 +81,7 @@
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom('e'); } });
     }
   }
-  function zoom(k) { S.zoom = k; vb = VB[k].slice(); $('zw').setAttribute('aria-pressed', k === 'w'); $('ze').setAttribute('aria-pressed', k === 'e'); draw(); }
+  function zoom(k) { S.zoom = k; vb = VB[k].slice(); if ($('euimg')) $('euimg').style.display = k === 'e' ? '' : 'none'; $('zw').setAttribute('aria-pressed', k === 'w'); $('ze').setAttribute('aria-pressed', k === 'e'); draw(); }
 
   /* ---------- tijd en score ---------- */
   function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -207,7 +208,7 @@
     var volgende = r === 1 ? 'Start ronde 2: waarom en gevolg' : 'Start ronde 3: wat je nog niet hoorde';
     P.innerHTML = '<h2>Ronde ' + r + ' klaar</h2><p class="hint">Je hebt ' + somRonde(r) + ' punten in deze ronde. Totaal: ' + S.score + '.</p>' +
       '<button class="go" id="vol">' + volgende + '</button>' + dlHtml([r]) + '<button class="go licht" id="stop">Stop en bekijk je resultaat</button>';
-    $('vol').onclick = function () { S.ronde = r + 1; S.sel = null; if (r === 1) zoom('w'); draw(); stats(); panel(); };
+    $('vol').onclick = function () { S.ronde = r + 1; S.sel = null; zoom('w'); draw(); stats(); panel(); };
     $('stop').onclick = eind;
     dlBind();
   }
@@ -372,7 +373,7 @@
       '<div class="stats"><div class="stat"><b id="time">0:00</b><span>Tijd</span></div><div class="stat"><b id="ronde">1 van 3</b><span>Ronde</span></div><div class="stat"><b id="done">0 / 8</b><span>Punten klaar</span></div><div class="stat"><b id="score">0</b><span>Score</span></div><div class="stat"><b id="beste">0</b><span>Beste</span></div></div></div>' +
       '<p class="laptop"><b>Gebruik een laptop.</b> Dan zie je de kaart groot en werkt het downloaden goed.</p>' +
       '<div class="main"><div><div class="mapbox' + (S.gestart ? '' : ' wacht') + '" id="mapbox">' +
-      '<svg id="svg" viewBox="0 0 1800 937" role="img" aria-label="Wereldkaart van 1975 met genummerde punten"><image href="' + MAPSRC + '" x="0" y="0" width="1800" height="937"/><g id="layer"></g></svg>' +
+      '<svg id="svg" viewBox="0 0 1800 937" role="img" aria-label="Wereldkaart van 1975 met genummerde punten"><image href="' + MAPSRC + '" x="0" y="0" width="1800" height="937"/><image id="euimg" href="' + EUSRC + '" x="879.736" y="237.578" width="200.543" height="104.813" style="display:none"/><g id="layer"></g></svg>' +
       '<div class="tools"><button class="tbtn" id="zw" aria-pressed="true" type="button">Hele wereld</button><button class="tbtn" id="ze" aria-pressed="false" type="button">Zoom op Europa</button></div>' +
       '</div>' +
       '<div class="legenda"><span>Groen: ronde 1 klaar</span><span>Gouden ring: ronde 2 klaar</span><span>Ster: ronde 3</span></div>' +
