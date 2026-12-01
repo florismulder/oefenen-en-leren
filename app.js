@@ -108,7 +108,7 @@ function viewVakken() {
   const tegels = PORTAAL.map(t => t.soon
     ? `<div class="vak-tegel soon" aria-disabled="true"><span class="vi" aria-hidden="true">${t.nr}</span><b>${esc(t.naam)}</b><span>${esc(t.tekst)}</span></div>`
     : `<button class="vak-tegel" data-v="${t.k}" type="button"><span class="vi" aria-hidden="true">${t.nr}</span><b>${esc(VAKKEN[t.k].naam)}</b><span>${esc(VAKKEN[t.k].tekst)}</span></button>`).join('');
-  render(`<header class="portal-kop"><div class="portal-in"><img class="portal-logo" src="logo-ma-wit.png" alt="Mediacollege Amsterdam"><p class="portal-label">Oefenen is leuk</p><h1>Kies je vak</h1><p class="portal-sub">Kies eerst het vak waar je mee wilt leren of oefenen.</p></div></header>
+  render(`<header class="portal-kop"><div class="portal-in"><img class="portal-logo" src="logo-ma-wit.png" alt="Mediacollege Amsterdam"><div class="portal-tekst"><p class="portal-label">Oefenen is leuk</p><h1>Kies je vak</h1><p class="portal-sub">Kies eerst het vak waar je mee wilt leren of oefenen.</p></div></div></header>
     <main class="portal-in portal-main"><div class="vakken">${tegels}</div>
     <section class="portal-quiz"><h2 class="groep-kop"><span class="tag">Live in de klas</span><small>Doe mee met je telefoon.</small></h2>
     <button class="game" id="live-quiz" type="button"><span class="gi" aria-hidden="true">QUIZ</span><span class="gt"><b>Live quiz</b><span class="gx">Speel mee met de hele klas op je telefoon. Vul de pincode in die je docent op het scherm laat zien.</span></span></button></section></main>`);

@@ -455,32 +455,33 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
 /* ---------- Portal: eerste pagina in de stijl van Mediacollege Amsterdam ---------- */
 .wrap.portal { max-width: none; padding: 0; margin: 0; }
 .portal .portal-in { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
-.portal-kop { background: #FF00E7; color: #fff; padding: 28px 0 44px; }
-.portal-logo { display: block; width: 210px; height: auto; margin-bottom: 40px; }
-.portal-label { font-family: var(--mono); font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 10px; color: #fff; }
-.portal-kop h1 { color: #fff; font-size: clamp(44px, 8vw, 80px); line-height: .95; letter-spacing: -1.5px; margin: 0 0 14px; }
-.portal-sub { color: #fff; font-size: 20px; margin: 0; }
-.portal .portal-main { padding-top: 32px; padding-bottom: 56px; }
+.portal-kop { background: #FF00E7; color: #fff; padding: 18px 0; }
+.portal-kop .portal-in { display: flex; align-items: center; gap: 28px; }
+.portal-logo { display: block; width: 150px; height: auto; flex: none; }
+.portal-tekst { border-left: 2px solid #fff; padding-left: 28px; }
+.portal-label { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 4px; color: #fff; }
+.portal-kop h1 { color: #fff; font-size: 38px; line-height: 1; letter-spacing: -.5px; margin: 0; }
+.portal-sub { color: #fff; font-size: 16px; margin: 6px 0 0; }
+.portal .portal-main { padding-top: 28px; padding-bottom: 48px; }
 .portal .vakken { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 0; }
-.portal .vak-tegel { background: #FF00E7; color: #fff; min-height: 230px; padding: 28px; text-align: left; align-items: flex-start; justify-content: flex-end; border: 2px solid #FF00E7; }
-.portal .vak-tegel .vi { background: transparent; border: 2px solid #fff; color: #fff; top: 28px; left: 28px; padding: 3px 10px; }
-.portal .vak-tegel b { font-size: clamp(30px, 4.4vw, 44px); color: #fff; }
-.portal .vak-tegel span:last-child { color: #fff; font-size: 18px; }
-.portal .vak-tegel::after { color: #fff; top: 20px; right: 28px; }
-.portal .vak-tegel:hover { background: #fff; color: #FF00E7; }
-.portal .vak-tegel:hover b, .portal .vak-tegel:hover span:last-child, .portal .vak-tegel:hover::after { color: #FF00E7; }
-.portal .vak-tegel:hover .vi { border-color: #FF00E7; color: #FF00E7; }
-.portal .vak-tegel[data-v="politiek"] .vi { background: transparent; }
-.portal .vak-tegel.soon { background: #fff; border: 2px dashed var(--line-strong); color: var(--ink); cursor: default; }
+.portal .vak-tegel { background: #fff; color: var(--ink); min-height: 170px; padding: 24px; text-align: left; align-items: flex-start; justify-content: flex-end; border: 2px solid #FF00E7; gap: 4px; }
+.portal .vak-tegel .vi { background: #FF00E7; border: 0; color: #fff; top: 24px; left: 24px; padding: 4px 10px; }
+.portal .vak-tegel b { font-size: clamp(26px, 3.6vw, 36px); color: var(--ink); }
+.portal .vak-tegel span:last-child { color: var(--muted); font-size: 17px; }
+.portal .vak-tegel::after { color: #FF00E7; top: 16px; right: 24px; font-size: 34px; }
+.portal .vak-tegel:hover { background: #FF00E7; color: #fff; }
+.portal .vak-tegel:hover b, .portal .vak-tegel:hover span:last-child, .portal .vak-tegel:hover::after { color: #fff; }
+.portal .vak-tegel:hover .vi { background: #fff; color: #FF00E7; }
+.portal .vak-tegel[data-v="politiek"] .vi { background: #FF00E7; }
+.portal .vak-tegel.soon { background: transparent; border: 2px dashed var(--line-strong); color: var(--ink); cursor: default; }
 .portal .vak-tegel.soon::after { content: ""; }
-.portal .vak-tegel.soon b { color: var(--ink); }
-.portal .vak-tegel.soon span:last-child { color: var(--muted); }
-.portal .vak-tegel.soon .vi { border-color: var(--line-strong); color: var(--muted); }
-.portal .vak-tegel.soon:hover { background: #fff; color: var(--ink); }
-.portal .vak-tegel.soon:hover b { color: var(--ink); }
+.portal .vak-tegel.soon b { color: var(--muted); }
+.portal .vak-tegel.soon .vi { background: transparent; border: 2px solid var(--line-strong); color: var(--muted); padding: 2px 8px; }
+.portal .vak-tegel.soon:hover { background: transparent; }
+.portal .vak-tegel.soon:hover b { color: var(--muted); }
 .portal .vak-tegel.soon:hover span:last-child { color: var(--muted); }
-.portal .vak-tegel.soon:hover .vi { border-color: var(--line-strong); color: var(--muted); }
-.portal-quiz { margin-top: 32px; }
+.portal .vak-tegel.soon:hover .vi { background: transparent; color: var(--muted); }
+.portal-quiz { margin-top: 28px; }
 .portal-quiz .groep-kop .tag { background: #FF00E7; color: #fff; }
 .portal-quiz .game { width: 100%; background: #fff; border: 2px solid #FF00E7; padding: 22px 64px 22px 24px; }
 .portal-quiz .game::after { color: #FF00E7; }
@@ -488,12 +489,15 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
 .portal-quiz .game:hover .gx, .portal-quiz .game:hover::after { color: #fff; }
 .portal-quiz .game:hover .gi { background: #fff; color: #FF00E7; }
 @media (max-width: 640px) {
-  .portal-kop { padding: 20px 0 32px; }
-  .portal-logo { width: 150px; margin-bottom: 28px; }
-  .portal-sub { font-size: 17px; }
-  .portal .vakken { grid-template-columns: 1fr; }
-  .portal .vak-tegel { min-height: 150px; padding: 20px; justify-content: flex-start; }
-  .portal .vak-tegel .vi { position: static; margin-bottom: 22px; }
-  .portal .vak-tegel::after { top: 14px; right: 20px; }
-  .portal .vak-tegel b { font-size: 32px; }
+  .portal-kop { padding: 14px 0; }
+  .portal-kop .portal-in { gap: 16px; }
+  .portal-logo { width: 96px; }
+  .portal-tekst { padding-left: 16px; }
+  .portal-kop h1 { font-size: 28px; }
+  .portal-sub { font-size: 14px; }
+  .portal .vakken { grid-template-columns: 1fr; gap: 12px; }
+  .portal .vak-tegel { min-height: 120px; padding: 18px; justify-content: flex-start; }
+  .portal .vak-tegel .vi { position: static; margin-bottom: 14px; }
+  .portal .vak-tegel::after { top: 12px; right: 18px; }
+  .portal .vak-tegel b { font-size: 28px; }
 }
