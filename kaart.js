@@ -371,7 +371,7 @@
     app.innerHTML =
       '<div class="bar"><div><span class="tag">Geschiedenis</span><h1>Kaart van de Koude Oorlog</h1></div>' +
       '<div class="stats"><div class="stat"><b id="time">0:00</b><span>Tijd</span></div><div class="stat"><b id="ronde">1 van 3</b><span>Ronde</span></div><div class="stat"><b id="done">0 / 8</b><span>Punten klaar</span></div><div class="stat"><b id="score">0</b><span>Score</span></div><div class="stat"><b id="beste">0</b><span>Beste</span></div></div></div>' +
-      '<p class="laptop"><b>Gebruik een laptop.</b> Dan zie je de kaart groot en werkt het downloaden goed.</p>' +
+      '<div class="waarschuw"><b>Gebruik een computer of laptop.</b> Op een telefoon is de kaart te klein en werkt het downloaden niet goed. Pak je laptop erbij voordat je begint.</div>' +
       '<div class="main"><div><div class="mapbox' + (S.gestart ? '' : ' wacht') + '" id="mapbox">' +
       '<svg id="svg" viewBox="0 0 1800 937" role="img" aria-label="Wereldkaart van 1975 met genummerde punten"><image href="' + MAPSRC + '" x="0" y="0" width="1800" height="937"/><image id="euimg" href="' + EUSRC + '" x="879.736" y="237.578" width="200.543" height="104.813" style="display:none"/><g id="layer"></g></svg>' +
       '<div class="tools"><button class="tbtn" id="zw" aria-pressed="true" type="button">Hele wereld</button><button class="tbtn" id="ze" aria-pressed="false" type="button">Zoom op Europa</button></div>' +
