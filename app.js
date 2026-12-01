@@ -43,7 +43,7 @@ function clearTimers() {
 }
 function render(html) {
   clearTimers();
-  app.className = inMenu ? 'wrap menu' + (menuVak === 'politiek' ? ' pol' : '') : 'wrap';
+  app.className = inMenu ? 'wrap menu' + (menuVak === 'politiek' ? ' pol' : '') + (menuVak ? '' : ' portal') : 'wrap';
   app.innerHTML = html;
   window.scrollTo(0, 0);
 }
@@ -67,6 +67,12 @@ const VAKKEN = {
   geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [] },
   politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [] }
 };
+const PORTAAL = [
+  { k: 'geschiedenis', nr: '01' },
+  { k: 'politiek', nr: '02' },
+  { naam: 'KD Fotografie', tekst: 'Komt later', nr: '03', soon: true },
+  { naam: 'SLB MR25A', tekst: 'Komt later', nr: '04', soon: true }
+];
 let menuVak = null;
 const groep = (t, u, html) => html ? `<section class="groep"><h2 class="groep-kop"><span class="tag">${t}</span><small>${u}</small></h2><div class="games">${html}</div></section>` : '';
 function viewMenu(kies) {
@@ -99,12 +105,14 @@ function viewMenu(kies) {
   });
 }
 function viewVakken() {
-  render(header() + `<main><h1>Kies je vak</h1>
-    <p>Kies eerst het vak waar je mee wilt leren of oefenen.</p>
-    <div class="vakken">${Object.keys(VAKKEN).map(k => `<button class="vak-tegel" data-v="${k}" type="button">
-      <span class="vi" aria-hidden="true">${VAKKEN[k].icon}</span><b>${esc(VAKKEN[k].naam)}</b><span>${esc(VAKKEN[k].tekst)}</span></button>`).join('')}</div>
-    ${groep('Live in de klas', 'Doe mee met je telefoon.', `<button class="game" id="live-quiz" type="button" style="grid-column:1/-1;width:100%"><span class="gi" aria-hidden="true">QUIZ</span><span class="gt"><b>Live quiz</b><span class="gx">Speel mee met de hele klas op je telefoon. Vul de pincode in die je docent op het scherm laat zien.</span></span></button>`)}</main>`);
-  app.querySelectorAll('.vak-tegel').forEach(b => b.onclick = () => viewMenu(b.dataset.v));
+  const tegels = PORTAAL.map(t => t.soon
+    ? `<div class="vak-tegel soon" aria-disabled="true"><span class="vi" aria-hidden="true">${t.nr}</span><b>${esc(t.naam)}</b><span>${esc(t.tekst)}</span></div>`
+    : `<button class="vak-tegel" data-v="${t.k}" type="button"><span class="vi" aria-hidden="true">${t.nr}</span><b>${esc(VAKKEN[t.k].naam)}</b><span>${esc(VAKKEN[t.k].tekst)}</span></button>`).join('');
+  render(`<header class="portal-kop"><div class="portal-in"><img class="portal-logo" src="logo-ma-wit.png" alt="Mediacollege Amsterdam"><div class="portal-tekst"><p class="portal-label">Oefenen is leuk</p><h1>Kies je vak</h1></div></div></header>
+    <main class="portal-in portal-main"><div class="vakken">${tegels}</div>
+    <section class="portal-quiz"><h2 class="groep-kop"><span class="tag">Live in de klas</span><small>Doe mee met je telefoon.</small></h2>
+    <button class="game" id="live-quiz" type="button"><span class="gi" aria-hidden="true">QUIZ</span><span class="gt"><b>Live quiz</b><span class="gx">Speel mee met de hele klas op je telefoon. Vul de pincode in die je docent op het scherm laat zien.</span></span></button></section></main>`);
+  app.querySelectorAll('.vak-tegel[data-v]').forEach(b => b.onclick = () => viewMenu(b.dataset.v));
   const q = app.querySelector('#live-quiz');
   if (q) q.onclick = () => { location.href = 'quiz'; };
 }
