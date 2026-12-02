@@ -125,7 +125,38 @@ function viewHome(sets, spellen) {
 /* ---------- Set bewerken ---------- */
 function leegeVraag() { return { vraag: '', opties: ['', '', '', ''], juist: null, dubbel: false, tijd: 15 }; }
 
-const PROMPT_CLAUDE = `Maak [AANTAL] meerkeuzevragen over [ONDERWERP] voor MBO-studenten van 16 en 17 jaar. Gebruik eenvoudige taal en korte antwoorden. Geef per vraag precies vier antwoorden. Eén antwoord is juist. Wissel af welke letter juist is.
+/* ---------- Controle: is het juiste antwoord vaak het langste? ---------- */
+function volledig(q) { return q.opties.length === 4 && q.opties.every(o => o.trim()) && q.juist !== null && q.juist !== undefined; }
+function isLangste(q) {
+  if (!volledig(q)) return false;
+  const l = q.opties.map(o => o.trim().length), j = l[q.juist];
+  return l.every((x, i) => i === q.juist || x < j);
+}
+function vraagNoot(q) { return isLangste(q) ? 'Let op: het juiste antwoord is het langste. Maak de foute antwoorden even lang of het juiste korter.' : ''; }
+function controleHtml() {
+  const v = model.vragen.filter(volledig);
+  if (v.length < 3) return '';
+  const langste = v.filter(isLangste).length;
+  const pct = Math.round(100 * langste / v.length);
+  const tel = [0, 0, 0, 0];
+  v.forEach(q => tel[q.juist]++);
+  const maxL = Math.max(...tel), letter = LETTERS[tel.indexOf(maxL)];
+  const pctL = Math.round(100 * maxL / v.length);
+  const regels = [];
+  const slecht = [];
+  if (pct > 40) slecht.push(`Bij ${langste} van ${v.length} vragen (${pct}%) is het juiste antwoord het langste. Studenten gokken dan het langste antwoord. Maak de foute antwoorden ongeveer even lang.`);
+  else regels.push(`Het juiste antwoord is bij ${langste} van ${v.length} vragen het langste (${pct}%). Dat is goed.`);
+  if (pctL > 40) slecht.push(`Bij ${maxL} van ${v.length} vragen (${pctL}%) is ${letter} juist. Wissel de letters meer af.`);
+  else regels.push(`De juiste letters zijn goed verdeeld: A ${tel[0]}, B ${tel[1]}, C ${tel[2]}, D ${tel[3]}.`);
+  return `<div class="card kqd-ctrl"><h3>Controle van de set</h3>${slecht.map(t => `<p class="kqd-fouten" style="margin:6px 0">${esc(t)}</p>`).join('')}${regels.map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
+}
+function ververs() {
+  const c = document.getElementById('ctrl');
+  if (c) c.innerHTML = controleHtml();
+  model.vragen.forEach((q, qi) => { const e = document.getElementById('ln' + qi); if (e) e.textContent = vraagNoot(q); });
+}
+
+const PROMPT_CLAUDE = `Maak [AANTAL] meerkeuzevragen over [ONDERWERP] voor MBO-studenten van 16 en 17 jaar. Gebruik eenvoudige taal en korte antwoorden. Geef per vraag precies vier antwoorden. Eén antwoord is juist. Wissel af welke letter juist is. Maak alle vier de antwoorden ongeveer even lang. Het juiste antwoord is niet steeds het langste. Foute antwoorden klinken logisch.
 
 Schrijf elke vraag precies zo op, met een lege regel tussen de vragen. Gebruik geen opmaak, geen nummering en geen extra tekst:
 
@@ -147,6 +178,7 @@ function viewEditor(importMsg) {
     <textarea id="q${qi}" data-f="vraag" maxlength="300">${esc(q.vraag)}</textarea>
     <p class="small-note" style="margin:8px 0 0">Kies met het bolletje welk antwoord juist is.</p>
     ${q.opties.map((o, i) => `<div class="kqd-opt"><label class="let"><input type="radio" name="j${qi}" data-f="juist" value="${i}" ${q.juist === i ? 'checked' : ''}> ${LETTERS[i]}</label><input data-f="optie" data-o="${i}" maxlength="120" value="${esc(o)}" aria-label="Antwoord ${LETTERS[i]}"></div>`).join('')}
+    <p class="kqd-let" id="ln${qi}" role="status">${esc(vraagNoot(q))}</p>
     <div class="kqd-instel">
       <label><input type="checkbox" data-f="dubbel" ${q.dubbel ? 'checked' : ''}> Dubbele punten</label>
       <label>Tijd <input type="number" data-f="tijd" min="5" max="120" value="${q.tijd}"> seconden</label>
@@ -167,6 +199,7 @@ function viewEditor(importMsg) {
       <div class="kqd-acties" style="margin-top:10px"><button class="btn small" id="impgo" type="button">Controleer en voeg toe</button></div>
       <div id="impres" aria-live="polite">${importMsg || ''}</div>
     </div>
+    <div id="ctrl" aria-live="polite">${controleHtml()}</div>
     <h2>Vragen (${m.vragen.length})</h2>
     ${kaarten}
     <div class="kqd-acties"><button class="btn ghost" id="plus" type="button">Vraag toevoegen</button></div>
@@ -200,11 +233,13 @@ function viewEditor(importMsg) {
       if (f === 'vraag') q.vraag = e.target.value;
       else if (f === 'optie') q.opties[parseInt(e.target.dataset.o, 10)] = e.target.value;
       else if (f === 'tijd') q.tijd = parseInt(e.target.value, 10) || 15;
+      ververs();
     });
     card.addEventListener('change', e => {
       const f = e.target.dataset.f, q = m.vragen[qi];
       if (f === 'juist') q.juist = parseInt(e.target.value, 10);
       else if (f === 'dubbel') q.dubbel = e.target.checked;
+      ververs();
     });
     card.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;

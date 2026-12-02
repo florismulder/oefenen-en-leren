@@ -102,5 +102,5 @@ const KQAudio = (function () {
     Object.keys(muziek).forEach(k => stopMuziek(k, true));
   }
 
-  return { zet, isAan, speel, stopMuziek, startPings, stopPings, tijdOm, stopAlles };
+  return { zet, isAan, speel, stopMuziek, startPings, stopPings, tijdOm, stopAlles, ping };
 })();

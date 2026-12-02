@@ -18,6 +18,8 @@ let bezig = false;
 let revealGepland = false;
 let timeOmGespeeld = false;
 let gestart = false;
+let aftellen = false;
+const AFTEL_SEC = 3;
 
 const KERR = {
   spel_niet_gevonden: 'Dit spel bestaat niet meer. Start een nieuw spel op de beheerpagina.',
@@ -188,13 +190,37 @@ function koppel() {
   };
   app.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => verwijder(b.dataset.kick));
   const gb = document.getElementById('go');
-  if (gb) gb.onclick = () => { if (gb.dataset.a === 'stand') { standIdx = st.game.idx; teken(); window.scrollTo(0, 0); } else actie(gb.dataset.a); };
+  if (gb) gb.onclick = () => { if (gb.dataset.a === 'stand') { standIdx = st.game.idx; teken(); window.scrollTo(0, 0); } else if (gb.dataset.a === 'volgende' && st.game.idx + 1 < st.game.totaal) startAftellen(); else actie(gb.dataset.a); };
   const tb = document.getElementById('toon');
   if (tb) tb.onclick = () => actie('toon');
   const sb = document.getElementById('stop');
   if (sb) sb.onclick = vraagAfbreken;
   const eb = document.getElementById('einde');
   if (eb) eb.onclick = () => { if (confirm('Het spel nu stoppen en de einduitslag tonen?')) actie('einde'); };
+}
+/* Aftellen voor de volgende vraag: 3, 2, 1 en dan verschijnt de vraag */
+function startAftellen() {
+  if (aftellen || bezig) return;
+  aftellen = true;
+  const g = st.game;
+  const o = document.createElement('div');
+  o.className = 'kqh-aftel'; o.id = 'aftel';
+  o.setAttribute('role', 'status'); o.setAttribute('aria-live', 'assertive');
+  o.innerHTML = `<div class="kqh-aftel-in"><p class="kqh-aftel-k">Volgende vraag over</p><div class="kqh-aftel-n" id="aftn">${AFTEL_SEC}</div><p class="kqh-aftel-v">Vraag ${g.idx + 2} van ${g.totaal}</p></div>`;
+  document.body.appendChild(o);
+  KQAudio.ping(0.2);
+  let n = AFTEL_SEC;
+  const t = setInterval(async () => {
+    n--;
+    if (n > 0) {
+      const e = document.getElementById('aftn');
+      if (e) { e.textContent = n; e.classList.remove('puls'); void e.offsetWidth; e.classList.add('puls'); }
+      KQAudio.ping(0.2 + 0.2 * (AFTEL_SEC - n));
+      return;
+    }
+    clearInterval(t);
+    try { await actie('volgende'); } finally { o.remove(); aftellen = false; }
+  }, 1000);
 }
 function vraagAfbreken() {
   if (document.getElementById('afbr')) return;
@@ -310,6 +336,7 @@ function tekenKlaar() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { const a = document.getElementById('afbr'); if (a) { a.remove(); return; } }
   if (!gestart || !st) return;
+  if (aftellen) return;
   if (e.key === 'm' || e.key === 'M') { const s = document.getElementById('snd'); if (s) s.click(); return; }
   if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
     const g = document.getElementById('go');
