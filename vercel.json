@@ -279,6 +279,10 @@
     {
       "source": "/gemeente/simulator",
       "destination": "/simulator-gemeente"
+    },
+    {
+      "source": "/gemeente/burgerinitiatief",
+      "destination": "/burgerinitiatief"
     }
   ]
 }
