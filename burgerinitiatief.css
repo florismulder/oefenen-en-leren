@@ -1,6 +1,6 @@
 /* Burgerinitiatief Amsterdam. Werkt op telefoon en computer. */
 body.bi { background: #eef1f8; }
-.bi-wrap { max-width: 860px; margin: 0 auto; padding: 16px 16px 56px; }
+.bi-wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 56px; }
 .bi-stappen { display: flex; gap: 6px; margin: 4px 0 16px; }
 .bi-stappen span { flex: 1; height: 6px; border-radius: 3px; background: #cfd8ec; }
 .bi-stappen span.klaar { background: #1f4a96; }
@@ -76,3 +76,21 @@ body.bi { background: #eef1f8; }
 .bi-brief .titel { font-size: 24px; font-weight: 700; color: #14305f; margin: 6px 0; }
 .bi-lijn { margin-top: 28px; border-top: 1px solid #14305f; width: 240px; padding-top: 4px; font-size: 13px; color: var(--muted); }
 .bi-stap-los { font-size: 14px; }
+
+.bi-logo { display: block; height: auto; margin: 4px 0 10px; background: #fff; padding: 6px 10px; border-radius: 8px; }
+.bi-paneel.leeg { border-color: var(--line-strong); background: #fafbff; }
+/* Laptop: breed en met kolommen */
+@media (min-width: 960px) {
+  .bi-kaart { padding: 28px 36px 32px; }
+  .bi-kaart h1 { font-size: 32px; }
+  .bi-raad { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
+  .bi-zij { position: sticky; top: 130px; }
+  .bi-paneel { margin-top: 0; }
+  .bi-partijen { grid-template-columns: repeat(3, 1fr); }
+  .bi-stippen i { width: 22px; height: 22px; }
+  .bi-argrij { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .bi-argrij .bi-arg { margin: 12px 0 0; }
+  .bi-argrij textarea { min-height: 140px; }
+  .bi-formrij { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .bi-brief { padding: 36px 56px; }
+}

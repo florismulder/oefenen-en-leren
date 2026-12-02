@@ -76,10 +76,10 @@
     return '<p class="bi-label">Stap 2 van 6</p><h1>Drie argumenten</h1>' +
       '<p class="bi-lead">Waarom moet de raad dit doen? Schrijf drie argumenten. Kies bij elk argument waar het over gaat.</p>' +
       '<p class="bi-uitleg">Je kiest straks per partij welk argument je gebruikt. Niet elk argument werkt bij elke partij.</p>' +
-      S.args.map((a, i) => '<div class="bi-arg"><b>Argument ' + (i + 1) + '</b><div class="bi-chips" role="group" aria-label="Waar gaat argument ' + (i + 1) + ' over?">' +
+      '<div class="bi-argrij">' + S.args.map((a, i) => '<div class="bi-arg"><b>Argument ' + (i + 1) + '</b><div class="bi-chips" role="group" aria-label="Waar gaat argument ' + (i + 1) + ' over?">' +
         D.THEMAS.map(t => '<button type="button" class="bi-chip" aria-pressed="' + (a.thema === t.id) + '" data-actie="thema" data-i="' + i + '" data-id="' + t.id + '" title="' + esc(t.uitleg) + '">' + esc(t.naam) + '</button>').join('') +
         '<small>' + (a.thema ? esc(thema(a.thema).uitleg) : 'Kies een thema.') + '</small></div>' +
-        '<textarea data-arg="' + i + '" maxlength="300" placeholder="Schrijf je argument in 1 of 2 zinnen." aria-label="Argument ' + (i + 1) + '">' + esc(a.tekst) + '</textarea></div>').join('') +
+        '<textarea data-arg="' + i + '" maxlength="300" placeholder="Schrijf je argument in 1 of 2 zinnen." aria-label="Argument ' + (i + 1) + '">' + esc(a.tekst) + '</textarea></div>').join('') + '</div>' +
       '<p class="bi-fout" id="fout" role="alert"></p>' +
       '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="initiatief">Terug</button><button class="btn" data-actie="naar-raad">Naar de gemeenteraad</button></div>';
   }
@@ -127,7 +127,7 @@
     return '<p class="bi-label">Stap 3 van 6 · ' + esc(o.naam) + '</p><h1>Zoek steun in de raad</h1>' +
       '<p class="bi-uitleg">Klik op een partij en lees wat zij vindt. Kies een argument en vraag om steun. Je hebt 23 van de 45 zetels nodig. Alleen een ja telt mee.</p>' +
       '<div class="bi-score"><b>' + ja + '</b> van 23 zetels nodig<div class="bi-balk" role="progressbar" aria-valuemin="0" aria-valuemax="45" aria-valuenow="' + ja + '"><i style="width:' + (ja / D.ZETELS * 100) + '%"></i><em></em></div><small>' + (ja >= D.MEERDERHEID ? 'Meerderheid! Je kunt verder.' : 'Nog ' + (D.MEERDERHEID - ja) + ' zetels te gaan.') + '</small></div>' +
-      stippen() + '<div class="bi-partijen">' + kaarten + '</div>' + paneel() +
+      '<div class="bi-raad"><div>' + stippen() + '<div class="bi-partijen">' + kaarten + '</div></div><aside class="bi-zij">' + (S.open ? paneel() : '<div class="bi-paneel leeg"><h2>Kies een partij</h2><p class="bi-uitleg">Klik links op een partij. Hier lees je wat de partij vindt en kies je een argument.</p></div>') + '</aside></div>' +
       '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="argumenten">Terug</button><button class="btn ghost" data-actie="reset">Begin opnieuw met de partijen</button><button class="btn" data-actie="naar-voorstel"' + (ja >= D.MEERDERHEID ? '' : ' disabled') + '>Voorstel afmaken</button></div>';
   }
   function afspraken() {
@@ -185,7 +185,7 @@
 
   function render() {
     const f = { start, initiatief, argumenten, raad, voorstel, brief, toets }[S.scherm];
-    app.innerHTML = '<div class="bi-wrap">' + (S.scherm === 'start' ? '' : stappen()) + '<div class="bi-kaart">' + f() + '</div></div>';
+    app.innerHTML = '<div class="bi-wrap"><img class="bi-logo" src="/logo-ma-stacked.jpg" alt="Mediacollege Amsterdam" width="120">' + (S.scherm === 'start' ? '' : stappen()) + '<div class="bi-kaart">' + f() + '</div></div>';
   }
   function fout(t) { const e = document.getElementById('fout'); if (e) e.textContent = t; }
 
@@ -210,11 +210,11 @@
     bl.push({ tekst: 'Hoe het wordt betaald', size: 13, vet: true, kleur: ROZE, voor: 16 }, { tekst: S.geld, size: 11, voor: 4 });
     bl.push({ tekst: 'Steun in de raad', size: 13, vet: true, kleur: ROZE, voor: 16 }, { tekst: jaZetels() + ' van 45 zetels: ' + st.map(p => p.naam + ' (' + p.zetels + ')').join(', ') + '.', size: 11, voor: 4 });
     if (a.length) { bl.push({ tekst: 'Afspraken', size: 13, vet: true, kleur: ROZE, voor: 16 }); a.forEach(x => bl.push({ tekst: '- ' + x, size: 11, voor: 4 })); }
-    bl.push({ tekst: 'Handtekening', size: 11, voor: 40 }, { tekst: '______________________________', size: 11, voor: 18 });
+    bl.push({ tekst: '______________________________', size: 11, voor: 30 }, { tekst: 'Handtekening', size: 10, voor: 0 });
     bl.push({ tekst: 'Bronnen', size: 11, vet: true, kleur: ROZE, voor: 28 });
     st.forEach(p => { const sp = o.partijen[p.id]; (sp.bron || []).forEach(x => bl.push({ tekst: p.naam + ': ' + x.titel + ' ' + x.url, size: 8, voor: 3 })); });
     bl.push({ tekst: 'Dit is een oefening van Mediacollege Amsterdam. De steun van de partijen is nagespeeld op basis van hun programma\'s. Het is geen echte steunbetuiging.', size: 8, voor: 14 });
-    SimplePdf.downloadPdf(bl, 'burgerinitiatief.pdf', 'Burgerinitiatief Amsterdam');
+    SimplePdf.downloadPdf(bl, 'burgerinitiatief.pdf', 'Burgerinitiatief Amsterdam', window.BI_LOGO);
   }
   function pdfToets() {
     const t = S.toets;
@@ -259,7 +259,7 @@
       }
       gaNaar('raad');
     }
-    else if (a === 'open') { S.open = S.open === b.dataset.id ? '' : b.dataset.id; S.kies = ''; bewaar(); render(); const p = document.getElementById('paneel'); if (p) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    else if (a === 'open') { S.open = S.open === b.dataset.id ? '' : b.dataset.id; S.kies = ''; bewaar(); render();  }
     else if (a === 'sluit') { S.open = ''; bewaar(); render(); }
     else if (a === 'vraag') {
       if (S.kies === '' || S.kies === undefined) { const p = document.getElementById('paneel'); if (p && !p.querySelector('.bi-fout')) p.insertAdjacentHTML('beforeend', '<p class="bi-fout" role="alert">Kies eerst een argument.</p>'); return; }
@@ -276,7 +276,7 @@
       S.reacties[pid] = { niveau: niv, arg: +S.kies, zin: zin, maar: niv === 'ja' && sp.s !== 'voor' ? (sp.maar || '') : '', pogingen: (prev ? prev.pogingen : 0) + 1 };
       S.kies = '';
       bewaar(); render();
-      const p = document.getElementById('paneel'); if (p) p.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      
     }
     else if (a === 'reset') { S.reacties = {}; S.open = ''; S.kies = ''; bewaar(); render(); }
     else if (a === 'naar-voorstel') { if (!meerderheid()) return; gaNaar('voorstel'); }
