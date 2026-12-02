@@ -403,7 +403,7 @@ body.kq-h .kqh-opt .kq-l { width: 1.7em; height: 1.7em; border-radius: 20px; bac
 body.kq-h .kqh-opt .kq-t { font-weight: 700; }
 body.kq-h .kqh-opt .kqh-n { background: var(--c); color: #ffffff; border-radius: 999px; }
 body.kq-h .kqh-opt .kqh-tel { background: var(--c); height: 8px; }
-body.kq-h .kqh-opt.dim, body.kq-h .kqh-opts .kqh-opt.dim { filter: none; opacity: .6; }
+body.kq-h .kqh-opt.dim, body.kq-h .kqh-opts .kqh-opt.dim { filter: none; opacity: .75; }
 body.kq-h .kqh-opt.juist, body.kq-h .kqh-opts .kqh-opt.juist { opacity: 1; background: #e3f5e8; border: 10px solid #0b7a33; box-shadow: none; }
 
 /* Stand, top 5 en podium */
