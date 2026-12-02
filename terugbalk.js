@@ -6,7 +6,8 @@
     '/oefenen-gemeente': 'politiek', '/gemeente/oefenen': 'politiek',
     '/speurtocht-gemeente': 'politiek', '/gemeente/speurtocht': 'politiek', '/speurtocht-docent': 'politiek', '/gemeente/resultaten': 'politiek',
     '/flash': 'politiek',
-    '/simulator-gemeente': 'politiek', '/gemeente/simulator': 'politiek'
+    '/simulator-gemeente': 'politiek', '/gemeente/simulator': 'politiek',
+    '/burgerinitiatief': 'politiek', '/gemeente/burgerinitiatief': 'politiek'
   };
   var vak = VAKKEN[p];
   var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis' };
