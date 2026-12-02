@@ -3,12 +3,17 @@
   const D = window.BI;
   const app = document.getElementById('app');
   const KEY = 'burgerinitiatief_amsterdam_v1';
-  const SCHERMEN = ['start', 'initiatief', 'argumenten', 'raad', 'voorstel', 'brief', 'toets'];
+  const SCHERMEN = ['start', 'initiatief', 'argumenten', 'raad', 'voorstel', 'controle', 'brief', 'toets'];
+  const VRAGEN = [
+    { v: 'Aan wie bied je een burgerinitiatief aan?', o: ['Het college van burgemeester en wethouders', 'De gemeenteraad. De burgemeester is voorzitter.', 'De Tweede Kamer', 'De provincie Noord-Holland'], j: 1, u: 'Je biedt het initiatief aan de gemeenteraad aan. De burgemeester is voorzitter van de raad en neemt het aan.' },
+    { v: 'Wie beslist uiteindelijk of het voorstel doorgaat?', o: ['De burgemeester', 'De inwoners die het initiatief hebben bedacht', 'De wethouder van het onderwerp', 'De gemeenteraad. Zij stemt over het voorstel.'], j: 3, u: 'De raad beslist. De raad is gekozen door de inwoners en stemt over voorstellen. Heb je een meerderheid, dan gaat het door.' },
+    { v: 'Wie voert het voorstel uit als het is goedgekeurd?', o: ['De gemeenteraad', 'De initiatiefnemers zelf', 'Het college van burgemeester en wethouders', 'De Tweede Kamer'], j: 2, u: 'Het college voert besluiten van de raad uit, samen met de ambtenaren. De raad controleert of het college dat goed doet.' }
+  ];
   const MAX_POGINGEN = 2;
 
   function leeg() {
     return {
-      scherm: 'start', onderwerp: '', titel: '', namen: ['', '', ''], probleem: '',
+      scherm: 'start', onderwerp: '', titel: '', namen: ['', '', ''], probleem: '', quiz: ['', '', ''], gecheckt: false,
       args: [{ thema: '', tekst: '' }, { thema: '', tekst: '' }, { thema: '', tekst: '' }],
       reacties: {}, open: '', kies: '',
       eis: '', geld: '',
@@ -46,6 +51,12 @@
     return 'weet';
   }
   function jaZetels() { return D.PARTIJEN.reduce((n, p) => n + (S.reacties[p.id] && S.reacties[p.id].niveau === 'ja' ? p.zetels : 0), 0); }
+  const kostArg = sp => sp.s === 'deels' || sp.s === 'tegen';
+  function gebruikt(i, behalvePid) {
+    const o = onderwerp();
+    return D.PARTIJEN.filter(p => p.id !== behalvePid && S.reacties[p.id] && S.reacties[p.id].arg === i && kostArg(o.partijen[p.id])).length;
+  }
+  const MAX_ARG = 2;
   const meerderheid = () => jaZetels() >= D.MEERDERHEID;
   const NIV = { ja: 'Ja', misschien: 'Twijfelt', nee: 'Nee', weet: 'Geen standpunt' };
 
@@ -72,7 +83,7 @@
   }
   function initiatief() {
     const o = onderwerp();
-    return '<p class="bi-label">Stap 1 van 6 · ' + esc(o.naam) + '</p><h1>Jouw initiatief</h1>' +
+    return '<p class="bi-label">Stap 1 van 7 · ' + esc(o.naam) + '</p><h1>Jouw initiatief</h1>' +
       '<div class="bi-voorstel"><b>Het voorstel:</b> ' + esc(o.voorstel) + '</div>' +
       '<label for="titel">Titel van je initiatief</label><input type="text" id="titel" maxlength="80" placeholder="Bijvoorbeeld: ' + esc(o.voorbeeldTitel) + '" value="' + esc(S.titel) + '">' +
       '<label for="probleem">Wat is het probleem?</label><p class="bi-uitleg">' + esc(o.probleem) + ' Schrijf 2 of 3 zinnen.</p><textarea id="probleem" maxlength="600">' + esc(S.probleem) + '</textarea>' +
@@ -80,7 +91,7 @@
       '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="start">Ander onderwerp</button><button class="btn" data-actie="naar-argumenten">Verder</button></div>';
   }
   function argumenten() {
-    return '<p class="bi-label">Stap 2 van 6</p><h1>Drie argumenten</h1>' +
+    return '<p class="bi-label">Stap 2 van 7</p><h1>Drie argumenten</h1>' +
       '<p class="bi-lead">Waarom moet de raad dit doen? Schrijf drie argumenten. Kies bij elk argument waar het over gaat.</p>' +
       '<p class="bi-uitleg">Je kiest straks per partij welk argument je gebruikt. Niet elk argument werkt bij elke partij.</p>' +
       '<div class="bi-argrij">' + S.args.map((a, i) => '<div class="bi-arg"><b>Argument ' + (i + 1) + '</b><div class="bi-chips" role="group" aria-label="Waar gaat argument ' + (i + 1) + ' over?">' +
@@ -109,15 +120,22 @@
     let h = '<div class="bi-paneel" id="paneel"><h2>' + esc(p.naam) + ' · ' + p.zetels + ' zetel' + (p.zetels > 1 ? 's' : '') + '</h2>';
     if (p.sub) h += '<p class="bi-uitleg">' + esc(p.sub) + '</p>';
     if (p.coalitie) h += '<p class="bi-uitleg">Deze partij zit in het college.</p>';
+    h += '<h3 style="margin:12px 0 4px;font-size:15px">Wat vindt deze partij?</h3><p style="margin:0">' + esc(sp.t) + '</p>' + (sp.maar && kostArg(sp) ? '<p class="bi-uitleg" style="margin-top:6px">Let op: deze partij wil dan wel iets terug.</p>' : '') + bronnen(sp.bron);
     if (r) {
-      h += '<div class="bi-reactie ' + r.niveau + '" aria-live="polite"><p><b>' + NIV[r.niveau] + '.</b> ' + esc(r.zin) + '</p><p>' + esc(sp.t) + '</p>' + (r.maar ? '<p><b>Voorwaarde:</b> ' + esc(r.maar) + '</p>' : '') + bronnen(sp.bron) + '</div>';
+      h += '<div class="bi-reactie ' + r.niveau + '" aria-live="polite"><p><b>' + NIV[r.niveau] + '.</b> ' + esc(r.zin) + '</p>' + (r.maar ? '<p><b>Voorwaarde:</b> ' + esc(r.maar) + '</p>' : '') + '</div>';
     }
-    if (over > 0 && !(r && r.niveau === 'ja')) {
-      h += '<p class="bi-uitleg" style="margin-top:12px">' + (r ? 'Je mag nog ' + over + ' keer een ander argument proberen.' : 'Welk argument gebruik je bij deze partij?') + '</p>';
-      S.args.forEach((a, i) => {
-        h += '<label class="bi-radio"><input type="radio" name="kies" value="' + i + '"' + (String(S.kies) === String(i) ? ' checked' : '') + '><b>' + esc(thema(a.thema).naam) + ':</b> ' + esc(a.tekst) + '</label>';
-      });
-      h += '<div class="bi-acties"><button class="btn" data-actie="vraag">Vraag om steun</button><button class="btn ghost" data-actie="sluit">Sluit</button></div>';
+    const klaar = r && (r.niveau === 'ja' || !kostArg(sp));
+    if (!klaar && over > 0) {
+      if (!kostArg(sp)) {
+        h += '<div class="bi-acties"><button class="btn" data-actie="vraag">Vraag om steun</button><button class="btn ghost" data-actie="sluit">Sluit</button></div>';
+      } else {
+        h += '<p class="bi-uitleg" style="margin-top:12px">' + (r ? 'Je mag nog ' + over + ' keer een ander argument proberen.' : 'Welk argument gebruik je bij deze partij?') + ' Je kunt elk argument bij maximaal ' + MAX_ARG + ' partijen gebruiken.</p>';
+        S.args.forEach((a, i) => {
+          const g = gebruikt(i, p.id), vol = g >= MAX_ARG;
+          h += '<label class="bi-radio' + (vol ? ' vol' : '') + '"><input type="radio" name="kies" value="' + i + '"' + (String(S.kies) === String(i) ? ' checked' : '') + (vol ? ' disabled' : '') + '><b>' + esc(thema(a.thema).naam) + ':</b> ' + esc(a.tekst) + ' <small>(' + (vol ? 'op' : 'nog ' + (MAX_ARG - g) + 'x') + ')</small></label>';
+        });
+        h += '<div class="bi-acties"><button class="btn" data-actie="vraag">Vraag om steun</button><button class="btn ghost" data-actie="sluit">Sluit</button></div>';
+      }
     } else {
       h += '<div class="bi-acties"><button class="btn ghost" data-actie="sluit">Sluit</button></div>';
     }
@@ -131,8 +149,8 @@
       return '<button type="button" class="bi-partij" style="border-left-color:' + p.kleur + '" data-actie="open" data-id="' + p.id + '" aria-current="' + (S.open === p.id) + '"><b>' + esc(p.naam) + '</b><small>' + p.zetels + ' zetel' + (p.zetels > 1 ? 's' : '') + '</small>' +
         '<span class="uit ' + (r ? r.niveau : '') + '">' + (r ? NIV[r.niveau] : 'Nog niet gevraagd') + '</span></button>';
     }).join('');
-    return '<p class="bi-label">Stap 3 van 6 · ' + esc(o.naam) + '</p><h1>Zoek steun in de raad</h1>' +
-      '<p class="bi-uitleg">Klik op een partij en lees wat zij vindt. Kies een argument en vraag om steun. Je hebt 23 van de 45 zetels nodig. Alleen een ja telt mee.</p>' +
+    return '<p class="bi-label">Stap 3 van 7 · ' + esc(o.naam) + '</p><h1>Zoek steun in de raad</h1>' +
+      '<p class="bi-uitleg">Klik op een partij en lees wat zij vindt. Kies een argument en vraag om steun. Je hebt 23 van de 45 zetels nodig. Alleen een ja telt mee. Je kunt elk argument bij maximaal 2 partijen gebruiken.</p>' +
       '<div class="bi-score"><b>' + ja + '</b> van 23 zetels nodig<div class="bi-balk" role="progressbar" aria-valuemin="0" aria-valuemax="45" aria-valuenow="' + ja + '"><i style="width:' + (ja / D.ZETELS * 100) + '%"></i><em></em></div><small>' + (ja >= D.MEERDERHEID ? 'Meerderheid! Je kunt verder.' : 'Nog ' + (D.MEERDERHEID - ja) + ' zetels te gaan.') + '</small></div>' +
       '<div class="bi-raad"><div>' + stippen() + '<div class="bi-partijen">' + kaarten + '</div></div><aside class="bi-zij">' + (S.open ? paneel() : '<div class="bi-paneel leeg"><h2>Kies een partij</h2><p class="bi-uitleg">Klik links op een partij. Hier lees je wat de partij vindt en kies je een argument.</p></div>') + '</aside></div>' +
       '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="argumenten">Terug</button><button class="btn ghost" data-actie="reset">Begin opnieuw met de partijen</button><button class="btn" data-actie="naar-voorstel"' + (ja >= D.MEERDERHEID ? '' : ' disabled') + '>Voorstel afmaken</button></div>';
@@ -145,7 +163,7 @@
   function voorstel() {
     const o = onderwerp();
     const a = afspraken();
-    return '<p class="bi-label">Stap 4 van 6</p><h1>Maak je voorstel af</h1>' +
+    return '<p class="bi-label">Stap 4 van 7</p><h1>Maak je voorstel af</h1>' +
       '<p class="bi-lead">Je hebt een meerderheid. Nu schrijf je precies op wat je vraagt.</p>' +
       '<div class="bi-voorstel"><b>Het voorstel:</b> ' + esc(o.voorstel) + '</div>' +
       '<label for="eis">' + esc(o.vraag) + '</label><p class="bi-uitleg">Wees concreet. Voor wie? Vanaf wanneer? Hoe merken mensen het?</p><textarea id="eis" maxlength="600">' + esc(S.eis) + '</textarea>' +
@@ -153,6 +171,21 @@
       (a.length ? '<h2>Afspraken met partijen</h2><p class="bi-uitleg">Deze partijen steunen je onder een voorwaarde. Ze komen in je brief.</p><ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       '<p class="bi-fout" id="fout" role="alert"></p>' +
       '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="raad">Terug</button><button class="btn" data-actie="naar-brief">Bekijk je brief</button></div>';
+  }
+  function controle() {
+    const allesGoed = S.gecheckt && VRAGEN.every((q, i) => +S.quiz[i] === q.j);
+    return '<p class="bi-label">Stap 5 van 7</p><h1>Eerst een controle</h1>' +
+      '<p class="bi-lead">Voor je het initiatief indient, beantwoord je drie vragen. Zo zie je of je snapt hoe het werkt.</p>' +
+      VRAGEN.map((q, i) => {
+        const juist = S.gecheckt && +S.quiz[i] === q.j, fout_ = S.gecheckt && S.quiz[i] !== '' && +S.quiz[i] !== q.j;
+        return '<div class="bi-arg"><b>' + (i + 1) + '. ' + esc(q.v) + '</b>' +
+          q.o.map((t, k) => '<label class="bi-radio"><input type="radio" name="q' + i + '" data-quiz="' + i + '" value="' + k + '"' + (String(S.quiz[i]) === String(k) ? ' checked' : '') + (juist ? ' disabled' : '') + '>' + esc(t) + '</label>').join('') +
+          (juist ? '<div class="bi-reactie ja"><p><b>Goed.</b> ' + esc(q.u) + '</p></div>' : '') +
+          (fout_ ? '<div class="bi-reactie nee"><p><b>Nog niet goed.</b> Kies een ander antwoord en controleer opnieuw.</p></div>' : '') + '</div>';
+      }).join('') +
+      '<p class="bi-fout" id="fout" role="alert"></p>' +
+      '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="voorstel">Terug</button>' +
+      (allesGoed ? '<button class="btn" data-actie="naar-brief2">Bekijk je brief</button>' : '<button class="btn" data-actie="check">Controleer</button>') + '</div>';
   }
   function datum() { return new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function steunLijst() {
@@ -162,7 +195,7 @@
     const o = onderwerp();
     const st = steunLijst();
     const a = afspraken();
-    return '<p class="bi-label">Stap 5 van 6</p><h1>Je burgerinitiatief</h1>' +
+    return '<p class="bi-label">Stap 6 van 7</p><h1>Je burgerinitiatief</h1>' +
       '<p class="bi-uitleg">Zo ziet je brief eruit. Download de pdf en lever hem in via Teams: kanaal Algemeen, Gedeeld, map Burgerinitiatief.</p>' +
       '<div class="bi-brief"><div class="bi-tag">BURGERINITIATIEF · GEMEENTE AMSTERDAM</div>' +
       '<p><small>Aan de voorzitter van de gemeenteraad van Amsterdam, de burgemeester</small></p>' +
@@ -174,13 +207,13 @@
       '<h3>Steun in de raad</h3><p>' + jaZetels() + ' van 45 zetels: ' + st.map(p => esc(p.naam) + ' (' + p.zetels + ')').join(', ') + '.</p>' +
       (a.length ? '<h3>Afspraken</h3><ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       '<h3>Initiatiefnemers</h3><ul>' + namenLijst().map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' +
-      '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="voorstel">Terug</button><button class="btn" data-actie="pdf-brief">Download je brief (pdf)</button><button class="btn ghost" data-actie="naar-toets">Verder: toetsvraag</button></div>' +
+      '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="controle">Terug</button><button class="btn" data-actie="pdf-brief">Download je brief (pdf)</button><button class="btn ghost" data-actie="naar-toets">Verder: toetsvraag</button></div>' +
       '<p class="bi-fout" id="fout" role="status"></p>';
   }
   function toets() {
     const t = S.toets;
     const veld = (k, naam) => '<label for="t-' + k + '">' + naam + '</label><input type="text" id="t-' + k + '" data-toets="' + k + '" maxlength="200" value="' + esc(t[k]) + '">';
-    return '<p class="bi-label">Stap 6 van 6</p><h1>Bedenk een toetsvraag</h1>' +
+    return '<p class="bi-label">Stap 7 van 7</p><h1>Bedenk een toetsvraag</h1>' +
       '<p class="bi-lead">Wat moet iedereen weten over een burgerinitiatief? Maak er een meerkeuzevraag van.</p>' +
       '<p class="bi-uitleg">Alleen de docent keurt vragen goed. Jouw vraag is een concept.</p>' +
       veld('vraag', 'Vraag') + veld('a', 'Antwoord A') + veld('b', 'Antwoord B') + veld('c', 'Antwoord C') + veld('d', 'Antwoord D') +
@@ -191,7 +224,7 @@
   }
 
   function render() {
-    const f = { start, initiatief, argumenten, raad, voorstel, brief, toets }[S.scherm];
+    const f = { start, initiatief, argumenten, raad, voorstel, controle, brief, toets }[S.scherm];
     app.innerHTML = '<div class="bi-wrap"><img class="bi-logo" src="/logo-ma-stacked.jpg" alt="Mediacollege Amsterdam" width="120">' + (S.scherm === 'start' ? '' : stappen()) + '<div class="bi-kaart">' + f() + '</div></div>';
   }
   function fout(t) { const e = document.getElementById('fout'); if (e) e.textContent = t; }
@@ -244,6 +277,7 @@
     else if (t.dataset && t.dataset.arg !== undefined) S.args[+t.dataset.arg].tekst = t.value;
     else if (t.dataset && t.dataset.toets) S.toets[t.dataset.toets] = t.value;
     else if (t.name === 'kies') S.kies = t.value;
+    else if (t.dataset && t.dataset.quiz !== undefined) { S.quiz[+t.dataset.quiz] = t.value; S.gecheckt = false; }
     bewaar();
   });
   document.addEventListener('click', e => {
@@ -269,29 +303,35 @@
     else if (a === 'open') { S.open = S.open === b.dataset.id ? '' : b.dataset.id; S.kies = ''; bewaar(); render();  }
     else if (a === 'sluit') { S.open = ''; bewaar(); render(); }
     else if (a === 'vraag') {
-      if (S.kies === '' || S.kies === undefined) { const p = document.getElementById('paneel'); if (p && !p.querySelector('.bi-fout')) p.insertAdjacentHTML('beforeend', '<p class="bi-fout" role="alert">Kies eerst een argument.</p>'); return; }
-      const pid = S.open, o = onderwerp(), sp = o.partijen[pid], arg = S.args[+S.kies];
-      const prev = S.reacties[pid];
-      const niv = niveau(sp, arg.thema);
-      const pas = (sp.g || []).indexOf(arg.thema) >= 0;
+      const pid = S.open, o = onderwerp(), sp = o.partijen[pid], prev = S.reacties[pid];
+      let arg = null;
+      if (kostArg(sp)) {
+        if (S.kies === '' || S.kies === undefined) { const p = document.getElementById('paneel'); if (p && !p.querySelector('.bi-fout')) p.insertAdjacentHTML('beforeend', '<p class="bi-fout" role="alert">Kies eerst een argument.</p>'); return; }
+        if (gebruikt(+S.kies, pid) >= MAX_ARG) return;
+        arg = S.args[+S.kies];
+      }
+      const th = arg ? arg.thema : '';
+      const niv = niveau(sp, th);
+      const pas = (sp.g || []).indexOf(th) >= 0;
       let zin;
       if (niv === 'weet') zin = 'Er staat hier niets over in het programma.';
       else if (sp.s === 'voor') zin = 'De partij vindt dit voorstel al goed.';
-      else if (niv === 'ja') zin = 'Je argument over ' + thema(arg.thema).naam.toLowerCase() + ' past bij wat deze partij belangrijk vindt.';
-      else if (sp.s === 'tegen' && pas) zin = 'Je argument over ' + thema(arg.thema).naam.toLowerCase() + ' laat de partij twijfelen.';
+      else if (niv === 'ja') zin = 'Je argument over ' + thema(th).naam.toLowerCase() + ' past bij wat deze partij belangrijk vindt.';
+      else if (sp.s === 'tegen' && pas) zin = 'Je argument over ' + thema(th).naam.toLowerCase() + ' laat de partij twijfelen.';
       else zin = 'Dit argument overtuigt de partij nog niet. Probeer een ander.';
-      S.reacties[pid] = { niveau: niv, arg: +S.kies, zin: zin, maar: niv === 'ja' && sp.s !== 'voor' ? (sp.maar || '') : '', pogingen: (prev ? prev.pogingen : 0) + 1 };
+      S.reacties[pid] = { niveau: niv, arg: arg ? +S.kies : -1, zin: zin, maar: niv === 'ja' && sp.s !== 'voor' ? (sp.maar || '') : '', pogingen: (prev ? prev.pogingen : 0) + 1 };
       S.kies = '';
       bewaar(); render();
-      
     }
     else if (a === 'reset') { S.reacties = {}; S.open = ''; S.kies = ''; bewaar(); render(); }
     else if (a === 'naar-voorstel') { if (!meerderheid()) return; gaNaar('voorstel'); }
     else if (a === 'naar-brief') {
       if (!kort(S.eis, 30)) return fout('Schrijf concreet wat je vraagt, in minstens 2 zinnen.');
       if (!kort(S.geld, 10)) return fout('Schrijf op hoe het betaald wordt.');
-      gaNaar('brief');
+      gaNaar('controle');
     }
+    else if (a === 'check') { if (S.quiz.some(x => x === '')) return fout('Beantwoord alle drie de vragen.'); S.gecheckt = true; bewaar(); render(); }
+    else if (a === 'naar-brief2') { if (!VRAGEN.every((q, i) => +S.quiz[i] === q.j)) return; gaNaar('brief'); }
     else if (a === 'pdf-brief') { pdfBrief(); fout('Je pdf wordt gedownload. Kijk in je downloads.'); }
     else if (a === 'naar-toets') gaNaar('toets');
     else if (a === 'pdf-toets') {

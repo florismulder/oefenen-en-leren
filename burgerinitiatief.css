@@ -97,3 +97,5 @@ body.bi { background: #eef1f8; }
 
 .bi-namen { display: grid; grid-template-columns: 1fr; gap: 0 20px; }
 @media (min-width: 960px) { .bi-namen { grid-template-columns: repeat(3, 1fr); } }
+
+.bi-radio.vol { opacity: .5; }
