@@ -341,16 +341,16 @@ body.kq-h[data-kq="woii"] {
 }
 /* Donkerdere antwoordkleuren, wit op deze kleuren haalt minstens 6 op 1 */
 body.kq-h { --a0: #bd1b3a; --a1: #1d4ed8; --a2: #0a6b47; --a3: #6d28d9; }
-/* Grotere tekst, op lengte afgestemd */
-.kqh-vraag.v1 { font-size: clamp(28px, 3.7vw, 68px); }
-.kqh-vraag.v2 { font-size: clamp(24px, 3vw, 54px); }
-.kqh-vraag.v3 { font-size: clamp(20px, 2.4vw, 42px); }
-.kqh-vraag.uit.v1 { font-size: clamp(24px, 3vw, 54px); }
-.kqh-vraag.uit.v2 { font-size: clamp(22px, 2.6vw, 46px); }
-.kqh-vraag.uit.v3 { font-size: clamp(18px, 2.1vw, 36px); }
-.kqh-opts.o1 .kqh-opt { font-size: clamp(22px, 2.8vw, 50px); }
-.kqh-opts.o2 .kqh-opt { font-size: clamp(19px, 2.2vw, 40px); }
-.kqh-opts.o3 .kqh-opt { font-size: clamp(16px, 1.75vw, 31px); }
+/* Tekstgrootte: de pagina zoekt zelf de grootste grootte die op het scherm past (zie pasTekstAan) */
+.kqh-vraag { font-size: var(--qf, clamp(24px, 3vw, 54px)); }
+.kqh-opt { font-size: var(--of, clamp(18px, 2.2vw, 40px)); }
+/* Lange antwoorden: licht vlak met donkere tekst. Wit op een gekleurd vlak leest slecht bij veel tekst. */
+.kqh-opts.o2 .kqh-opt, .kqh-opts.o3 .kqh-opt { background: #ffffff; color: var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,.12); outline: 5px solid var(--c); outline-offset: -5px; }
+.kqh-opts.o2 .kqh-opt .kq-l, .kqh-opts.o3 .kqh-opt .kq-l { background: var(--c); color: #ffffff; }
+.kqh-opts.o2 .kqh-opt .kqh-n, .kqh-opts.o3 .kqh-opt .kqh-n { background: var(--c); color: #ffffff; }
+.kqh-opts.o2 .kqh-opt .kqh-tel, .kqh-opts.o3 .kqh-opt .kqh-tel { background: var(--c); }
+.kqh-opts.o2 .kqh-opt.dim, .kqh-opts.o3 .kqh-opt.dim { filter: none; opacity: .72; }
+.kqh-opts.o2 .kqh-opt.juist, .kqh-opts.o3 .kqh-opt.juist { box-shadow: 0 0 0 6px var(--good, #1a7f4b); }
 .kqh-opt { min-height: clamp(70px, 14vh, 150px); line-height: 1.2; }
 .kqh-opt .kq-t { font-weight: 700; }
 .kqh-opt.dim { opacity: 1; filter: grayscale(.75) brightness(.72); }

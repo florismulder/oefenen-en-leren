@@ -267,6 +267,23 @@ function tekenLobby() {
 /* Tekstgrootte op het digibord: korte tekst groot, lange tekst kleiner maar nog steeds goed leesbaar */
 function vraagKlasse(t) { const n = String(t).length; return n <= 70 ? 'v1' : n <= 140 ? 'v2' : 'v3'; }
 function optieKlasse(opts) { const n = Math.max(...opts.map(o => String(o).length)); return n <= 30 ? 'o1' : n <= 70 ? 'o2' : 'o3'; }
+/* Zoek de grootste tekstgrootte waarbij alles op het scherm past */
+function pasTekstAan() {
+  const kqh = document.querySelector('.kqh'), main = document.querySelector('.kqh-main'), vr = document.querySelector('.kqh-vraag');
+  if (!kqh || !main || !vr) return;
+  const uit = vr.classList.contains('uit');
+  const vw = window.innerWidth;
+  let qf = Math.min(vw * 0.05, 78) * (uit ? 0.85 : 1);
+  let of = Math.min(vw * 0.034, 54);
+  const zet = () => { kqh.style.setProperty('--qf', qf.toFixed(1) + 'px'); kqh.style.setProperty('--of', of.toFixed(1) + 'px'); };
+  zet();
+  let n = 0;
+  while (main.scrollHeight > main.clientHeight + 1 && n < 80 && (qf > 18 || of > 15)) {
+    qf = Math.max(18, qf * 0.96); of = Math.max(15, of * 0.96); zet(); n++;
+  }
+}
+window.addEventListener('resize', () => { if (st && (st.game.status === 'vraag' || st.game.status === 'uitslag')) pasTekstAan(); });
+
 function optiesHtml(opts, mode) {
   const v = st.verdeling || [];
   const max = Math.max(1, ...v);
@@ -288,6 +305,7 @@ function tekenVraag() {
   </div></div>`);
   koppel();
   updateVraag();
+  pasTekstAan();
   onTick();
 }
 function updateVraag() {
@@ -304,6 +322,7 @@ function tekenUitslag() {
     <div class="kqh-feitrij"><p class="kqh-teller"><b>${goed}</b> van ${st.spelers.length} hadden het goed${q.dubbel ? ' (dubbele punten)' : ''}</p><div class="kqh-acties"><button class="btn" id="go" data-a="stand" type="button">Toon de tussenstand</button></div></div></div>
   </div></div>`);
   koppel();
+  pasTekstAan();
 }
 
 function tekenStand() {
