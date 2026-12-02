@@ -318,3 +318,40 @@ body.kq-s .wrap { padding-top: 10px; }
 .kqd-let:empty { display: none; }
 .kqd-ctrl h3 { margin: 0 0 6px; font-size: 18px; }
 .kqd-ctrl p { margin: 4px 0; }
+
+/* ---------- Digibord: beter leesbaar vanaf de achterste rij ---------- */
+/* Koude Oorlog en Tweede Wereldoorlog: lichte achtergrond met donkere tekst. Donkere schermen verliezen contrast op een beamer. */
+body.kq-h[data-kq="koude_oorlog"] {
+  --bg: #f4f7fb; --ink: #0b1220; --card: #ffffff; --line: #cfd8e6; --line-strong: #9fb0c8; --muted: #364866; --soft: #e6edf7;
+  --accent: #0b6fa8; --accent-ink: #0a5a8a; --primary: #0369a1; --primary-ink: #ffffff; --primary-hover: #0a5a8a;
+  --head-bg: #ffffff; --head-ink: #0b1220; --head-sub: #364866;
+  --good: #0a6b3d; --good-bg: #dcf5e7; --good-line: #1f8f55; --bad: #a31d35; --bad-bg: #fde6ea; --bad-line: #d9778a;
+  --bar: #cfd8e6; --bar-fill: #0b6fa8; --kq-timer: #0b6fa8; --chip-bg: #0a5a8a; --chip-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(20,30,60,.08), 0 8px 24px rgba(20,30,60,.10);
+  --kq-deco: radial-gradient(900px 520px at 85% -10%, rgba(11,111,168,.10), transparent 60%);
+}
+body.kq-h[data-kq="woii"] {
+  --bg: #f7f5ec; --ink: #16241b; --card: #ffffff; --line: #d9d4bd; --line-strong: #b3ad8a; --muted: #46564b; --soft: #efeadb;
+  --accent: #b45309; --accent-ink: #92400e; --primary: #b45309; --primary-ink: #ffffff; --primary-hover: #92400e;
+  --head-bg: #ffffff; --head-ink: #16241b; --head-sub: #46564b;
+  --good: #0a6b3d; --good-bg: #dcf5e7; --good-line: #1f8f55; --bad: #a31d35; --bad-bg: #fde6ea; --bad-line: #d9778a;
+  --bar: #ddd8c0; --bar-fill: #b45309; --kq-timer: #b45309; --chip-bg: #92400e; --chip-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(40,40,20,.08), 0 8px 24px rgba(40,40,20,.10);
+  --kq-deco: radial-gradient(900px 520px at 85% -10%, rgba(180,83,9,.10), transparent 60%);
+}
+/* Donkerdere antwoordkleuren, wit op deze kleuren haalt minstens 6 op 1 */
+body.kq-h { --a0: #bd1b3a; --a1: #1d4ed8; --a2: #0a6b47; --a3: #6d28d9; }
+/* Grotere tekst, op lengte afgestemd */
+.kqh-vraag.v1 { font-size: clamp(28px, 3.7vw, 68px); }
+.kqh-vraag.v2 { font-size: clamp(24px, 3vw, 54px); }
+.kqh-vraag.v3 { font-size: clamp(20px, 2.4vw, 42px); }
+.kqh-vraag.uit.v1 { font-size: clamp(24px, 3vw, 54px); }
+.kqh-vraag.uit.v2 { font-size: clamp(22px, 2.6vw, 46px); }
+.kqh-vraag.uit.v3 { font-size: clamp(18px, 2.1vw, 36px); }
+.kqh-opts.o1 .kqh-opt { font-size: clamp(22px, 2.8vw, 50px); }
+.kqh-opts.o2 .kqh-opt { font-size: clamp(19px, 2.2vw, 40px); }
+.kqh-opts.o3 .kqh-opt { font-size: clamp(16px, 1.75vw, 31px); }
+.kqh-opt { min-height: clamp(70px, 14vh, 150px); line-height: 1.2; }
+.kqh-opt .kq-t { font-weight: 700; }
+.kqh-opt.dim { opacity: 1; filter: grayscale(.75) brightness(.72); }
+.kqh-teller, .kqh-top .kqh-set { color: var(--muted); }

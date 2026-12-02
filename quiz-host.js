@@ -264,11 +264,14 @@ function tekenLobby() {
   koppel();
 }
 
+/* Tekstgrootte op het digibord: korte tekst groot, lange tekst kleiner maar nog steeds goed leesbaar */
+function vraagKlasse(t) { const n = String(t).length; return n <= 70 ? 'v1' : n <= 140 ? 'v2' : 'v3'; }
+function optieKlasse(opts) { const n = Math.max(...opts.map(o => String(o).length)); return n <= 30 ? 'o1' : n <= 70 ? 'o2' : 'o3'; }
 function optiesHtml(opts, mode) {
   const v = st.verdeling || [];
   const max = Math.max(1, ...v);
   const juist = st.vraag.juist;
-  return `<div class="kqh-opts ${opts.length === 2 ? 'two' : ''}">${opts.map((o, i) => {
+  return `<div class="kqh-opts ${optieKlasse(opts)} ${opts.length === 2 ? 'two' : ''}">${opts.map((o, i) => {
     const cls = mode === 'uitslag' ? (i === juist ? ' juist' : ' dim') : '';
     return `<div class="kqh-opt${cls}" style="--c:var(--a${i})"><span class="kq-l">${LETTERS[i]}</span><span class="kq-t">${esc(o)}</span>${mode === 'uitslag' ? `<span class="kqh-n">${i === juist ? '✓ ' : ''}${v[i] || 0}</span><span class="kqh-tel" style="width:${Math.round(((v[i] || 0) / max) * 100)}%"></span>` : ''}</div>`;
   }).join('')}</div>`;
@@ -278,7 +281,7 @@ function tekenVraag() {
   const q = st.vraag;
   render(`<div class="kqh">${kop()}<div class="kqh-main">
     ${q.dubbel ? '<div><span class="kq-badge" style="font-size:clamp(13px,1.3vw,20px)">Dubbele punten</span></div>' : ''}
-    <div class="kqh-vraag">${esc(q.tekst)}</div>
+    <div class="kqh-vraag ${vraagKlasse(q.tekst)}">${esc(q.tekst)}</div>
     <div class="kqh-tijdrij"><div class="kq-bar" aria-hidden="true"><i id="hbar"></i></div><div class="kqh-sec" id="hsec">${Math.max(0, Math.ceil(restNu() / 1000))}</div><div class="kqh-teller" id="hteller"></div></div>
     ${optiesHtml(q.opties, 'vraag')}
     <div class="kqh-acties"><button class="btn ghost" id="toon" type="button">Toon het antwoord</button></div>
@@ -296,7 +299,7 @@ function tekenUitslag() {
   const g = st.game, q = st.vraag;
   const goed = st.spelers.filter(s => s.juist).length;
   render(`<div class="kqh">${kop()}<div class="kqh-main">
-    <div class="kqh-vraag" style="font-size:clamp(20px,2.4vw,38px)">${esc(q.tekst)}</div>
+    <div class="kqh-vraag uit ${vraagKlasse(q.tekst)}">${esc(q.tekst)}</div>
     <div class="kqh-uitslag">${optiesHtml(q.opties, 'uitslag')}
     <div class="kqh-feitrij"><p class="kqh-teller"><b>${goed}</b> van ${st.spelers.length} hadden het goed${q.dubbel ? ' (dubbele punten)' : ''}</p><div class="kqh-acties"><button class="btn" id="go" data-a="stand" type="button">Toon de tussenstand</button></div></div></div>
   </div></div>`);
