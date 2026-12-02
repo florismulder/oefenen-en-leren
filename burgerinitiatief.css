@@ -94,3 +94,6 @@ body.bi { background: #eef1f8; }
   .bi-formrij { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
   .bi-brief { padding: 36px 56px; }
 }
+
+.bi-namen { display: grid; grid-template-columns: 1fr; gap: 0 20px; }
+@media (min-width: 960px) { .bi-namen { grid-template-columns: repeat(3, 1fr); } }

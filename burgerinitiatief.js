@@ -8,7 +8,7 @@
 
   function leeg() {
     return {
-      scherm: 'start', onderwerp: '', titel: '', naam: '', probleem: '',
+      scherm: 'start', onderwerp: '', titel: '', namen: ['', '', ''], probleem: '',
       args: [{ thema: '', tekst: '' }, { thema: '', tekst: '' }, { thema: '', tekst: '' }],
       reacties: {}, open: '', kies: '',
       eis: '', geld: '',
@@ -22,11 +22,16 @@
       S = Object.assign(leeg(), o);
       S.toets = Object.assign(leeg().toets, o.toets || {});
       if (!Array.isArray(S.args) || S.args.length !== 3) S.args = leeg().args;
+      if (!Array.isArray(S.namen) || S.namen.length !== 3) S.namen = [o.naam || '', '', ''];
     }
   } catch (e) { S = leeg(); }
   if (SCHERMEN.indexOf(S.scherm) < 0) S.scherm = 'start';
   function bewaar() { try { store.set(KEY, JSON.stringify(S)); } catch (e) { /* niet erg */ } }
 
+  const namenLijst = () => S.namen.map(n => n.trim()).filter(Boolean);
+  const namenTekst = () => { const l = namenLijst(); return l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : l.join(''); };
+  function slug(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  const voornamenBestand = () => namenLijst().map(n => slug(n.split(/\s+/)[0])).filter(Boolean).join('-') || 'naamloos';
   const onderwerp = () => D.ONDERWERPEN.find(o => o.id === S.onderwerp);
   const thema = id => D.THEMAS.find(t => t.id === id);
   const partij = id => D.PARTIJEN.find(p => p.id === id);
@@ -59,6 +64,9 @@
     return '<p class="bi-label">Oefening</p><h1>Maak een burgerinitiatief</h1>' +
       '<p class="bi-lead">Jij bent inwoner van Amsterdam. Je wilt dat iets verandert. Je schrijft een voorstel, zoekt steun in de gemeenteraad en geeft het aan de burgemeester.</p>' +
       '<p class="bi-uitleg">De gemeenteraad heeft 45 zetels. Je hebt 23 zetels nodig voor een meerderheid. Per partij lees je wat er in het programma staat. Dit is een oefening. De partijen reageren op basis van hun programma, ze beloven niets echts.</p>' +
+      '<h2>Wie maken dit initiatief?</h2><p class="bi-uitleg">Werk met z\'n tweeën of drieën. Vul voor- en achternaam in. Jullie namen komen onder het initiatief en jullie voornamen in de naam van het bestand.</p>' +
+      '<div class="bi-namen">' + ['Naam 1', 'Naam 2', 'Naam 3 (alleen bij een trio)'].map((l, i) => '<div><label for="n' + i + '">' + l + '</label><input type="text" id="n' + i + '" data-naam="' + i + '" maxlength="60" autocomplete="off" value="' + esc(S.namen[i]) + '"></div>').join('') + '</div>' +
+      '<p class="bi-fout" id="fout" role="alert"></p>' +
       '<h2>Kies je onderwerp</h2><div class="bi-keuze">' +
       D.ONDERWERPEN.map(o => '<button type="button" class="bi-onderwerp" data-actie="onderwerp" data-id="' + o.id + '"><span class="bi-tag">' + o.icon + '</span><b>' + esc(o.naam) + '</b><small>' + esc(o.kort) + '</small></button>').join('') + '</div>';
   }
@@ -67,7 +75,6 @@
     return '<p class="bi-label">Stap 1 van 6 · ' + esc(o.naam) + '</p><h1>Jouw initiatief</h1>' +
       '<div class="bi-voorstel"><b>Het voorstel:</b> ' + esc(o.voorstel) + '</div>' +
       '<label for="titel">Titel van je initiatief</label><input type="text" id="titel" maxlength="80" placeholder="Bijvoorbeeld: ' + esc(o.voorbeeldTitel) + '" value="' + esc(S.titel) + '">' +
-      '<label for="naam">Jouw naam (en van je groepje)</label><input type="text" id="naam" maxlength="120" value="' + esc(S.naam) + '">' +
       '<label for="probleem">Wat is het probleem?</label><p class="bi-uitleg">' + esc(o.probleem) + ' Schrijf 2 of 3 zinnen.</p><textarea id="probleem" maxlength="600">' + esc(S.probleem) + '</textarea>' +
       '<p class="bi-fout" id="fout" role="alert"></p>' +
       '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="start">Ander onderwerp</button><button class="btn" data-actie="naar-argumenten">Verder</button></div>';
@@ -156,17 +163,17 @@
     const st = steunLijst();
     const a = afspraken();
     return '<p class="bi-label">Stap 5 van 6</p><h1>Je burgerinitiatief</h1>' +
-      '<p class="bi-uitleg">Zo ziet je brief eruit. Download de pdf, print hem en zet je handtekening.</p>' +
+      '<p class="bi-uitleg">Zo ziet je brief eruit. Download de pdf en lever hem in via Teams: kanaal Algemeen, Gedeeld, map Burgerinitiatief.</p>' +
       '<div class="bi-brief"><div class="bi-tag">BURGERINITIATIEF · GEMEENTE AMSTERDAM</div>' +
       '<p><small>Aan de voorzitter van de gemeenteraad van Amsterdam, de burgemeester</small></p>' +
-      '<div class="titel">' + esc(S.titel) + '</div><p><small>Ingediend door ' + esc(S.naam) + ' op ' + datum() + '</small></p>' +
+      '<div class="titel">' + esc(S.titel) + '</div><p><small>Ingediend door ' + esc(namenTekst()) + ' op ' + datum() + '</small></p>' +
       '<h3>Het probleem</h3><p>' + esc(S.probleem) + '</p>' +
       '<h3>Wat wij vragen</h3><p><b>' + esc(o.voorstel) + '</b></p><p>' + esc(S.eis) + '</p>' +
       '<h3>Waarom</h3><ol>' + S.args.map(x => '<li><b>' + esc(thema(x.thema).naam) + ':</b> ' + esc(x.tekst) + '</li>').join('') + '</ol>' +
       '<h3>Hoe het wordt betaald</h3><p>' + esc(S.geld) + '</p>' +
       '<h3>Steun in de raad</h3><p>' + jaZetels() + ' van 45 zetels: ' + st.map(p => esc(p.naam) + ' (' + p.zetels + ')').join(', ') + '.</p>' +
       (a.length ? '<h3>Afspraken</h3><ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
-      '<div class="bi-lijn">Handtekening</div></div>' +
+      '<h3>Initiatiefnemers</h3><ul>' + namenLijst().map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' +
       '<div class="bi-acties"><button class="btn ghost" data-actie="terug" data-naar="voorstel">Terug</button><button class="btn" data-actie="pdf-brief">Download je brief (pdf)</button><button class="btn ghost" data-actie="naar-toets">Verder: toetsvraag</button></div>' +
       '<p class="bi-fout" id="fout" role="status"></p>';
   }
@@ -201,7 +208,7 @@
       { lijn: true, voor: 6 },
       { tekst: 'Aan de voorzitter van de gemeenteraad van Amsterdam, de burgemeester', size: 11, voor: 14 },
       { tekst: S.titel, size: 24, vet: true, kleur: BLAUW, voor: 20 },
-      { tekst: 'Ingediend door ' + S.naam + ' op ' + datum(), size: 11, voor: 6 },
+      { tekst: 'Ingediend door ' + namenTekst() + ' op ' + datum(), size: 11, voor: 6 },
       { tekst: 'Het probleem', size: 13, vet: true, kleur: ROZE, voor: 18 }, { tekst: S.probleem, size: 11, voor: 4 },
       { tekst: 'Wat wij vragen', size: 13, vet: true, kleur: ROZE, voor: 16 }, { tekst: o.voorstel, size: 12, vet: true, voor: 4 }, { tekst: S.eis, size: 11, voor: 4 },
       { tekst: 'Waarom', size: 13, vet: true, kleur: ROZE, voor: 16 }
@@ -210,28 +217,29 @@
     bl.push({ tekst: 'Hoe het wordt betaald', size: 13, vet: true, kleur: ROZE, voor: 16 }, { tekst: S.geld, size: 11, voor: 4 });
     bl.push({ tekst: 'Steun in de raad', size: 13, vet: true, kleur: ROZE, voor: 16 }, { tekst: jaZetels() + ' van 45 zetels: ' + st.map(p => p.naam + ' (' + p.zetels + ')').join(', ') + '.', size: 11, voor: 4 });
     if (a.length) { bl.push({ tekst: 'Afspraken', size: 13, vet: true, kleur: ROZE, voor: 16 }); a.forEach(x => bl.push({ tekst: '- ' + x, size: 11, voor: 4 })); }
-    bl.push({ tekst: '______________________________', size: 11, voor: 30 }, { tekst: 'Handtekening', size: 10, voor: 0 });
+    bl.push({ tekst: 'Initiatiefnemers', size: 13, vet: true, kleur: ROZE, voor: 16 });
+    namenLijst().forEach(n => bl.push({ tekst: n, size: 11, voor: 4 }));
     bl.push({ tekst: 'Bronnen', size: 11, vet: true, kleur: ROZE, voor: 28 });
     st.forEach(p => { const sp = o.partijen[p.id]; (sp.bron || []).forEach(x => bl.push({ tekst: p.naam + ': ' + x.titel + ' ' + x.url, size: 8, voor: 3 })); });
     bl.push({ tekst: 'Dit is een oefening van Mediacollege Amsterdam. De steun van de partijen is nagespeeld op basis van hun programma\'s. Het is geen echte steunbetuiging.', size: 8, voor: 14 });
-    SimplePdf.downloadPdf(bl, 'burgerinitiatief.pdf', 'Burgerinitiatief Amsterdam', window.BI_LOGO);
+    SimplePdf.downloadPdf(bl, 'burgerinitiatief-' + voornamenBestand() + '.pdf', 'Burgerinitiatief Amsterdam', window.BI_LOGO);
   }
   function pdfToets() {
     const t = S.toets;
     const bl = [
       { tekst: 'TOETSVRAAG (CONCEPT)', size: 11, vet: true, kleur: ROZE }, { tekst: 'Burgerinitiatief, gemeentepolitiek', size: 11, kleur: BLAUW }, { lijn: true, voor: 6 },
-      { tekst: 'Gemaakt door ' + S.naam, size: 11, voor: 10 },
+      { tekst: 'Gemaakt door ' + namenTekst(), size: 11, voor: 10 },
       { tekst: t.vraag, size: 15, vet: true, kleur: BLAUW, voor: 18 },
       { tekst: 'A. ' + t.a, size: 12, voor: 10 }, { tekst: 'B. ' + t.b, size: 12, voor: 4 }, { tekst: 'C. ' + t.c, size: 12, voor: 4 }, { tekst: 'D. ' + t.d, size: 12, voor: 4 },
       { tekst: 'Juist: ' + t.juist.toUpperCase(), size: 12, vet: true, voor: 16 }, { tekst: 'Uitleg: ' + t.uitleg, size: 11, voor: 4 }
     ];
-    SimplePdf.downloadPdf(bl, 'toetsvraag-burgerinitiatief.pdf', 'Toetsvraag Burgerinitiatief');
+    SimplePdf.downloadPdf(bl, 'toetsvraag-burgerinitiatief-' + voornamenBestand() + '.pdf', 'Toetsvraag Burgerinitiatief');
   }
 
   /* ---------- Acties ---------- */
   document.addEventListener('input', e => {
     const t = e.target;
-    if (t.id === 'titel') S.titel = t.value; else if (t.id === 'naam') S.naam = t.value; else if (t.id === 'probleem') S.probleem = t.value;
+    if (t.id === 'titel') S.titel = t.value; else if (t.dataset && t.dataset.naam !== undefined) S.namen[+t.dataset.naam] = t.value; else if (t.id === 'probleem') S.probleem = t.value;
     else if (t.id === 'eis') S.eis = t.value; else if (t.id === 'geld') S.geld = t.value;
     else if (t.dataset && t.dataset.arg !== undefined) S.args[+t.dataset.arg].tekst = t.value;
     else if (t.dataset && t.dataset.toets) S.toets[t.dataset.toets] = t.value;
@@ -243,11 +251,10 @@
     if (!b) return;
     const a = b.dataset.actie;
     const kort = (v, n) => (v || '').trim().length >= n;
-    if (a === 'onderwerp') { const nw = b.dataset.id; if (S.onderwerp !== nw) { const naam = S.naam; S = leeg(); S.naam = naam; S.onderwerp = nw; } gaNaar('initiatief'); }
+    if (a === 'onderwerp') { if (!namenLijst().length) return fout('Vul eerst je naam in.'); const nw = b.dataset.id; if (S.onderwerp !== nw) { const namen = S.namen; S = leeg(); S.namen = namen; S.onderwerp = nw; } gaNaar('initiatief'); }
     else if (a === 'terug') gaNaar(b.dataset.naar);
     else if (a === 'naar-argumenten') {
       if (!kort(S.titel, 4)) return fout('Geef je initiatief een titel.');
-      if (!kort(S.naam, 2)) return fout('Vul je naam in.');
       if (!kort(S.probleem, 30)) return fout('Beschrijf het probleem in minstens 2 zinnen.');
       gaNaar('argumenten');
     }
