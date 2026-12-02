@@ -51,6 +51,7 @@ function viewLogin(msg) {
     if (r.error) { $('#msg').textContent = kerr(r.error); return; }
     pw = p;
     try { sessionStorage.setItem('woii_docent', pw); } catch (e2) {}
+    if (r.game && r.game.soort !== 'quiz') { begin(false); return; }
     viewStart();
   };
 }
@@ -112,6 +113,7 @@ function neem(r) {
   rcvAt = performance.now();
   setThema(st.game.thema);
   const g = st.game;
+  if (g.soort && g.soort !== 'quiz') { neemLive(); return; }
   const key = g.status + '|' + g.idx;
   const spelersKey = st.spelers.map(s => s.id).join(',');
   const nieuweStap = key !== lastKey;
@@ -153,7 +155,7 @@ function restNu() {
 
 /* ---------- Klok: tijdbalk en automatisch tonen van het antwoord ---------- */
 function onTick() {
-  if (!st || st.game.status !== 'vraag') return;
+  if (!st || st.game.status !== 'vraag' || (st.game.soort && st.game.soort !== 'quiz')) return;
   const r = restNu();
   const bar = document.getElementById('hbar');
   if (bar) {
@@ -245,6 +247,7 @@ function vraagAfbreken() {
 let standIdx = -1;
 function teken() {
   const g = st.game;
+  if (g.soort && g.soort !== 'quiz') return lvTeken();
   if (g.status === 'lobby') return tekenLobby();
   if (g.status === 'vraag') return tekenVraag();
   if (g.status === 'uitslag') return standIdx === g.idx ? tekenStand() : tekenUitslag();
@@ -376,6 +379,7 @@ if (!spelId) {
     if (r.error === 'verkeerd_wachtwoord') { try { sessionStorage.removeItem('woii_docent'); } catch (e) {} pw = null; viewLogin(); return; }
     if (r.error === 'netwerk' || r.error === 'serverfout') { viewFout(errText(r.error)); return; }
     if (r.error) { viewFout(kerr(r.error)); return; }
+    if (r.game && r.game.soort !== 'quiz') { begin(false); return; }
     viewStart();
   });
 }
