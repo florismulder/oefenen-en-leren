@@ -111,10 +111,13 @@ function viewVakken() {
   render(`<header class="portal-kop"><div class="portal-in"><img class="portal-logo" src="logo-ma-wit.png" alt="Mediacollege Amsterdam"><div class="portal-tekst"><p class="portal-label">Oefenen is leuk</p><h1>Kies je vak</h1></div></div></header>
     <main class="portal-in portal-main"><div class="vakken">${tegels}</div>
     <section class="portal-quiz"><h2 class="groep-kop"><span class="tag">Live in de klas</span><small>Doe mee met je telefoon.</small></h2>
-    <button class="game" id="live-quiz" type="button"><span class="gi" aria-hidden="true">QUIZ</span><span class="gt"><b>Live quiz</b><span class="gx">Speel mee met de hele klas op je telefoon. Vul de pincode in die je docent op het scherm laat zien.</span></span></button></section></main>`);
+    <div class="live-knoppen">
+      <button class="game" data-live="quiz" type="button"><span class="gi" aria-hidden="true">QUIZ</span><span class="gt"><b>Live quiz</b><span class="gx">Vragen met één goed antwoord. Wie is het snelst?</span></span></button>
+      <button class="game" data-live="woordwolk" type="button"><span class="gi" aria-hidden="true">WOORD</span><span class="gt"><b>Woordwolk</b><span class="gx">Typ een woord. Het meest genoemde woord wordt het grootst.</span></span></button>
+      <button class="game" data-live="peiling" type="button"><span class="gi" aria-hidden="true">STEM</span><span class="gt"><b>Peiling</b><span class="gx">Eén vraag, geen goed antwoord. Stem anoniem.</span></span></button>
+    </div><p class="live-hint">Vul de pincode in die je docent op het scherm laat zien.</p></section></main>`);
   app.querySelectorAll('.vak-tegel[data-v]').forEach(b => b.onclick = () => viewMenu(b.dataset.v));
-  const q = app.querySelector('#live-quiz');
-  if (q) q.onclick = () => { location.href = 'quiz'; };
+  app.querySelectorAll('[data-live]').forEach(b => b.onclick = () => { location.href = b.dataset.live; });
 }
 
 /* ---------- Inloggen ---------- */
