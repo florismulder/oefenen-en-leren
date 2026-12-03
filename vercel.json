@@ -323,11 +323,11 @@
   "rewrites": [
     {
       "source": "/geschiedenis",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/politiek",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/koude-oorlog/reader",
