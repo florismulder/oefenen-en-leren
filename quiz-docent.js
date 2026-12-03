@@ -23,6 +23,7 @@ try { pw = sessionStorage.getItem('woii_docent'); } catch (e) {}
 let model = null;
 let melding = '';
 let activiteit = 'quiz';
+try { const a = new URLSearchParams(location.search).get('activiteit'); if (a === 'woordwolk' || a === 'peiling') activiteit = a; } catch (e) {}
 const SOORTEN = { quiz: 'Quiz', peiling: 'Peiling', woordwolk: 'Woordwolk' };
 
 function draw(html, behoudScroll) {

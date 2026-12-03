@@ -11,10 +11,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="docent">
-<div class="wrap wide" id="app"><noscript>Zet JavaScript aan.</noscript></div>
-<script src="shared.js"></script>
-<script src="xlsx.js"></script>
-<script src="docent.js"></script>
+<div class="wrap wide" id="app">
+  <header class="top"><div class="brand">Docentenpagina</div><div class="sub">Oefenen en leren: alles voor de les op één plek</div></header>
+  <h2>Wat wil je doen?</h2>
+  <div class="docent-knoppen">
+    <a class="game" href="/docent-klassen"><span class="gt"><b>Klassen en competitie</b><span class="gx">Klassen aanmaken, ronden openzetten, de stand onthullen en Excel downloaden.</span></span></a>
+    <a class="game" href="/quiz-docent"><span class="gt"><b>Live quiz</b><span class="gx">Start een quiz met pincode. De klas speelt mee op de telefoon.</span></span></a>
+    <a class="game" href="/quiz-docent?activiteit=woordwolk"><span class="gt"><b>Woordwolk</b><span class="gx">Studenten typen een woord. Het meest genoemde woord wordt het grootst.</span></span></a>
+    <a class="game" href="/quiz-docent?activiteit=peiling"><span class="gt"><b>Peiling</b><span class="gx">Eén vraag, geen goed antwoord. Je ziet direct hoe de klas stemt.</span></span></a>
+  </div>
+  <p class="small-note" style="margin-top:16px">Elke pagina vraagt zelf om je wachtwoord.</p>
+</div>
 <script src="/terugbalk.js"></script>
 </body>
 </html>

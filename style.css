@@ -507,3 +507,8 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
 }
 .live-knoppen .game { flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 56px 22px 22px; }
 .live-knoppen .game .gx { font-size: 15px; }
+
+/* Centrale docentenpagina */
+.docent-knoppen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+.docent-knoppen .game { text-decoration: none; height: 100%; min-height: 120px; }
+@media (max-width: 760px) { .docent-knoppen { grid-template-columns: 1fr; gap: 12px; } }
