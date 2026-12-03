@@ -9,18 +9,20 @@
     '/simulator-gemeente': 'politiek', '/gemeente/simulator': 'politiek',
     '/burgerinitiatief': 'politiek', '/gemeente/burgerinitiatief': 'politiek'
   };
-  var vak = VAKKEN[p];
+  var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1 };
+  var docent = !!DOCENT[p];
+  var vak = docent ? null : VAKKEN[p];
   var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis' };
-  var href = vak ? '/?vak=' + vak : '/';
-  var tekst = vak ? 'Terug naar ' + NAAM[vak] : 'Terug naar start';
+  var href = docent ? '/docent' : (vak ? '/?vak=' + vak : '/');
+  var tekst = docent ? 'Terug naar docentenpagina' : (vak ? 'Terug naar ' + NAAM[vak] : 'Terug naar start');
   var bar = document.createElement('nav');
   bar.setAttribute('aria-label', 'Terug');
   bar.className = 'terugbalk';
-  bar.style.cssText = 'position:sticky;top:0;z-index:50;background:' + (vak === 'politiek' ? '#14305F' : '#FF00E7') + ';padding:10px 16px;font:700 14px \'Courier New\',Courier,monospace;letter-spacing:1.5px;text-transform:uppercase;';
+  bar.style.cssText = 'position:sticky;top:0;z-index:50;background:' + (docent ? '#fff;border-bottom:3px solid #FF00E7' : (vak === 'politiek' ? '#14305F' : '#FF00E7')) + ';padding:10px 16px;font:700 14px \'Courier New\',Courier,monospace;letter-spacing:1.5px;text-transform:uppercase;';
   var a = document.createElement('a');
   a.href = href;
   a.textContent = '← ' + tekst;
-  a.style.cssText = 'color:#fff;text-decoration:none;display:inline-block;padding:4px 0;';
+  a.style.cssText = 'color:' + (docent ? '#1a1a1a' : '#fff') + ';text-decoration:none;display:inline-block;padding:4px 0;';
   bar.appendChild(a);
   document.body.insertBefore(bar, document.body.firstChild);
   var st = document.createElement('style');
