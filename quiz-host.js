@@ -263,7 +263,7 @@ function tekenLobby() {
   const n = st.spelers.length;
   const url = location.host + '/quiz';
   render(`<div class="kqh">${kop()}<div class="kqh-main"><div class="kqh-lobby">
-    <div class="kqh-join"><h1>Doe mee met de quiz</h1><div>Ga op je telefoon naar</div><div class="kqh-url">${esc(url)}</div><div>en vul deze pincode in</div><div class="kqh-bigpin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div></div>
+    <div class="kqh-join"><h1>Doe mee met de quiz</h1><div>Ga op je telefoon naar</div><div class="kqh-url">${esc(url)}</div><div>en vul deze pincode in</div><div class="kqh-bigpin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div>${qrHtml('quiz', g.pin)}</div>
     <div class="kqh-wie"><h2>${n ? n + (n === 1 ? ' speler doet mee' : ' spelers doen mee') : 'Wachten op spelers'}</h2>
       <div class="kqh-chips">${n ? st.spelers.map(s => `<span class="kqh-chip"><span aria-hidden="true">${AVATARS[s.avatar] || '🐾'}</span>${esc(s.bijnaam)}<button type="button" data-kick="${esc(s.id)}" aria-label="Verwijder ${esc(s.bijnaam)}" title="Verwijder">✕</button></span>`).join('') : '<span class="kqh-leeg">Zodra iemand meedoet, verschijnt de bijnaam hier.</span>'}</div>
       <div class="kqh-acties"><button class="btn kqh-start" id="go" data-a="start" type="button" ${n ? '' : 'disabled'}>Start de quiz</button><span class="msg" id="kmsg" role="alert"></span></div></div>
@@ -326,7 +326,7 @@ function tekenUitslag() {
   render(`<div class="kqh">${kop()}<div class="kqh-main">
     <div class="kqh-vraag uit ${vraagKlasse(q.tekst)}">${esc(q.tekst)}</div>
     <div class="kqh-uitslag">${optiesHtml(q.opties, 'uitslag')}
-    <div class="kqh-feitrij"><p class="kqh-teller"><b>${goed}</b> van ${st.spelers.length} hadden het goed${q.dubbel ? ' (dubbele punten)' : ''}</p><div class="kqh-acties"><button class="btn" id="go" data-a="stand" type="button">Toon de tussenstand</button></div></div></div>
+    <div class="kqh-feitrij"><p class="kqh-teller"><b>${goed}</b> van ${st.spelers.length} hadden het goed${q.dubbel ? ' (dubbele punten)' : ''}</p><div class="kqh-acties"><button class="btn" id="go" data-a="${g.idx + 1 >= g.totaal ? 'volgende' : 'stand'}" type="button">${g.idx + 1 >= g.totaal ? 'Toon de uitslag' : 'Toon de tussenstand'}</button></div></div></div>
   </div></div>`);
   koppel();
   pasTekstAan();

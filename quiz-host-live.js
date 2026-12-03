@@ -5,6 +5,13 @@ let lvPrevPos = {};
 let lvCtx = null;
 
 function lvUrl(g) { return location.host + '/' + g.soort; }
+/* QR-code naar de deelnemerspagina, met de pincode al ingevuld */
+function qrHtml(soort, pin) {
+  try {
+    const q = qrcode(0, 'M'); q.addData(location.origin + '/' + soort + '?pin=' + encodeURIComponent(pin)); q.make();
+    return '<div class="kq-qr" role="img" aria-label="QR-code om mee te doen">' + q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div>';
+  } catch (e) { return ''; }
+}
 function lvQ(t) {
   const n = String(t || '').length;
   const fs = n <= 70 ? 76 : n <= 120 ? 62 : n <= 200 ? 50 : 42;
@@ -84,6 +91,7 @@ function lvLobby() {
       <div class="lv-pinkaart">
         <div class="lv-pint">${peil ? 'Stem' : 'Typ je woord'} op je telefoon. Ga naar ${esc(lvUrl(g))} en vul deze pincode in.</div>
         <div class="lv-pin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div>
+        ${qrHtml(g.soort, g.pin)}
         <div class="lv-pins">${peil ? 'Je stem is anoniem. Je hoeft geen bijnaam te kiezen.' : 'Je doet anoniem mee. Je hoeft geen bijnaam te kiezen.'}</div>
       </div>
       <div class="lv-vraagkol">${peil && g.totaal > 1 ? `<div class="lv-q">Peiling met ${g.totaal} vragen</div>` : lvQ(g.vraag_tekst)}
