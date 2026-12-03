@@ -184,7 +184,7 @@ function onTick() {
 function kop() {
   const g = st.game;
   const nr = g.status === 'lobby' ? 'Wachtkamer' : g.status === 'klaar' ? 'Einduitslag' : 'Vraag ' + (g.idx + 1) + ' van ' + g.totaal;
-  return `<div class="kqh-top"><img class="kq-logo" src="/logo-ma-wit.png" alt="Mediacollege Amsterdam"><span class="kqh-set">${esc(g.set_naam)}</span><span>${esc(nr)}</span><span class="kqh-pin" title="Pincode">${esc(pinMooi(g.pin))}</span><button class="btn ghost small" id="snd" type="button" aria-pressed="${KQAudio.isAan()}">${KQAudio.isAan() ? 'Geluid aan' : 'Geluid uit'}</button>${g.status === 'klaar' ? '' : '<button class="btn danger small kqh-stop" id="stop" type="button">Spel afbreken</button>'}</div>`;
+  return `<div class="kqh-top"><img class="kq-logo" src="/logo-ma.jpg" alt="Mediacollege Amsterdam"><span class="kqh-set">${esc(g.set_naam)}</span><span>${esc(nr)}</span><span class="kqh-pin" title="Pincode">${esc(pinMooi(g.pin))}</span><button class="btn ghost small" id="snd" type="button" aria-pressed="${KQAudio.isAan()}">${KQAudio.isAan() ? 'Geluid aan' : 'Geluid uit'}</button>${g.status === 'klaar' ? '' : '<button class="btn danger small kqh-stop" id="stop" type="button">Spel afbreken</button>'}</div>`;
 }
 function koppel() {
   const s = document.getElementById('snd');

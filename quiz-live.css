@@ -2,9 +2,9 @@
 .lv-wrap { position: fixed; inset: 0; background: #fff; overflow: hidden; z-index: 1; }
 .lv { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; box-sizing: border-box; background: #fff; color: #1a1a1a; font-family: Arial, Helvetica, sans-serif; display: flex; flex-direction: column; padding: 0 120px; }
 .lv button { font-family: inherit; }
-.lv-hd { height: 120px; flex: none; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #F0DFEE; }
-.lv-tt { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; color: #B3009F; }
-.lv-dot { width: 18px; height: 18px; border-radius: 9px; background: #E600D0; }
+.lv-hd { height: 120px; flex: none; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #D9D9D9; }
+.lv-tt { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; color: #1a1a1a; }
+.lv-dot { width: 18px; height: 18px; border-radius: 9px; background: #1a1a1a; }
 .lv-hr { font-size: 34px; color: #3A3A3A; }
 .lv-hr b { color: #1A1A1A; }
 .lv-logo { height: 64px; width: auto; display: block; }
@@ -17,30 +17,30 @@
 .lv-stop { background: transparent; border: 0; color: #6a6a6a; font-size: 22px; cursor: pointer; text-decoration: underline; padding: 8px; }
 /* wachtkamer */
 .lv-lobby { flex-direction: row; align-items: center; gap: 96px; }
-.lv-pinkaart { flex: none; width: 720px; box-sizing: border-box; background: #FDF3FC; border-radius: 48px; padding: 56px 48px; display: flex; flex-direction: column; gap: 20px; }
+.lv-pinkaart { flex: none; width: 720px; box-sizing: border-box; background: #F5F5F5; border-radius: 48px; padding: 56px 48px; display: flex; flex-direction: column; gap: 20px; }
 .lv-pint { font-size: 34px; color: #3A3A3A; }
 .lv-pin { font-size: 150px; font-weight: 700; letter-spacing: 6px; line-height: 1.1; color: #1A1A1A; }
 .lv-pins { font-size: 28px; color: #4A4A4A; }
 .lv-vraagkol { flex: 1; display: flex; flex-direction: column; gap: 36px; }
 .lv-binnen { display: flex; align-items: baseline; gap: 20px; font-size: 40px; color: #3A3A3A; }
-.lv-n { font-size: 96px; font-weight: 700; line-height: 1; color: #B3009F; }
+.lv-n { font-size: 96px; font-weight: 700; line-height: 1; color: #1a1a1a; }
 /* peiling */
 .lv-peil { gap: calc(64px * var(--s, 1)); }
 .lv-peil.uit { gap: calc(40px * var(--s, 1)); }
 .lv-rijen { display: flex; flex-direction: column; gap: calc(40px * var(--s, 1)); }
 .lv-rij { display: flex; flex-direction: column; gap: calc(14px * var(--s, 1)); }
 .lv-rk { display: flex; align-items: baseline; gap: 24px; }
-.lv-l { width: 52px; font-size: calc(44px * var(--s, 1)); font-weight: 700; color: #B3009F; }
+.lv-l { width: 52px; font-size: calc(44px * var(--s, 1)); font-weight: 700; color: #1a1a1a; }
 .lv-lab { flex: 1; font-size: calc(48px * var(--s, 1)); }
 .lv-pct { font-size: calc(56px * var(--s, 1)); font-weight: 700; }
-.lv-spoor { height: calc(28px * var(--s, 1)); border-radius: 14px; background: #F6ECF5; }
-.lv-balk { height: 100%; border-radius: 14px; background: #D8B4D4; transition: width .6s ease; }
-.lv-rij.lead .lv-balk { background: #E600D0; }
+.lv-spoor { height: calc(28px * var(--s, 1)); border-radius: 14px; background: #ECECEC; }
+.lv-balk { height: 100%; border-radius: 14px; background: #B8B8B8; transition: width .6s ease; }
+.lv-rij.lead .lv-balk { background: #1a1a1a; }
 .lv-rij.stil { opacity: .7; }
 .lv-peil.uit .lv-rij.lead { gap: calc(16px * var(--s, 1)); opacity: 1; }
 .lv-peil.uit .lv-rij.lead .lv-l { font-size: calc(52px * var(--s, 1)); }
 .lv-peil.uit .lv-rij.lead .lv-lab { font-size: calc(60px * var(--s, 1)); font-weight: 700; }
-.lv-peil.uit .lv-rij.lead .lv-pct { font-size: calc(84px * var(--s, 1)); color: #B3009F; }
+.lv-peil.uit .lv-rij.lead .lv-pct { font-size: calc(84px * var(--s, 1)); color: #1a1a1a; }
 .lv-peil.uit .lv-rij.lead .lv-spoor { height: calc(44px * var(--s, 1)); border-radius: 22px; }
 .lv-slot { font-size: calc(44px * var(--s, 1)); font-weight: 700; }
 /* woordwolk */
@@ -51,21 +51,21 @@
 .lv-w:hover { text-decoration: line-through; text-decoration-thickness: 3px; }
 .lv-leeg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; color: #6a6a6a; }
 .lv-hint { flex: none; height: 36px; font-size: 22px; color: #6a6a6a; display: flex; align-items: center; gap: 10px; }
-.lv-vb { border: 1px solid #D8B4D4; background: #FDF3FC; color: #1a1a1a; border-radius: 999px; padding: 4px 14px; font-size: 22px; cursor: pointer; }
+.lv-vb { border: 1px solid #B8B8B8; background: #F5F5F5; color: #1a1a1a; border-radius: 999px; padding: 4px 14px; font-size: 22px; cursor: pointer; }
 
 /* Overzicht na een peiling met meerdere vragen */
 .lv-ov { justify-content: center; }
 .lv-ov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(22px * var(--s, 1)) calc(34px * var(--s, 1)); }
 .lv-ov.n2 .lv-ov-grid, .lv-ov.n3 .lv-ov-grid, .lv-ov.n4 .lv-ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lv-ov-kaart { border: 2px solid #F0DFEE; border-radius: 16px; padding: calc(16px * var(--s, 1)) calc(20px * var(--s, 1)); display: flex; flex-direction: column; gap: calc(8px * var(--s, 1)); }
+.lv-ov-kaart { border: 2px solid #D9D9D9; border-radius: 16px; padding: calc(16px * var(--s, 1)) calc(20px * var(--s, 1)); display: flex; flex-direction: column; gap: calc(8px * var(--s, 1)); }
 .lv-ov-v { font-size: calc(28px * var(--s, 1)); font-weight: 700; line-height: 1.2; margin-bottom: calc(4px * var(--s, 1)); }
-.lv-ov-v b { color: #B3009F; }
+.lv-ov-v b { color: #1a1a1a; }
 .lv-ov-rij { display: flex; align-items: center; gap: calc(12px * var(--s, 1)); font-size: calc(24px * var(--s, 1)); }
-.lv-ov-l { width: calc(26px * var(--s, 1)); font-weight: 700; color: #B3009F; }
+.lv-ov-l { width: calc(26px * var(--s, 1)); font-weight: 700; color: #1a1a1a; }
 .lv-ov-t { flex: 0 1 36%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lv-ov-spoor { flex: 1; height: calc(16px * var(--s, 1)); border-radius: 8px; background: #F6ECF5; overflow: hidden; }
-.lv-ov-spoor i { display: block; height: 100%; border-radius: 8px; background: #D8B4D4; }
-.lv-ov-rij.lead .lv-ov-spoor i { background: #E600D0; }
+.lv-ov-spoor { flex: 1; height: calc(16px * var(--s, 1)); border-radius: 8px; background: #ECECEC; overflow: hidden; }
+.lv-ov-spoor i { display: block; height: 100%; border-radius: 8px; background: #B8B8B8; }
+.lv-ov-rij.lead .lv-ov-spoor i { background: #1a1a1a; }
 .lv-ov-p { width: calc(64px * var(--s, 1)); text-align: right; font-weight: 700; }
 
 /* QR-code in de wachtkamer */
