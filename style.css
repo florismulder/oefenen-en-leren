@@ -507,3 +507,16 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
 }
 .live-knoppen .game { flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 56px 22px 22px; }
 .live-knoppen .game .gx { font-size: 15px; }
+
+/* Centrale docentenpagina */
+.docent-knoppen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+.docent-knoppen .game { text-decoration: none; height: 100%; min-height: 120px; }
+@media (max-width: 760px) { .docent-knoppen { grid-template-columns: 1fr; gap: 12px; } }
+body.docent-start { background: #fff; }
+.docent-start .top { border-bottom: 3px solid #FF00E7; padding-bottom: 14px; margin-bottom: 8px; }
+.docent-start .start-kop { color: #1a1a1a; margin-top: 24px; padding-left: 12px; border-left: 4px solid #FF00E7; }
+.docent-start .docent-knoppen .game { background: #fff; border: 2px solid #FF00E7; border-left-width: 2px; border-radius: 10px; }
+.docent-start .docent-knoppen .game::after { color: #FF00E7; }
+.docent-start .docent-knoppen .game:hover, .docent-start .docent-knoppen .game:focus-visible { background: #fff; box-shadow: 0 0 0 3px #FF00E7 inset; }
+.docent-start .docent-knoppen .game .gx { color: #555; }
+.docent-start .small-note { color: #555; }

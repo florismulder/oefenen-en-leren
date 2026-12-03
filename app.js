@@ -75,6 +75,10 @@ const PORTAAL = [
   { naam: 'SLB MR25A', tekst: 'Komt later', nr: '04', soon: true }
 ];
 let menuVak = null;
+function vakUitAdres() {
+  const p = location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
+  return p === '/geschiedenis' ? 'geschiedenis' : p === '/politiek' ? 'politiek' : null;
+}
 const groep = (t, u, html) => html ? `<section class="groep"><h2 class="groep-kop"><span class="tag">${t}</span><small>${u}</small></h2><div class="games">${html}</div></section>` : '';
 function viewMenu(kies) {
   inMenu = true;
@@ -95,7 +99,7 @@ function viewMenu(kies) {
     ${groep('Voor een les', 'Hoort bij één les. Je doet dit in de les.', eigen.filter(g => !g.archief && g.soort === 'les').map(tile).join(''))}
     ${groep('Voor het onderwerp', 'Hoort bij de hele stof. Gebruik dit om te lezen en te leren.', eigen.filter(g => !g.archief && g.soort !== 'les').map(tile).join('') + soon)}
     ${arch ? `<details class="archief-box"><summary class="archief-kop">Archief</summary><p class="small-note">Deze spellen zijn afgerond. Je kunt ze nog openen. Spellen met een code open je met je eigen code.</p><div class="games archief">${arch}</div></details>` : ''}</main>`);
-  $('#ander').onclick = () => viewMenu(null);
+  $('#ander').onclick = () => { if (vakUitAdres()) location.href = '/'; else viewMenu(null); };
   app.querySelectorAll('.game[data-g]').forEach(b => b.onclick = () => {
     const gg = GAMES.find(x => x.id === b.dataset.g);
     if (gg && gg.href) { location.href = gg.href; return; }
@@ -117,7 +121,7 @@ function viewVakken() {
       <button class="game" data-live="woordwolk" type="button"><span class="gi" aria-hidden="true">WOORD</span><span class="gt"><b>Woordwolk</b><span class="gx">Typ een woord. Het meest genoemde woord wordt het grootst.</span></span></button>
       <button class="game" data-live="peiling" type="button"><span class="gi" aria-hidden="true">STEM</span><span class="gt"><b>Peiling</b><span class="gx">Eén vraag, geen goed antwoord. Stem anoniem.</span></span></button>
     </div><p class="live-hint">Vul de pincode in die je docent op het scherm laat zien.</p></section></main>`);
-  app.querySelectorAll('.vak-tegel[data-v]').forEach(b => b.onclick = () => viewMenu(b.dataset.v));
+  app.querySelectorAll('.vak-tegel[data-v]').forEach(b => b.onclick = () => { location.href = '/' + b.dataset.v; });
   app.querySelectorAll('[data-live]').forEach(b => b.onclick = () => { location.href = b.dataset.live; });
 }
 
@@ -473,6 +477,6 @@ async function drawLeaderboard(quiet) {
     store.del('woii_token');
   }
   const vk = new URLSearchParams(location.search).get('vak');
-  viewMenu(VAKKEN[vk] ? vk : undefined);
+  viewMenu(vakUitAdres() || (VAKKEN[vk] ? vk : undefined));
   if (location.search) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 })();
