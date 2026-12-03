@@ -69,5 +69,5 @@
 .lv-ov-p { width: calc(64px * var(--s, 1)); text-align: right; font-weight: 700; }
 
 /* QR-code in de wachtkamer */
-.kq-qr { width: clamp(120px, 20vh, 230px); aspect-ratio: 1; background: #ffffff; padding: 10px; border: 2px solid #1a1a1a; border-radius: 12px; margin: clamp(8px, 1.5vh, 18px) auto 0; }
+.kq-qr { width: clamp(120px, 20vh, 230px); aspect-ratio: 1; background: #ffffff; padding: 10px; border: 1px solid #d0d0d0; border-radius: 12px; margin: clamp(8px, 1.5vh, 18px) auto 0; }
 .kq-qr svg { display: block; width: 100%; height: 100%; }
