@@ -215,7 +215,7 @@ function view() {
     </section>
     ${STATIONS.map(stationHtml).join('')}
     ${n === 5 ? eindHtml() : '<section class="card"><p>Vind alle vijf de sleutels. Dan zie je hier de opdracht.</p></section>'}
-    <p class="small-note"><a href="/?vak=politiek">← Terug naar Politiek</a> · <button type="button" class="btn ghost small" id="opnieuw">Begin opnieuw</button></p>
+    <p class="small-note"><a href="/politiek">← Terug naar Politiek</a> · <button type="button" class="btn ghost small" id="opnieuw">Begin opnieuw</button></p>
   </main>`;
   app.querySelectorAll('.st-opt').forEach(b => b.onclick = () => {
     const nr = parseInt(b.dataset.s, 10), i = parseInt(b.dataset.i, 10);

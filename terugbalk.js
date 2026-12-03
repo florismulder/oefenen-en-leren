@@ -13,7 +13,7 @@
   var docent = !!DOCENT[p];
   var vak = docent ? null : VAKKEN[p];
   var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis' };
-  var href = docent ? '/docent' : (vak ? '/?vak=' + vak : '/');
+  var href = docent ? '/docent' : (vak ? '/' + vak : '/');
   var tekst = docent ? 'Terug naar docentenpagina' : (vak ? 'Terug naar ' + NAAM[vak] : 'Terug naar start');
   var bar = document.createElement('nav');
   bar.setAttribute('aria-label', 'Terug');
