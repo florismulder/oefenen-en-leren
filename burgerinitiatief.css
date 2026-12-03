@@ -1,0 +1,101 @@
+/* Burgerinitiatief Amsterdam. Werkt op telefoon en computer. */
+body.bi { background: #eef1f8; }
+.bi-wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 56px; }
+.bi-stappen { display: flex; gap: 6px; margin: 4px 0 16px; }
+.bi-stappen span { flex: 1; height: 6px; border-radius: 3px; background: #cfd8ec; }
+.bi-stappen span.klaar { background: #1f4a96; }
+.bi-stappen span.nu { background: #ff00e7; }
+.bi-kaart { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px 18px 24px; }
+.bi-kaart h1 { font-size: 26px; margin: 2px 0 10px; color: #14305f; }
+.bi-kaart h2 { font-size: 18px; margin: 22px 0 6px; color: #14305f; }
+.bi-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #a8008f; margin: 0; }
+.bi-lead { font-size: 17px; margin: 0 0 12px; }
+.bi-uitleg { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.bi-acties { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.bi-acties .btn { margin-top: 0; }
+.bi-fout { color: var(--bad); font-weight: 700; margin: 10px 0 0; }
+.bi input[type=text], .bi textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; box-sizing: border-box; }
+.bi textarea { min-height: 96px; resize: vertical; }
+
+/* Onderwerpen */
+.bi-keuze { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 14px; }
+@media (min-width: 640px) { .bi-keuze { grid-template-columns: repeat(3, 1fr); } }
+.bi-onderwerp { text-align: left; font: inherit; background: #fff; border: 2px solid #cfd8ec; border-radius: 12px; padding: 16px; cursor: pointer; }
+.bi-onderwerp:hover, .bi-onderwerp:focus-visible { border-color: #ff00e7; }
+.bi-onderwerp b { display: block; font-size: 20px; color: #14305f; margin: 4px 0; }
+.bi-onderwerp small { display: block; color: var(--muted); font-size: 14px; }
+.bi-tag { font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: 1.5px; color: #a8008f; font-weight: 700; }
+.bi-voorstel { background: #fff0fd; border-left: 4px solid #ff00e7; padding: 10px 14px; border-radius: 6px; margin: 10px 0 14px; }
+
+/* Argumenten */
+.bi-arg { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: #fafbff; }
+.bi-arg > b { color: #14305f; }
+.bi-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.bi-chip { font: inherit; font-size: 14px; border: 1px solid var(--line-strong); background: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer; min-height: 36px; }
+.bi-chip[aria-pressed=true] { background: #14305f; color: #fff; border-color: #14305f; }
+.bi-chips small { display: block; width: 100%; color: var(--muted); }
+
+/* Raad */
+.bi-score { position: sticky; top: 44px; z-index: 5; background: #14305f; color: #fff; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
+.bi-score b { font-size: 22px; }
+.bi-balk { position: relative; height: 12px; border-radius: 6px; background: #3a558c; margin-top: 8px; overflow: hidden; }
+.bi-balk i { position: absolute; left: 0; top: 0; bottom: 0; background: #ff00e7; transition: width .3s; }
+.bi-balk em { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; left: calc(23 / 45 * 100%); }
+.bi-score small { color: #cbd8f3; display: block; margin-top: 4px; }
+.bi-stippen { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 4px; }
+.bi-stippen i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #b7c3df; background: #fff; box-sizing: border-box; }
+.bi-stippen i.misschien { background: #fff4c2; border-color: #d4b200; }
+.bi-stippen i.nee { background: #d9dce4; border-color: #8d93a6; }
+.bi-stippen i.weet { background: #eef1f8; border-style: dashed; border-color: #8d93a6; }
+.bi-partijen { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); margin-top: 12px; }
+@media (min-width: 640px) { .bi-partijen { grid-template-columns: repeat(3, 1fr); } }
+.bi-partij { text-align: left; font: inherit; background: #fff; border: 1px solid var(--line-strong); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 76px; }
+.bi-partij b { display: block; font-size: 15px; line-height: 1.2; }
+.bi-partij small { display: block; color: var(--muted); font-size: 13px; }
+.bi-partij .uit { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eef1f8; }
+.bi-partij .uit.ja { background: var(--good-bg); color: var(--good); }
+.bi-partij .uit.misschien { background: #fff4c2; color: #6b5a00; }
+.bi-partij .uit.nee { background: var(--bad-bg); color: var(--bad); }
+.bi-partij[aria-current=true] { outline: 3px solid #ff00e7; }
+.bi-paneel { margin-top: 14px; border: 2px solid #ff00e7; border-radius: 12px; padding: 14px 16px; background: #fff; }
+.bi-paneel h2 { margin-top: 0; }
+.bi-bron { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.bi-bron a { color: #1f4a96; }
+.bi-reactie { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #eef1f8; }
+.bi-reactie.ja { background: var(--good-bg); }
+.bi-reactie.misschien { background: #fff8e0; }
+.bi-reactie.nee { background: var(--bad-bg); }
+.bi-reactie p { margin: 4px 0; }
+.bi-radio { display: block; font-weight: 400; margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; }
+.bi-radio input { margin-right: 8px; }
+
+/* Brief */
+.bi-brief { background: #fff; border: 1px solid var(--line-strong); box-shadow: 0 2px 10px rgba(20,48,95,.12); padding: 22px 20px; border-top: 8px solid #ff00e7; margin: 10px 0 14px; }
+.bi-brief h3 { margin: 18px 0 4px; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; color: #a8008f; }
+.bi-brief p, .bi-brief li { font-size: 15px; }
+.bi-brief .titel { font-size: 24px; font-weight: 700; color: #14305f; margin: 6px 0; }
+.bi-lijn { margin-top: 28px; border-top: 1px solid #14305f; width: 240px; padding-top: 4px; font-size: 13px; color: var(--muted); }
+.bi-stap-los { font-size: 14px; }
+
+.bi-logo { display: block; height: auto; margin: 4px 0 10px; background: #fff; padding: 6px 10px; border-radius: 8px; }
+.bi-paneel.leeg { border-color: var(--line-strong); background: #fafbff; }
+/* Laptop: breed en met kolommen */
+@media (min-width: 960px) {
+  .bi-kaart { padding: 28px 36px 32px; }
+  .bi-kaart h1 { font-size: 32px; }
+  .bi-raad { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
+  .bi-zij { position: sticky; top: 130px; }
+  .bi-paneel { margin-top: 0; }
+  .bi-partijen { grid-template-columns: repeat(3, 1fr); }
+  .bi-stippen i { width: 22px; height: 22px; }
+  .bi-argrij { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .bi-argrij .bi-arg { margin: 12px 0 0; }
+  .bi-argrij textarea { min-height: 140px; }
+  .bi-formrij { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .bi-brief { padding: 36px 56px; }
+}
+
+.bi-namen { display: grid; grid-template-columns: 1fr; gap: 0 20px; }
+@media (min-width: 960px) { .bi-namen { grid-template-columns: repeat(3, 1fr); } }
+
+.bi-radio.vol { opacity: .5; }

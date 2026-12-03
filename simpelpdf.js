@@ -81,13 +81,15 @@
   }
 
   /* blokken: [{ tekst, size, vet, voor, kleur:[r,g,b], lijn:true }] */
-  function maakPdf(blokken, voet) {
+  function maakPdf(blokken, voet, logo) {
     const PW = 595, PH = 842, M = 56, ONDER = 70, MAXB = PW - 2 * M;
     const paginas = [];
     let inh = [];
     let y = PH - M;
+    const LW = 96, LH = logo ? LW * logo.h / logo.w : 0;
     function nieuwePagina() { inh = []; paginas.push(inh); y = PH - M; }
     nieuwePagina();
+    if (logo) { inh.push(`q ${LW} 0 0 ${LH.toFixed(1)} ${M} ${(PH - M - LH).toFixed(1)} cm /Im1 Do Q`); y -= LH + 10; }
     blokken.forEach(b => {
       if (b.lijn) {
         y -= b.voor || 8;
@@ -116,11 +118,16 @@
     objs[2] = `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`;
     objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    const imgNr = 5 + n * 2;
     paginas.forEach((p, i) => {
       const stroom = p.join('\n');
-      objs[5 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`;
+      objs[5 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${logo && i === 0 ? ' /XObject << /Im1 ' + imgNr + ' 0 R >>' : ''} >> /Contents ${6 + i * 2} 0 R >>`;
       objs[6 + i * 2] = `<< /Length ${stroom.length} >>\nstream\n${stroom}\nendstream`;
     });
+    if (logo) {
+      const bin = atob(logo.b64);
+      objs[imgNr] = `<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n${bin}\nendstream`;
+    }
     let uit = '%PDF-1.4\n';
     const pos = [];
     for (let i = 1; i < objs.length; i++) {
@@ -136,8 +143,8 @@
     return bytes;
   }
 
-  function downloadPdf(blokken, bestandsnaam, voet) {
-    const bytes = maakPdf(blokken, voet);
+  function downloadPdf(blokken, bestandsnaam, voet, logo) {
+    const bytes = maakPdf(blokken, voet, logo);
     const blob = new Blob([bytes], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

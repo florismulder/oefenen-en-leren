@@ -221,6 +221,24 @@
       ]
     },
     {
+      "source": "/fotostem",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'unsafe-inline'; connect-src https://fqdemhhcpetnrbtlgpxa.supabase.co; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/fotostem/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'unsafe-inline'; connect-src https://fqdemhhcpetnrbtlgpxa.supabase.co; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
       "source": "/peiling",
       "headers": [
         {
@@ -297,6 +315,10 @@
     {
       "source": "/gemeente/simulator",
       "destination": "/simulator-gemeente"
+    },
+    {
+      "source": "/gemeente/burgerinitiatief",
+      "destination": "/burgerinitiatief"
     }
   ]
 }
