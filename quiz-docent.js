@@ -14,7 +14,8 @@ const KERR = {
   juist_ongeldig: 'Kies bij elke vraag het juiste antwoord.',
   opties_ongeldig: 'Elk antwoord bestaat uit 1 tot 120 tekens. Een peiling heeft 2 tot 4 antwoorden.',
   soort_ongeldig: 'Deze activiteit bestaat niet.',
-  vraag_ongeldig: 'Elke vraag bestaat uit 1 tot 300 tekens.'
+  vraag_ongeldig: 'Elke vraag bestaat uit 1 tot 300 tekens.',
+  vragen_aantal_ongeldig: 'Een peiling heeft 1 tot 10 vragen.'
 };
 function kerr(c) { return KERR[c] || errText(c); }
 
@@ -22,10 +23,11 @@ let pw = null;
 try { pw = sessionStorage.getItem('woii_docent'); } catch (e) {}
 let model = null;
 let melding = '';
+let pVragen = [{ vraag: '', opties: ['', '', '', ''] }];
 const SOORTEN = { quiz: 'Quiz', peiling: 'Peiling', woordwolk: 'Woordwolk' };
 const activiteit = SOORTEN[document.body.dataset.soort] ? document.body.dataset.soort : 'quiz';
 const TITEL = { quiz: 'Live quiz', woordwolk: 'Woordwolk', peiling: 'Peiling' };
-const SUB = { quiz: 'Start een quiz met een vragenset', woordwolk: 'Start een woordwolk met één vraag', peiling: 'Start een peiling met één vraag' };
+const SUB = { quiz: 'Start een quiz met een vragenset', woordwolk: 'Start een woordwolk met één vraag', peiling: 'Start een peiling met één of meer vragen' };
 
 function draw(html, behoudScroll) {
   const y = window.scrollY;
@@ -91,10 +93,10 @@ function viewHome(sets, spellen) {
     ${activiteit === 'woordwolk' ? `<form class="card" id="wf"><label for="wq">Welke vraag stel je?</label><textarea id="wq" maxlength="300" placeholder="Bijvoorbeeld: Welk woord past bij de Koude Oorlog?"></textarea>
       <button class="btn" type="submit">Start een woordwolk</button><p class="msg" id="smsg" role="alert"></p>
       <p class="small-note">Studenten sturen maximaal 3 woorden en doen anoniem mee. Op het digibord klik je een woord aan om het te verbergen. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
-    ${activiteit === 'peiling' ? `<form class="card" id="pf"><label for="pq">Welke vraag stel je?</label><textarea id="pq" maxlength="300" placeholder="Bijvoorbeeld: Welke gebeurtenis maakte de Koude Oorlog het gevaarlijkst?"></textarea>
-      ${[0, 1, 2, 3].map(i => `<label for="po${i}">Antwoord ${LETTERS[i]}${i < 2 ? '' : ' (mag leeg blijven)'}</label><input id="po${i}" maxlength="120" autocomplete="off">`).join('')}
-      <button class="btn" type="submit">Start een peiling</button><p class="msg" id="smsg" role="alert"></p>
-      <p class="small-note">Er is geen goed antwoord. Studenten stemmen anoniem en maar één keer. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
+    ${activiteit === 'peiling' ? `<form class="card" id="pf"><div id="pqs"></div>
+      <div class="kqd-acties"><button class="btn ghost" type="button" id="pplus">Nog een vraag toevoegen</button></div>
+      <button class="btn" type="submit">Start de peiling</button><p class="msg" id="smsg" role="alert"></p>
+      <p class="small-note">Je kunt tot 10 vragen toevoegen. Met spatie op het digibord ga je naar de volgende vraag. De telefoons gaan vanzelf mee. Er is geen goed antwoord. Studenten stemmen anoniem en maar één keer per vraag. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
     ${spellen.length ? `<h2>${TITEL[activiteit]} van de laatste 24 uur</h2><div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Soort</th><th>Pincode</th><th>Spelers</th><th>Status</th><th></th></tr></thead><tbody>${sp}</tbody></table></div>` : ''}
     ${activiteit === 'quiz' ? `    <h2>Mijn vragensets</h2>
     ${sets.length ? `<div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Thema</th><th>Vragen</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>` : '<p>Nog geen vragensets.</p>'}
@@ -137,15 +139,44 @@ function viewHome(sets, spellen) {
     if (!v) { $('#smsg').textContent = 'Typ eerst de vraag.'; return; }
     startActiviteit('woordwolk', v, []);
   };
-  if ($('#pf')) $('#pf').onsubmit = e => {
-    e.preventDefault();
-    const v = $('#pq').value.trim();
-    if (!v) { $('#smsg').textContent = 'Typ eerst de vraag.'; return; }
-    const o = [0, 1, 2, 3].map(i => $('#po' + i).value.trim());
-    if (!o[0] || !o[1]) { $('#smsg').textContent = 'Vul minstens antwoord A en B in.'; return; }
-    if ((o[3] && !o[2])) { $('#smsg').textContent = 'Vul antwoord C in voordat je antwoord D invult.'; return; }
-    startActiviteit('peiling', v, o.filter(Boolean));
-  };
+  if ($('#pf')) {
+    const teken = () => {
+      $('#pqs').innerHTML = pVragen.map((q, n) => `<fieldset class="kqd-pq" data-n="${n}">
+        <div class="kqd-pq-kop"><b>Vraag ${n + 1}</b>${pVragen.length > 1 ? '<button type="button" class="btn ghost small" data-prm="' + n + '">Verwijderen</button>' : ''}</div>
+        <label>Welke vraag stel je?<textarea class="pq" maxlength="300" placeholder="Bijvoorbeeld: Welke gebeurtenis maakte de Koude Oorlog het gevaarlijkst?">${esc(q.vraag)}</textarea></label>
+        ${[0, 1, 2, 3].map(k => `<label>Antwoord ${LETTERS[k]}${k < 2 ? '' : ' (mag leeg blijven)'}<input class="po" data-k="${k}" maxlength="120" autocomplete="off" value="${esc(q.opties[k])}"></label>`).join('')}</fieldset>`).join('');
+      $('#pplus').disabled = pVragen.length >= 10;
+      app.querySelectorAll('.kqd-pq').forEach(f => {
+        const q = pVragen[parseInt(f.dataset.n, 10)];
+        f.querySelector('.pq').oninput = e => { q.vraag = e.target.value; };
+        f.querySelectorAll('.po').forEach(inp => inp.oninput = e => { q.opties[parseInt(e.target.dataset.k, 10)] = e.target.value; });
+      });
+      app.querySelectorAll('[data-prm]').forEach(bt => bt.onclick = () => { pVragen.splice(parseInt(bt.dataset.prm, 10), 1); teken(); });
+    };
+    teken();
+    $('#pplus').onclick = () => { if (pVragen.length < 10) { pVragen.push({ vraag: '', opties: ['', '', '', ''] }); teken(); const l = app.querySelectorAll('.kqd-pq'); l[l.length - 1].scrollIntoView({ block: 'center' }); } };
+    $('#pf').onsubmit = async e => {
+      e.preventDefault();
+      const uit = [];
+      for (let n = 0; n < pVragen.length; n++) {
+        const q = pVragen[n], v = q.vraag.trim(), o = q.opties.map(x => x.trim());
+        const pre = pVragen.length > 1 ? 'Vraag ' + (n + 1) + ': ' : '';
+        if (!v) { $('#smsg').textContent = pre + 'typ eerst de vraag.'; return; }
+        if (!o[0] || !o[1]) { $('#smsg').textContent = pre + 'vul minstens antwoord A en B in.'; return; }
+        if (o[3] && !o[2]) { $('#smsg').textContent = pre + 'vul antwoord C in voordat je antwoord D invult.'; return; }
+        uit.push({ vraag: v, opties: o.filter(Boolean) });
+      }
+      const b = $('#pf button[type=submit]'); b.disabled = true;
+      const w = window.open('', '_blank');
+      const r = await rpc('kq_peiling_start', { p_password: pw, p_vragen: uit });
+      b.disabled = false;
+      if (r.error) { if (w) w.close(); $('#smsg').textContent = kerr(r.error); return; }
+      pVragen = [{ vraag: '', opties: ['', '', '', ''] }];
+      const url = '/quiz-host?spel=' + encodeURIComponent(r.id);
+      if (w) { w.location.href = url; loadHome('De peiling is gestart. Pincode ' + r.pin + '. Het scherm voor het digibord staat in een nieuw venster.'); }
+      else { location.href = url; }
+    };
+  }
   if ($('#sf')) $('#sf').onsubmit = async e => {
     e.preventDefault();
     const b = $('#sf .btn'); b.disabled = true;

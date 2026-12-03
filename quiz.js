@@ -219,16 +219,21 @@ function viewPeiling() {
     const opts = st.vraag.opties;
     if (st.beantwoord || eigenKeuze !== null) {
       const i = eigenKeuze !== null ? eigenKeuze : st.mijn_optie;
-      render(header() + `<main class="kq-mid"><h1>Je stem is verstuurd</h1><p>Je koos ${LETTERS[i]}: ${esc(opts[i] || '')}.</p><p>Kijk naar het scherm. Je kunt je stem niet meer wijzigen.</p></main>`);
+      render(header() + `<main class="kq-mid">${st.totaal > 1 ? `<p class="small-note">Vraag ${st.nr} van ${st.totaal}</p>` : ''}<h1>Je stem is verstuurd</h1><p>Je koos ${LETTERS[i]}: ${esc(opts[i] || '')}.</p><p>Kijk naar het scherm. Je kunt je stem niet meer wijzigen.</p></main>`);
     } else {
-      render(header() + `<main><div class="kq-vraagtekst">${esc(st.vraag.tekst)}</div>
+      render(header() + `<main>${st.totaal > 1 ? `<p class="small-note">Vraag ${st.nr} van ${st.totaal}</p>` : ''}<div class="kq-vraagtekst">${esc(st.vraag.tekst)}</div>
         <div class="kq-pl">${opts.map((o, i) => `<button class="kq-pl-opt" type="button" data-i="${i}"><span class="kq-pl-l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
         <p class="msg" id="msg" role="alert"></p><p class="small-note">Je stem is anoniem. Je kunt maar één keer stemmen.</p></main>`);
       app.querySelectorAll('.kq-pl-opt').forEach(b => b.onclick = () => kies(parseInt(b.dataset.i, 10)));
     }
     return;
   }
-  render(header() + `<main class="kq-mid"><h1>De peiling is gesloten</h1><p>${st.beantwoord ? 'Bedankt voor je stem. ' : ''}Kijk naar het scherm voor de uitslag.</p>
+  if (st.totaal > 1 && st.status === 'uitslag' && st.nr < st.totaal) {
+    render(header() + `<main class="kq-mid"><p class="small-note">Vraag ${st.nr} van ${st.totaal}</p><h1>Deze vraag is gesloten</h1><p>${st.beantwoord ? 'Bedankt voor je stem. ' : ''}Kijk naar het scherm. De volgende vraag komt vanzelf.</p></main>`);
+    return;
+  }
+  const afgelopen = st.totaal > 1 ? 'De peiling is afgelopen' : 'De peiling is gesloten';
+  render(header() + `<main class="kq-mid"><h1>${afgelopen}</h1><p>${st.beantwoord ? 'Bedankt voor je stem. ' : ''}Kijk naar het scherm voor de uitslag.</p>
     <button class="btn ghost" id="weer" type="button">Aan een andere activiteit meedoen</button></main>`);
   $('#weer').onclick = () => { token = null; store.del(TOKKEY); viewJoin(); };
 }

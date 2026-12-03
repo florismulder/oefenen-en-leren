@@ -452,3 +452,10 @@ body.kq-h .kqh-start-overlay { background: #ffffff; }
 .kqd-prev.bars > i { display: block; height: 14px; background: #D8B4D4; }
 @media (max-width: 760px) { .kqd-kies { grid-template-columns: 1fr; } }
 #wq, #pq { width: 100%; box-sizing: border-box; min-height: 88px; font: inherit; padding: 12px 14px; border: 1px solid var(--line-strong, #c9c9d6); border-radius: 12px; resize: vertical; }
+
+/* Peiling met meerdere vragen: formulier */
+.kqd-pq { border: 2px solid #FF00E7; border-radius: 14px; padding: 14px 16px 6px; margin: 0 0 14px; background: #fff; }
+.kqd-pq-kop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.kqd-pq label { display: block; margin-bottom: 10px; font-weight: 700; }
+.kqd-pq label textarea, .kqd-pq label input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font-weight: 400; }
+.kqd-pq label textarea { min-height: 72px; font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong, #c9c9d6); border-radius: 12px; resize: vertical; }

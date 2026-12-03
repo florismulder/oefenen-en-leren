@@ -52,3 +52,18 @@
 .lv-leeg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; color: #6a6a6a; }
 .lv-hint { flex: none; height: 36px; font-size: 22px; color: #6a6a6a; display: flex; align-items: center; gap: 10px; }
 .lv-vb { border: 1px solid #D8B4D4; background: #FDF3FC; color: #1a1a1a; border-radius: 999px; padding: 4px 14px; font-size: 22px; cursor: pointer; }
+
+/* Overzicht na een peiling met meerdere vragen */
+.lv-ov { justify-content: center; }
+.lv-ov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(22px * var(--s, 1)) calc(34px * var(--s, 1)); }
+.lv-ov.n2 .lv-ov-grid, .lv-ov.n3 .lv-ov-grid, .lv-ov.n4 .lv-ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lv-ov-kaart { border: 2px solid #F0DFEE; border-radius: 16px; padding: calc(16px * var(--s, 1)) calc(20px * var(--s, 1)); display: flex; flex-direction: column; gap: calc(8px * var(--s, 1)); }
+.lv-ov-v { font-size: calc(28px * var(--s, 1)); font-weight: 700; line-height: 1.2; margin-bottom: calc(4px * var(--s, 1)); }
+.lv-ov-v b { color: #B3009F; }
+.lv-ov-rij { display: flex; align-items: center; gap: calc(12px * var(--s, 1)); font-size: calc(24px * var(--s, 1)); }
+.lv-ov-l { width: calc(26px * var(--s, 1)); font-weight: 700; color: #B3009F; }
+.lv-ov-t { flex: 0 1 36%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-ov-spoor { flex: 1; height: calc(16px * var(--s, 1)); border-radius: 8px; background: #F6ECF5; overflow: hidden; }
+.lv-ov-spoor i { display: block; height: 100%; border-radius: 8px; background: #D8B4D4; }
+.lv-ov-rij.lead .lv-ov-spoor i { background: #E600D0; }
+.lv-ov-p { width: calc(64px * var(--s, 1)); text-align: right; font-weight: 700; }

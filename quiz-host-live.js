@@ -86,25 +86,46 @@ function lvLobby() {
         <div class="lv-pin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div>
         <div class="lv-pins">${peil ? 'Je stem is anoniem. Je hoeft geen bijnaam te kiezen.' : 'Je doet anoniem mee. Je hoeft geen bijnaam te kiezen.'}</div>
       </div>
-      <div class="lv-vraagkol">${lvQ(g.vraag_tekst)}
+      <div class="lv-vraagkol">${peil && g.totaal > 1 ? `<div class="lv-q">Peiling met ${g.totaal} vragen</div>` : lvQ(g.vraag_tekst)}
         <div class="lv-binnen"><span class="lv-n">${n}</span><span>${n === 1 ? 'student is binnen' : 'studenten zijn binnen'}</span></div>
         <span class="msg" id="kmsg" role="alert"></span>
       </div>
     </div>
-    ${lvVoet(peil ? 'Eén vraag. Je kunt je stem niet meer wijzigen.' : 'Je mag maximaal 3 woorden sturen.', lvPil(peil ? 'Spatie: open de peiling' : 'Spatie: open de woordwolk', 'start', n === 0))}`);
+    ${lvVoet(peil ? (g.totaal > 1 ? `${g.totaal} vragen. Je kunt je stem per vraag niet meer wijzigen.` : 'Eén vraag. Je kunt je stem niet meer wijzigen.') : 'Je mag maximaal 3 woorden sturen.', lvPil(peil ? 'Spatie: open de peiling' : 'Spatie: open de woordwolk', 'start', n === 0))}`);
 }
 
 /* ---------- Einde (na afbreken of einde) ---------- */
 function lvKlaar() {
   const g = st.game;
+  if (g.soort === 'peiling' && st.overzicht && st.overzicht.length > 1) return lvOverzicht();
   lvStage(`${lvKop(g.soort === 'peiling' ? 'Peiling' : 'Woordwolk', '', true)}
     <div class="lv-body" style="justify-content:center"><div class="lv-q">Deze activiteit is afgelopen.</div></div>
     ${lvVoet('Je kunt een nieuwe activiteit starten op de beheerpagina.', lvPil('Spatie: terug naar het beheer', 'beheer'))}`);
 }
 
+/* ---------- Overzicht na een peiling met meerdere vragen ---------- */
+function lvOverzicht() {
+  const o = st.overzicht, n = o.length;
+  const kaarten = o.map(x => {
+    const tot = x.verdeling.reduce((a, b) => a + b, 0);
+    const max = Math.max(0, ...x.verdeling);
+    const lead = x.verdeling.filter(c => c === max).length === 1 && max > 0 ? x.verdeling.indexOf(max) : -1;
+    const rijen = x.opties.map((t, i) => {
+      const p = tot ? Math.round(100 * x.verdeling[i] / tot) : 0;
+      return `<div class="lv-ov-rij${i === lead ? ' lead' : ''}"><span class="lv-ov-l">${LETTERS[i]}</span><span class="lv-ov-t">${esc(t)}</span><span class="lv-ov-spoor"><i style="width:${p}%"></i></span><span class="lv-ov-p">${p}%</span></div>`;
+    }).join('');
+    return `<div class="lv-ov-kaart"><div class="lv-ov-v"><b>${x.nr}.</b> ${esc(x.vraag)}</div>${rijen}</div>`;
+  }).join('');
+  lvStage(`${lvKop('Peiling: overzicht', `<b>${n}</b> vragen`)}
+    <div class="lv-body lv-ov n${n}"><div class="lv-ov-grid">${kaarten}</div></div>
+    ${lvVoet('De peiling is afgelopen.', lvPil('Spatie: terug naar het beheer', 'beheer'))}`);
+}
+
 /* ---------- Peiling ---------- */
 function lvPeiling(uit) {
   const g = st.game, q = st.vraag;
+  const meer = g.totaal > 1;
+  const laatste = g.idx + 1 >= g.totaal;
   const opts = q ? q.opties : [];
   const v = st.verdeling || opts.map(() => 0);
   const totaal = v.reduce((a, b) => a + b, 0);
@@ -121,9 +142,15 @@ function lvPeiling(uit) {
   }).join('');
   let slot = '';
   if (uit && leiders.length === 1) slot = `<div class="lv-slot">${pct[leiders[0]]}% van de klas koos “${esc(opts[leiders[0]])}”. Waarom, denk je?</div>`;
-  lvStage(`${lvKop(uit ? 'Peiling: uitslag' : 'Peiling', uit ? `<b>${totaal}</b> ${totaal === 1 ? 'stem' : 'stemmen'}` : `<b>${st.aantal_antwoorden}</b> van ${st.aantal_spelers} hebben gestemd`)}
-    <div class="lv-body lv-peil${uit ? ' uit' : ''}">${lvQ(g.vraag_tekst)}<div class="lv-rijen">${rijen}</div>${slot}</div>
-    ${lvVoet(uit ? 'De peiling is gesloten.' : `Stem op je telefoon: ${esc(lvUrl(g))} met pincode ${esc(pinMooi(g.pin))}`, lvPil(uit ? 'Spatie: terug naar het beheer' : 'Spatie: sluit de peiling', uit ? 'beheer' : 'toon'))}`);
+  const titel = (uit ? 'Peiling: uitslag' : 'Peiling') + (meer ? `, vraag ${g.idx + 1} van ${g.totaal}` : '');
+  let pil;
+  if (!uit) pil = lvPil(meer ? 'Spatie: sluit de vraag' : 'Spatie: sluit de peiling', 'toon');
+  else if (!meer) pil = lvPil('Spatie: terug naar het beheer', 'beheer');
+  else pil = lvPil(laatste ? 'Spatie: toon het overzicht' : 'Spatie: volgende vraag', 'volgende');
+  const voet = uit ? (meer ? 'Deze vraag is gesloten.' : 'De peiling is gesloten.') : `Stem op je telefoon: ${esc(lvUrl(g))} met pincode ${esc(pinMooi(g.pin))}`;
+  lvStage(`${lvKop(titel, uit ? `<b>${totaal}</b> ${totaal === 1 ? 'stem' : 'stemmen'}` : `<b>${st.aantal_antwoorden}</b> van ${st.aantal_spelers} hebben gestemd`)}
+    <div class="lv-body lv-peil${uit ? ' uit' : ''}">${lvQ(q ? q.tekst : g.vraag_tekst)}<div class="lv-rijen">${rijen}</div>${slot}</div>
+    ${lvVoet(voet, pil)}`);
   lvPrevBalk = {};
   const balken = Array.from(app.querySelectorAll('.lv-balk'));
   requestAnimationFrame(() => requestAnimationFrame(() => balken.forEach((b, i) => { b.style.width = b.dataset.w + '%'; lvPrevBalk[i] = parseFloat(b.dataset.w); })));
