@@ -9,7 +9,7 @@
     '/simulator-gemeente': 'politiek', '/gemeente/simulator': 'politiek',
     '/burgerinitiatief': 'politiek', '/gemeente/burgerinitiatief': 'politiek'
   };
-  var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1 };
+  var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1, '/woordwolk-docent': 1, '/peiling-docent': 1 };
   var docent = !!DOCENT[p];
   var vak = docent ? null : VAKKEN[p];
   var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis' };

@@ -8,6 +8,10 @@ let pw = null;
 try { pw = sessionStorage.getItem('woii_docent'); } catch (e) {}
 
 let st = null;
+function beheerUrl() {
+  const s = st && st.game && st.game.soort;
+  return s === 'woordwolk' ? '/woordwolk-docent' : s === 'peiling' ? '/peiling-docent' : '/quiz-docent';
+}
 let rcvAt = 0;
 let poll = null;
 let tick = null;
@@ -37,7 +41,7 @@ function pinMooi(p) { return String(p).replace(/(\d{3})(\d{3})/, '$1 $2'); }
 
 /* ---------- Begin: inloggen en geluid ---------- */
 function viewFout(tekst) {
-  render(`<div class="kqh-start-overlay"><div class="card"><h1>Live quiz</h1><p>${esc(tekst)}</p><a class="btn" href="/quiz-docent">Naar de beheerpagina</a></div></div>`);
+  render(`<div class="kqh-start-overlay"><div class="card"><h1>Live quiz</h1><p>${esc(tekst)}</p><a class="btn" href="${beheerUrl()}">Naar de beheerpagina</a></div></div>`);
 }
 function viewLogin(msg) {
   render(`<div class="kqh-start-overlay"><form class="card" id="f"><h1>Inloggen</h1>
@@ -241,7 +245,7 @@ function vraagAfbreken() {
     if (r.error && r.error !== 'spel_niet_gevonden') { b.disabled = false; document.getElementById('afbmsg').textContent = kerr(r.error); return; }
     stopLussen();
     m.remove();
-    render('<div class="kqh-start-overlay"><div class="card"><h1>Spel afgebroken</h1><p>Je kunt een nieuw spel starten op de beheerpagina.</p><a class="btn" href="/quiz-docent">Naar de beheerpagina</a></div></div>');
+    render(`<div class="kqh-start-overlay"><div class="card"><h1>Spel afgebroken</h1><p>Je kunt een nieuw spel starten op de beheerpagina.</p><a class="btn" href="${beheerUrl()}">Naar de beheerpagina</a></div></div>`);
   };
 }
 let standIdx = -1;
@@ -348,7 +352,7 @@ function tekenKlaar() {
     <h1 style="text-align:center;font-size:clamp(24px,3.2vw,52px);margin:0">${s.length ? 'De winnaar is...' : 'Het spel is afgelopen'}</h1>
     <div class="kqh-podium">${pod[1]}${pod[0]}${pod[2]}</div>
     ${rest.length ? `<div class="kqh-rest" id="rest">${rest.map(x => `<div class="kqh-rij"><span>${x.plek}</span><span><span aria-hidden="true">${AVATARS[x.avatar] || '🐾'}</span> ${esc(x.bijnaam)}</span><span class="sc">${x.score}</span></div>`).join('')}</div>` : ''}
-    <div class="kqh-acties" style="justify-content:center"><a class="btn ghost" href="/quiz-docent">Naar de beheerpagina</a></div>
+    <div class="kqh-acties" style="justify-content:center"><a class="btn ghost" href="${beheerUrl()}">Naar de beheerpagina</a></div>
   </div></div>`);
   koppel();
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

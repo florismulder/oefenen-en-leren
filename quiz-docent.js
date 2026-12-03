@@ -14,7 +14,8 @@ const KERR = {
   juist_ongeldig: 'Kies bij elke vraag het juiste antwoord.',
   opties_ongeldig: 'Elk antwoord bestaat uit 1 tot 120 tekens. Een peiling heeft 2 tot 4 antwoorden.',
   soort_ongeldig: 'Deze activiteit bestaat niet.',
-  vraag_ongeldig: 'Elke vraag bestaat uit 1 tot 300 tekens.'
+  vraag_ongeldig: 'Elke vraag bestaat uit 1 tot 300 tekens.',
+  vragen_aantal_ongeldig: 'Een peiling heeft 1 tot 10 vragen.'
 };
 function kerr(c) { return KERR[c] || errText(c); }
 
@@ -22,9 +23,11 @@ let pw = null;
 try { pw = sessionStorage.getItem('woii_docent'); } catch (e) {}
 let model = null;
 let melding = '';
-let activiteit = 'quiz';
-try { const a = new URLSearchParams(location.search).get('activiteit'); if (a === 'woordwolk' || a === 'peiling') activiteit = a; } catch (e) {}
+let pVragen = [{ vraag: '', opties: ['', '', '', ''] }];
 const SOORTEN = { quiz: 'Quiz', peiling: 'Peiling', woordwolk: 'Woordwolk' };
+const activiteit = SOORTEN[document.body.dataset.soort] ? document.body.dataset.soort : 'quiz';
+const TITEL = { quiz: 'Live quiz', woordwolk: 'Woordwolk', peiling: 'Peiling' };
+const SUB = { quiz: 'Start een quiz met een vragenset', woordwolk: 'Start een woordwolk met één vraag', peiling: 'Start een peiling met één of meer vragen' };
 
 function draw(html, behoudScroll) {
   const y = window.scrollY;
@@ -32,7 +35,7 @@ function draw(html, behoudScroll) {
   if (behoudScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
 }
 function header() {
-  return `<header class="kq-hd"><img class="kq-logo" src="/logo-ma.jpg" alt="Mediacollege Amsterdam"><div><div class="kq-hd-t">Live in de klas: beheer</div><div class="kq-hd-s">Start een quiz, woordwolk of peiling</div></div></header>`;
+  return `<header class="kq-hd"><img class="kq-logo" src="/logo-ma.jpg" alt="Mediacollege Amsterdam"><div><div class="kq-hd-t">${TITEL[activiteit]}: beheer</div><div class="kq-hd-s">${SUB[activiteit]}</div></div></header>`;
 }
 function logout() {
   pw = null;
@@ -74,6 +77,7 @@ async function loadHome(m) {
   viewHome(s.sets, g.spellen);
 }
 function viewHome(sets, spellen) {
+  spellen = spellen.filter(x => (x.soort || 'quiz') === activiteit);
   const opt = sets.map(s => `<option value="${esc(s.id)}">${esc(s.naam)} (${s.aantal} vragen, ${esc(THEMAS[s.thema] || s.thema)})</option>`).join('');
   const rijen = sets.map(s => `<tr><td><b>${esc(s.naam)}</b></td><td><span class="pill">${esc(THEMAS[s.thema] || s.thema)}</span></td><td>${s.aantal}</td>
     <td><button class="btn small" data-edit="${esc(s.id)}" type="button">Bewerken</button> <button class="btn small danger" data-del="${esc(s.id)}" data-naam="${esc(s.naam)}" type="button">Verwijderen</button></td></tr>`).join('');
@@ -82,13 +86,6 @@ function viewHome(sets, spellen) {
   draw(header() + `
     <div class="kqd-acties" style="margin-bottom:12px"><button class="btn ghost small" id="out" type="button">Uitloggen</button><a class="btn ghost small" href="/docent">Naar de docentenpagina</a></div>
     ${melding ? `<div class="kqd-ok" role="status">${esc(melding)}</div>` : ''}
-    <h2>Wat ga je doen met de klas?</h2>
-    <p>Kies één activiteit. Elke activiteit heeft een eigen pincode en eigen schermen.</p>
-    <div class="kqd-kies" role="group" aria-label="Kies een activiteit">
-      <button type="button" class="kqd-kaart" data-act="quiz" aria-pressed="${activiteit === 'quiz'}"><span class="kqd-prev"><i style="background:#B3009F"></i><i style="background:#0B5CAD"></i><i style="background:#B35300"></i><i style="background:#00695C"></i></span><b>Quiz</b><span>Meerdere vragen met één goed antwoord. Punten en een winnaar.</span></button>
-      <button type="button" class="kqd-kaart" data-act="woordwolk" aria-pressed="${activiteit === 'woordwolk'}"><span class="kqd-prev wolk"><em style="font-size:34px;color:#B3009F">muur</em><em style="font-size:20px">angst</em><em style="font-size:24px">Cuba</em><em style="font-size:14px">raket</em></span><b>Woordwolk</b><span>Studenten typen een woord. Het meest genoemde woord wordt het grootst.</span></button>
-      <button type="button" class="kqd-kaart" data-act="peiling" aria-pressed="${activiteit === 'peiling'}"><span class="kqd-prev bars"><i style="width:35%"></i><i style="width:100%;background:#E600D0"></i><i style="width:45%"></i><i style="width:20%"></i></span><b>Peiling</b><span>Eén vraag, geen goed antwoord. De klas stemt en je ziet de verdeling.</span></button>
-    </div>
     ${activiteit === 'quiz' ? (sets.length ? `<form class="card" id="sf"><label for="ss">Kies een vragenset</label><select id="ss">${opt}</select>
       <button class="btn" type="submit">Start een quiz</button>
       <p class="msg" id="smsg" role="alert"></p>
@@ -96,17 +93,17 @@ function viewHome(sets, spellen) {
     ${activiteit === 'woordwolk' ? `<form class="card" id="wf"><label for="wq">Welke vraag stel je?</label><textarea id="wq" maxlength="300" placeholder="Bijvoorbeeld: Welk woord past bij de Koude Oorlog?"></textarea>
       <button class="btn" type="submit">Start een woordwolk</button><p class="msg" id="smsg" role="alert"></p>
       <p class="small-note">Studenten sturen maximaal 3 woorden en doen anoniem mee. Op het digibord klik je een woord aan om het te verbergen. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
-    ${activiteit === 'peiling' ? `<form class="card" id="pf"><label for="pq">Welke vraag stel je?</label><textarea id="pq" maxlength="300" placeholder="Bijvoorbeeld: Welke gebeurtenis maakte de Koude Oorlog het gevaarlijkst?"></textarea>
-      ${[0, 1, 2, 3].map(i => `<label for="po${i}">Antwoord ${LETTERS[i]}${i < 2 ? '' : ' (mag leeg blijven)'}</label><input id="po${i}" maxlength="120" autocomplete="off">`).join('')}
-      <button class="btn" type="submit">Start een peiling</button><p class="msg" id="smsg" role="alert"></p>
-      <p class="small-note">Er is geen goed antwoord. Studenten stemmen anoniem en maar één keer. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
-    ${spellen.length ? `<h2>Activiteiten van de laatste 24 uur</h2><div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Soort</th><th>Pincode</th><th>Spelers</th><th>Status</th><th></th></tr></thead><tbody>${sp}</tbody></table></div>` : ''}
-    <h2>Mijn vragensets</h2>
+    ${activiteit === 'peiling' ? `<form class="card" id="pf"><div id="pqs"></div>
+      <div class="kqd-acties"><button class="btn ghost" type="button" id="pplus">Nog een vraag toevoegen</button></div>
+      <button class="btn" type="submit">Start de peiling</button><p class="msg" id="smsg" role="alert"></p>
+      <p class="small-note">Je kunt tot 10 vragen toevoegen. Met spatie op het digibord ga je naar de volgende vraag. De telefoons gaan vanzelf mee. Er is geen goed antwoord. Studenten stemmen anoniem en maar één keer per vraag. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
+    ${spellen.length ? `<h2>${TITEL[activiteit]} van de laatste 24 uur</h2><div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Soort</th><th>Pincode</th><th>Spelers</th><th>Status</th><th></th></tr></thead><tbody>${sp}</tbody></table></div>` : ''}
+    ${activiteit === 'quiz' ? `    <h2>Mijn vragensets</h2>
     ${sets.length ? `<div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Thema</th><th>Vragen</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>` : '<p>Nog geen vragensets.</p>'}
-    <div class="kqd-acties" style="margin-top:14px"><button class="btn" id="nieuw" type="button">Nieuwe set maken</button></div>`);
+    <div class="kqd-acties" style="margin-top:14px"><button class="btn" id="nieuw" type="button">Nieuwe set maken</button></div>` : ''}`);
   melding = '';
   $('#out').onclick = logout;
-  $('#nieuw').onclick = () => { model = { id: null, naam: '', thema: 'neutraal', vragen: [leegeVraag()] }; viewEditor(); window.scrollTo(0, 0); };
+  if ($('#nieuw')) $('#nieuw').onclick = () => { model = { id: null, naam: '', thema: 'neutraal', vragen: [leegeVraag()] }; viewEditor(); window.scrollTo(0, 0); };
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = async () => {
     const r = await rpc('kq_set_get', { p_password: pw, p_id: b.dataset.edit });
     if (r.error) { alert(kerr(r.error)); return; }
@@ -126,8 +123,7 @@ function viewHome(sets, spellen) {
     if (r.error) { alert(kerr(r.error)); return; }
     loadHome();
   });
-  app.querySelectorAll('.kqd-kaart').forEach(b => b.onclick = () => { activiteit = b.dataset.act; viewHome(sets, spellen); });
-  const startActiviteit = async (soort, vraag, opties) => {
+    const startActiviteit = async (soort, vraag, opties) => {
     const b = $('form .btn'); b.disabled = true;
     const w = window.open('', '_blank');
     const r = await rpc('kq_activity_start', { p_password: pw, p_soort: soort, p_vraag: vraag, p_opties: opties });
@@ -143,15 +139,44 @@ function viewHome(sets, spellen) {
     if (!v) { $('#smsg').textContent = 'Typ eerst de vraag.'; return; }
     startActiviteit('woordwolk', v, []);
   };
-  if ($('#pf')) $('#pf').onsubmit = e => {
-    e.preventDefault();
-    const v = $('#pq').value.trim();
-    if (!v) { $('#smsg').textContent = 'Typ eerst de vraag.'; return; }
-    const o = [0, 1, 2, 3].map(i => $('#po' + i).value.trim());
-    if (!o[0] || !o[1]) { $('#smsg').textContent = 'Vul minstens antwoord A en B in.'; return; }
-    if ((o[3] && !o[2])) { $('#smsg').textContent = 'Vul antwoord C in voordat je antwoord D invult.'; return; }
-    startActiviteit('peiling', v, o.filter(Boolean));
-  };
+  if ($('#pf')) {
+    const teken = () => {
+      $('#pqs').innerHTML = pVragen.map((q, n) => `<fieldset class="kqd-pq" data-n="${n}">
+        <div class="kqd-pq-kop"><b>Vraag ${n + 1}</b>${pVragen.length > 1 ? '<button type="button" class="btn ghost small" data-prm="' + n + '">Verwijderen</button>' : ''}</div>
+        <label>Welke vraag stel je?<textarea class="pq" maxlength="300" placeholder="Bijvoorbeeld: Welke gebeurtenis maakte de Koude Oorlog het gevaarlijkst?">${esc(q.vraag)}</textarea></label>
+        ${[0, 1, 2, 3].map(k => `<label>Antwoord ${LETTERS[k]}${k < 2 ? '' : ' (mag leeg blijven)'}<input class="po" data-k="${k}" maxlength="120" autocomplete="off" value="${esc(q.opties[k])}"></label>`).join('')}</fieldset>`).join('');
+      $('#pplus').disabled = pVragen.length >= 10;
+      app.querySelectorAll('.kqd-pq').forEach(f => {
+        const q = pVragen[parseInt(f.dataset.n, 10)];
+        f.querySelector('.pq').oninput = e => { q.vraag = e.target.value; };
+        f.querySelectorAll('.po').forEach(inp => inp.oninput = e => { q.opties[parseInt(e.target.dataset.k, 10)] = e.target.value; });
+      });
+      app.querySelectorAll('[data-prm]').forEach(bt => bt.onclick = () => { pVragen.splice(parseInt(bt.dataset.prm, 10), 1); teken(); });
+    };
+    teken();
+    $('#pplus').onclick = () => { if (pVragen.length < 10) { pVragen.push({ vraag: '', opties: ['', '', '', ''] }); teken(); const l = app.querySelectorAll('.kqd-pq'); l[l.length - 1].scrollIntoView({ block: 'center' }); } };
+    $('#pf').onsubmit = async e => {
+      e.preventDefault();
+      const uit = [];
+      for (let n = 0; n < pVragen.length; n++) {
+        const q = pVragen[n], v = q.vraag.trim(), o = q.opties.map(x => x.trim());
+        const pre = pVragen.length > 1 ? 'Vraag ' + (n + 1) + ': ' : '';
+        if (!v) { $('#smsg').textContent = pre + 'typ eerst de vraag.'; return; }
+        if (!o[0] || !o[1]) { $('#smsg').textContent = pre + 'vul minstens antwoord A en B in.'; return; }
+        if (o[3] && !o[2]) { $('#smsg').textContent = pre + 'vul antwoord C in voordat je antwoord D invult.'; return; }
+        uit.push({ vraag: v, opties: o.filter(Boolean) });
+      }
+      const b = $('#pf button[type=submit]'); b.disabled = true;
+      const w = window.open('', '_blank');
+      const r = await rpc('kq_peiling_start', { p_password: pw, p_vragen: uit });
+      b.disabled = false;
+      if (r.error) { if (w) w.close(); $('#smsg').textContent = kerr(r.error); return; }
+      pVragen = [{ vraag: '', opties: ['', '', '', ''] }];
+      const url = '/quiz-host?spel=' + encodeURIComponent(r.id);
+      if (w) { w.location.href = url; loadHome('De peiling is gestart. Pincode ' + r.pin + '. Het scherm voor het digibord staat in een nieuw venster.'); }
+      else { location.href = url; }
+    };
+  }
   if ($('#sf')) $('#sf').onsubmit = async e => {
     e.preventDefault();
     const b = $('#sf .btn'); b.disabled = true;
