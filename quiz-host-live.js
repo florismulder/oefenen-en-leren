@@ -45,7 +45,7 @@ function lvKoppel() {
   const go = document.getElementById('go');
   if (go) go.onclick = () => {
     const a = go.dataset.a;
-    if (a === 'beheer') { location.href = '/quiz-docent'; return; }
+    if (a === 'beheer') { location.href = beheerUrl(); return; }
     actie(a);
   };
   const sb = document.getElementById('lvstop');

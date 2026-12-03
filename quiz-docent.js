@@ -22,9 +22,10 @@ let pw = null;
 try { pw = sessionStorage.getItem('woii_docent'); } catch (e) {}
 let model = null;
 let melding = '';
-let activiteit = 'quiz';
-try { const a = new URLSearchParams(location.search).get('activiteit'); if (a === 'woordwolk' || a === 'peiling') activiteit = a; } catch (e) {}
 const SOORTEN = { quiz: 'Quiz', peiling: 'Peiling', woordwolk: 'Woordwolk' };
+const activiteit = SOORTEN[document.body.dataset.soort] ? document.body.dataset.soort : 'quiz';
+const TITEL = { quiz: 'Live quiz', woordwolk: 'Woordwolk', peiling: 'Peiling' };
+const SUB = { quiz: 'Start een quiz met een vragenset', woordwolk: 'Start een woordwolk met één vraag', peiling: 'Start een peiling met één vraag' };
 
 function draw(html, behoudScroll) {
   const y = window.scrollY;
@@ -32,7 +33,7 @@ function draw(html, behoudScroll) {
   if (behoudScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
 }
 function header() {
-  return `<header class="kq-hd"><img class="kq-logo" src="/logo-ma.jpg" alt="Mediacollege Amsterdam"><div><div class="kq-hd-t">Live in de klas: beheer</div><div class="kq-hd-s">Start een quiz, woordwolk of peiling</div></div></header>`;
+  return `<header class="kq-hd"><img class="kq-logo" src="/logo-ma.jpg" alt="Mediacollege Amsterdam"><div><div class="kq-hd-t">${TITEL[activiteit]}: beheer</div><div class="kq-hd-s">${SUB[activiteit]}</div></div></header>`;
 }
 function logout() {
   pw = null;
@@ -74,6 +75,7 @@ async function loadHome(m) {
   viewHome(s.sets, g.spellen);
 }
 function viewHome(sets, spellen) {
+  spellen = spellen.filter(x => (x.soort || 'quiz') === activiteit);
   const opt = sets.map(s => `<option value="${esc(s.id)}">${esc(s.naam)} (${s.aantal} vragen, ${esc(THEMAS[s.thema] || s.thema)})</option>`).join('');
   const rijen = sets.map(s => `<tr><td><b>${esc(s.naam)}</b></td><td><span class="pill">${esc(THEMAS[s.thema] || s.thema)}</span></td><td>${s.aantal}</td>
     <td><button class="btn small" data-edit="${esc(s.id)}" type="button">Bewerken</button> <button class="btn small danger" data-del="${esc(s.id)}" data-naam="${esc(s.naam)}" type="button">Verwijderen</button></td></tr>`).join('');
@@ -82,13 +84,6 @@ function viewHome(sets, spellen) {
   draw(header() + `
     <div class="kqd-acties" style="margin-bottom:12px"><button class="btn ghost small" id="out" type="button">Uitloggen</button><a class="btn ghost small" href="/docent">Naar de docentenpagina</a></div>
     ${melding ? `<div class="kqd-ok" role="status">${esc(melding)}</div>` : ''}
-    <h2>Wat ga je doen met de klas?</h2>
-    <p>Kies één activiteit. Elke activiteit heeft een eigen pincode en eigen schermen.</p>
-    <div class="kqd-kies" role="group" aria-label="Kies een activiteit">
-      <button type="button" class="kqd-kaart" data-act="quiz" aria-pressed="${activiteit === 'quiz'}"><span class="kqd-prev"><i style="background:#B3009F"></i><i style="background:#0B5CAD"></i><i style="background:#B35300"></i><i style="background:#00695C"></i></span><b>Quiz</b><span>Meerdere vragen met één goed antwoord. Punten en een winnaar.</span></button>
-      <button type="button" class="kqd-kaart" data-act="woordwolk" aria-pressed="${activiteit === 'woordwolk'}"><span class="kqd-prev wolk"><em style="font-size:34px;color:#B3009F">muur</em><em style="font-size:20px">angst</em><em style="font-size:24px">Cuba</em><em style="font-size:14px">raket</em></span><b>Woordwolk</b><span>Studenten typen een woord. Het meest genoemde woord wordt het grootst.</span></button>
-      <button type="button" class="kqd-kaart" data-act="peiling" aria-pressed="${activiteit === 'peiling'}"><span class="kqd-prev bars"><i style="width:35%"></i><i style="width:100%;background:#E600D0"></i><i style="width:45%"></i><i style="width:20%"></i></span><b>Peiling</b><span>Eén vraag, geen goed antwoord. De klas stemt en je ziet de verdeling.</span></button>
-    </div>
     ${activiteit === 'quiz' ? (sets.length ? `<form class="card" id="sf"><label for="ss">Kies een vragenset</label><select id="ss">${opt}</select>
       <button class="btn" type="submit">Start een quiz</button>
       <p class="msg" id="smsg" role="alert"></p>
@@ -100,13 +95,13 @@ function viewHome(sets, spellen) {
       ${[0, 1, 2, 3].map(i => `<label for="po${i}">Antwoord ${LETTERS[i]}${i < 2 ? '' : ' (mag leeg blijven)'}</label><input id="po${i}" maxlength="120" autocomplete="off">`).join('')}
       <button class="btn" type="submit">Start een peiling</button><p class="msg" id="smsg" role="alert"></p>
       <p class="small-note">Er is geen goed antwoord. Studenten stemmen anoniem en maar één keer. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
-    ${spellen.length ? `<h2>Activiteiten van de laatste 24 uur</h2><div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Soort</th><th>Pincode</th><th>Spelers</th><th>Status</th><th></th></tr></thead><tbody>${sp}</tbody></table></div>` : ''}
-    <h2>Mijn vragensets</h2>
+    ${spellen.length ? `<h2>${TITEL[activiteit]} van de laatste 24 uur</h2><div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Soort</th><th>Pincode</th><th>Spelers</th><th>Status</th><th></th></tr></thead><tbody>${sp}</tbody></table></div>` : ''}
+    ${activiteit === 'quiz' ? `    <h2>Mijn vragensets</h2>
     ${sets.length ? `<div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Thema</th><th>Vragen</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>` : '<p>Nog geen vragensets.</p>'}
-    <div class="kqd-acties" style="margin-top:14px"><button class="btn" id="nieuw" type="button">Nieuwe set maken</button></div>`);
+    <div class="kqd-acties" style="margin-top:14px"><button class="btn" id="nieuw" type="button">Nieuwe set maken</button></div>` : ''}`);
   melding = '';
   $('#out').onclick = logout;
-  $('#nieuw').onclick = () => { model = { id: null, naam: '', thema: 'neutraal', vragen: [leegeVraag()] }; viewEditor(); window.scrollTo(0, 0); };
+  if ($('#nieuw')) $('#nieuw').onclick = () => { model = { id: null, naam: '', thema: 'neutraal', vragen: [leegeVraag()] }; viewEditor(); window.scrollTo(0, 0); };
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = async () => {
     const r = await rpc('kq_set_get', { p_password: pw, p_id: b.dataset.edit });
     if (r.error) { alert(kerr(r.error)); return; }
@@ -126,8 +121,7 @@ function viewHome(sets, spellen) {
     if (r.error) { alert(kerr(r.error)); return; }
     loadHome();
   });
-  app.querySelectorAll('.kqd-kaart').forEach(b => b.onclick = () => { activiteit = b.dataset.act; viewHome(sets, spellen); });
-  const startActiviteit = async (soort, vraag, opties) => {
+    const startActiviteit = async (soort, vraag, opties) => {
     const b = $('form .btn'); b.disabled = true;
     const w = window.open('', '_blank');
     const r = await rpc('kq_activity_start', { p_password: pw, p_soort: soort, p_vraag: vraag, p_opties: opties });
