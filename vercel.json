@@ -354,6 +354,33 @@
           "value": "default-src 'self'; connect-src https://fqdemhhcpetnrbtlgpxa.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://*.office.com https://*.microsoft365.com https://*.cloud.microsoft"
         }
       ]
+    },
+    {
+      "source": "/fotografie",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; connect-src https://fqdemhhcpetnrbtlgpxa.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://*.office.com https://*.microsoft365.com https://*.cloud.microsoft"
+        }
+      ]
+    },
+    {
+      "source": "/fotografie/webshop",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/fotografie/webshop/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'none'"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -363,6 +390,10 @@
     },
     {
       "source": "/politiek",
+      "destination": "/"
+    },
+    {
+      "source": "/fotografie",
       "destination": "/"
     },
     {

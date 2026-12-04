@@ -1,5 +1,5 @@
 (function () {
-  var p = location.pathname.replace(/\.html$/, '');
+  var p = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
   var VAKKEN = {
     '/reader': 'geschiedenis', '/toetsvraag': 'geschiedenis', '/tijdlijn': 'geschiedenis', '/koude-oorlog/tijdlijn': 'geschiedenis', '/oefenen-koude-oorlog': 'geschiedenis', '/koude-oorlog/oefenen': 'geschiedenis', '/koude-oorlog/toetsvraag': 'geschiedenis', '/koude-oorlog/reader': 'geschiedenis', '/kaart': 'geschiedenis', '/koude-oorlog/kaart': 'geschiedenis',
     '/reader-gemeente': 'politiek', '/gemeente/reader': 'politiek',
@@ -7,12 +7,13 @@
     '/speurtocht-gemeente': 'politiek', '/gemeente/speurtocht': 'politiek', '/speurtocht-docent': 'politiek', '/gemeente/resultaten': 'politiek',
     '/flash': 'politiek',
     '/simulator-gemeente': 'politiek', '/gemeente/simulator': 'politiek',
-    '/burgerinitiatief': 'politiek', '/gemeente/burgerinitiatief': 'politiek'
+    '/burgerinitiatief': 'politiek', '/gemeente/burgerinitiatief': 'politiek',
+    '/fotografie/webshop': 'fotografie'
   };
   var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1, '/woordwolk-docent': 1, '/peiling-docent': 1 };
   var docent = !!DOCENT[p];
   var vak = docent ? null : VAKKEN[p];
-  var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis' };
+  var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis', fotografie: 'Fotografie' };
   var href = docent ? '/docent' : (vak ? '/' + vak : '/');
   var tekst = docent ? 'Terug naar docentenpagina' : (vak ? 'Terug naar ' + NAAM[vak] : 'Terug naar start');
   var bar = document.createElement('nav');
