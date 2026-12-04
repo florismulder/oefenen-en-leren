@@ -47,6 +47,8 @@ function clearTimers() {
 function render(html) {
   clearTimers();
   app.className = inMenu ? 'wrap menu' + (menuVak === 'politiek' ? ' pol' : '') + (menuVak ? '' : ' portal') : 'wrap';
+  document.body.classList.toggle('foto', inMenu && menuVak === 'fotografie');
+  if (inMenu && menuVak === 'fotografie') app.className += ' foto';
   app.innerHTML = html;
   window.scrollTo(0, 0);
 }

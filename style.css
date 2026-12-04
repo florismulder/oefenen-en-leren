@@ -520,3 +520,21 @@ body.docent-start { background: #fff; }
 .docent-start .docent-knoppen .game:hover, .docent-start .docent-knoppen .game:focus-visible { background: #fff; box-shadow: 0 0 0 3px #FF00E7 inset; }
 .docent-start .docent-knoppen .game .gx { color: #555; }
 .docent-start .small-note { color: #555; }
+
+/* Fotografie: stijl van de fotografiepresentaties (wit, magenta accent, Arial) */
+body.foto { background: #FFFFFF; }
+.menu.foto { color: #1A1A1A; }
+.menu.foto header.top .tag { font-family: Arial, Helvetica, sans-serif; letter-spacing: .5px; text-transform: none; font-size: 14px; }
+.menu.foto h1 { text-transform: none; letter-spacing: -1px; font-size: clamp(44px, 8vw, 76px); margin-top: 10px; }
+.menu.foto h1::before { content: ""; display: block; width: 96px; height: 12px; background: #FF00E7; margin-bottom: 22px; }
+.menu.foto h1 + p { font-size: 20px; color: #4A4A4A; }
+.menu.foto .groep-kop .tag { background: #FF00E7; color: #fff; font-family: Arial, Helvetica, sans-serif; letter-spacing: .5px; text-transform: none; font-size: 15px; }
+.menu.foto .game { background: #FFF0FD; border-left: 8px solid #FF00E7; }
+.menu.foto .game:hover { background: #FFD6FB; color: #1A1A1A; }
+.menu.foto .game:hover .gx { color: #4A4A4A; }
+.menu.foto .game::after, .menu.foto .game:hover::after { color: #FF00E7; }
+.menu.foto .game .gi { font-family: Arial, Helvetica, sans-serif; letter-spacing: 1px; }
+.menu.foto .game .gt b { text-transform: none; font-size: 24px; }
+.menu.foto .game .gx { font-size: 16px; color: #4A4A4A; }
+.menu.foto .btn.ghost { border-color: #FF00E7; color: #1A1A1A; }
+.menu.foto .btn.ghost:hover { background: #FF00E7; color: #fff; }
