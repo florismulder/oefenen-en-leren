@@ -23,6 +23,8 @@ const GAMES = [
   { id: 'tijdlijn', soort: 'les', href: 'koude-oorlog/tijdlijn', icon: 'BOUWEN', titel: 'Tijdlijn bouwen', vak: 'Geschiedenis', tekst: 'Les 2. Kies zeven momenten, voeg foto en zin toe en teken de spanningslijn. Download als pdf.', archief: true },
   { id: 'kaart', soort: 'les', href: 'koude-oorlog/kaart', icon: 'KAART', titel: 'Kaart van de Koude Oorlog', vak: 'Geschiedenis', tekst: 'Les 3. Zet acht punten op de wereldkaart: plaats, jaartal, gebeurtenis, waarom en gevolg. Sneller is meer punten. Alleen op een laptop.', archief: true },
   { id: 'toetsvraag', soort: 'les', href: 'koude-oorlog/toetsvraag', icon: 'SCHRIJVEN', titel: 'Toetsvraag Koude Oorlog', vak: 'Geschiedenis', tekst: 'Voor elke les. Bedenk een meerkeuzevraag, vul het formulier in en download het als pdf.', archief: true },
+  { id: 'webshop', soort: 'les', href: 'fotografie/webshop', icon: 'BOUWEN', titel: 'TLL webshop', vak: 'Fotografie', tekst: 'Les 4. Upload zes vierkante productfoto\'s en download je webshoppagina als pdf. Alleen op een laptop.' },
+  { id: 'fotostem', soort: 'les', href: 'fotostem', icon: 'STEM', titel: 'Fotostem', vak: 'Fotografie', tekst: 'Geef anoniem een cijfer, een top en een tip op foto\'s van de klas.' },
   { id: 'flash', href: 'flash', icon: 'FLASHCARDS', titel: 'Flashcards Kamer en Kabinet', vak: 'Politiek', tekst: 'Leer de stof en oefen voor de toets. Open voor iedereen.', archief: true },
   { id: 'woii', icon: 'OEFENEN', titel: 'Tweede Wereldoorlog', vak: 'Geschiedenis', tekst: 'Oefen de stof van de reader per hoofdstuk, met een finale.', archief: true },
   { id: 'politiek', icon: 'OEFENEN', titel: 'Kamer en Kabinet', vak: 'Politiek', tekst: 'Wekelijkse oefenrondes en een finale vlak voor de toets.', archief: true }
@@ -66,18 +68,19 @@ function logout() {
 /* ---------- Menu ---------- */
 const VAKKEN = {
   geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [] },
-  politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [] }
+  politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [] },
+  fotografie: { naam: 'Fotografie', icon: '03', tekst: 'KD Fotografie Basis', soon: [] }
 };
 const PORTAAL = [
   { k: 'geschiedenis', nr: '01' },
   { k: 'politiek', nr: '02' },
-  { naam: 'KD Fotografie', tekst: 'Komt later', nr: '03', soon: true },
+  { k: 'fotografie', nr: '03' },
   { naam: 'SLB MR25A', tekst: 'Komt later', nr: '04', soon: true }
 ];
 let menuVak = null;
 function vakUitAdres() {
   const p = location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
-  return p === '/geschiedenis' ? 'geschiedenis' : p === '/politiek' ? 'politiek' : null;
+  return p === '/geschiedenis' ? 'geschiedenis' : p === '/politiek' ? 'politiek' : p === '/fotografie' ? 'fotografie' : null;
 }
 const groep = (t, u, html) => html ? `<section class="groep"><h2 class="groep-kop"><span class="tag">${t}</span><small>${u}</small></h2><div class="games">${html}</div></section>` : '';
 function viewMenu(kies) {
