@@ -14,6 +14,7 @@ const RONDES = [
 ];
 const GAMES = [
   { id: 'gemeente-burgerinitiatief', href: 'gemeente/burgerinitiatief', icon: 'BOUWEN', titel: 'Burgerinitiatief Amsterdam', vak: 'Politiek', tekst: 'Kies een onderwerp, schrijf je argumenten, zoek steun in de Amsterdamse raad en download je burgerinitiatief. Werkt ook op je telefoon.', archief: true },
+  { id: 'gemeente-escape', soort: 'les', href: 'gemeente/escape', icon: 'SPEURTOCHT', titel: 'Escape room Gemeentehuis', vak: 'Politiek', tekst: 'Les 4. Werk in een team en open zes deuren. Je hebt een code van je docent nodig.' },
   { id: 'gemeente-simulator', soort: 'les', href: 'gemeente/simulator', icon: 'SIMULATOR', titel: 'Simulator Gemeenteraad', vak: 'Politiek', tekst: 'Je bent wethouder. Zoek steun in de raad, praat met fracties en schrijf het nieuws. Alleen op een computer.', archief: true },
   { id: 'gemeente-speurtocht', href: 'gemeente/speurtocht', icon: 'SPEURTOCHT', titel: 'Speurtocht Gemeente', vak: 'Politiek', tekst: 'Vind vijf sleutels, leer wat een gemeente doet en bouw je opdracht. Open voor iedereen.', archief: true },
   { id: 'gemeente-oefenen', href: 'gemeente/oefenen', icon: 'OEFENEN', titel: 'Oefenvragen Gemeentepolitiek', vak: 'Politiek', tekst: '152 vragen met uitleg. Kies een hoofdstuk en oefen. Open voor iedereen.' },

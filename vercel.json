@@ -381,6 +381,33 @@
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'none'"
         }
       ]
+    },
+    {
+      "source": "/escape-docent",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; connect-src https://fqdemhhcpetnrbtlgpxa.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/escape-docent.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; connect-src https://fqdemhhcpetnrbtlgpxa.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/gemeente/escape-bord",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; connect-src https://fqdemhhcpetnrbtlgpxa.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -439,6 +466,14 @@
     {
       "source": "/gemeente/burgerinitiatief",
       "destination": "/burgerinitiatief"
+    },
+    {
+      "source": "/gemeente/escape",
+      "destination": "/escape-gemeente"
+    },
+    {
+      "source": "/gemeente/escape-bord",
+      "destination": "/escape-docent"
     }
   ]
 }
