@@ -116,105 +116,148 @@ function balk() {
   return `<div class="es-top"><div class="es-team">${esc(ps.naam)}</div><div class="es-blokken">${blokken}</div><div class="es-klok" id="klok">${mmss(resterend())}</div></div>`;
 }
 
+const ICONEN = {
+  deur: '<rect x="18" y="8" width="28" height="48" rx="3"/><path d="M18 56h28M40 33h.01" /><circle cx="39" cy="33" r="1.8" fill="#fff"/>',
+  balie: '<rect x="8" y="30" width="48" height="22" rx="3"/><path d="M8 40h48M24 30v-6a8 8 0 0116 0v6M32 20v-4"/>',
+  kluis: '<rect x="10" y="12" width="44" height="40" rx="4"/><circle cx="32" cy="32" r="10"/><path d="M32 26v6l4 3M16 52v4M48 52v4"/>',
+  zaal: '<path d="M8 26L32 12l24 14M12 26v24M24 26v24M40 26v24M52 26v24M8 52h48"/>',
+  krant: '<rect x="12" y="10" width="40" height="44" rx="3"/><path d="M20 20h24M20 28h10M34 28h10M20 36h10M34 36h10M20 44h24"/>',
+  slot: '<rect x="14" y="28" width="36" height="26" rx="4"/><path d="M22 28v-8a10 10 0 0120 0v8M32 38v6"/>'
+};
+function scene(k, i) {
+  const ic = ICONEN[k.icoon] || '';
+  return `<div class="es-scene" style="--kc:${k.kleur}"><svg viewBox="0 0 64 64" class="es-ic" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>
+    <div class="es-st"><span class="es-sn">Kamer ${i + 1} van ${E.kamers.length}</span><h2>${esc(k.titel)}</h2></div></div>`;
+}
+function norm(s) {
+  return String(s || '').toLowerCase().replace(/[-_]/g, ' ').replace(/[.!?,;:"']+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(de|het|een)\s+/, '');
+}
+const klopt = (typed, lijst) => { const n = norm(typed); return n !== '' && lijst.some(a => norm(a) === n); };
+function schud(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
 function spel() {
   const k = E.kamers[kamer];
   let binnen = '';
-  if (k.type === 'koppel') binnen = tKoppel(k);
+  if (k.type === 'invul') binnen = tInvul(k);
+  else if (k.type === 'sorteer') binnen = tSorteer(k);
   else if (k.type === 'volgorde') binnen = tVolgorde(k);
-  else if (k.type === 'fouten') binnen = tFouten(k);
-  else binnen = tMeerkeuze(k);
+  else binnen = tFouten(k);
   const hint = kfout >= 2
     ? (hintOpen ? `<div class="es-hint">${esc(k.hint)}</div>` : '<button class="btn ghost small" data-a="hint" type="button">Ik wil een tip</button>')
     : '';
   render(`<main class="es-wrap">${balk()}
-    <section class="card es-kamer"><div class="es-kop"><span class="es-nr">${kamer + 1}</span><h2>${esc(k.titel)}</h2></div>
+    <section class="card es-kamer" style="--kc:${k.kleur}">${scene(k, kamer)}
     <p class="es-verhaal">${esc(k.verhaal)}</p>${binnen}
     <div class="es-acties"><button class="btn" data-a="check" type="button">Probeer de deur te openen</button>${hint}</div>
     <p class="es-msg" role="alert">${msg}</p></section></main>`);
   msg = '';
 }
 
-function tKoppel(k) {
+/* Kamer 1 en 6: zelf typen */
+function tInvul(k) {
+  ui.t = ui.t || {};
   const rij = k.items.map((it, i) => {
-    const gekozen = ui.k && ui.k[i] !== undefined ? ui.k[i] : '';
     const cl = ui.res && ui.res[i] === true ? ' goed' : (ui.res && ui.res[i] === false ? ' fout' : '');
-    const opt = '<option value="">Kies...</option>' + k.opties.map((o, j) => `<option value="${j}"${String(gekozen) === String(j) ? ' selected' : ''}>${esc(o)}</option>`).join('');
-    return `<div class="es-rij${cl}"><label for="k${i}">${esc(it[0])}</label><select id="k${i}" data-k="${i}">${opt}</select></div>`;
+    const v = esc(ui.t[i] || '');
+    const inp = `<input class="es-in" data-i="${i}" value="${v}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwoord ${i + 1}">`;
+    if (it.z.includes('___')) {
+      const [a, b] = it.z.split('___');
+      return `<div class="es-zin${cl}"><span class="es-nm">${i + 1}</span><p>${esc(a)}${inp}${esc(b)}</p></div>`;
+    }
+    return `<div class="es-zin vraag${cl}"><span class="es-nm">${i + 1}</span><div><p>${esc(it.z)}</p>${inp}</div></div>`;
   }).join('');
-  return `<div class="es-koppel">${rij}</div>`;
+  return `<div class="es-invul">${rij}</div>`;
 }
 
+/* Kamer 2 en 3: kaartjes in vakken leggen */
+function tSorteer(k) {
+  if (!ui.pl) { ui.pl = {}; ui.mix = schud(k.items.length); ui.sel = null; }
+  const kaart = i => {
+    const cl = ui.res && ui.res[i] === true ? ' goed' : (ui.res && ui.res[i] === false ? ' fout' : '');
+    return `<div class="es-kaart${ui.sel === i ? ' sel' : ''}${cl}" draggable="true" data-c="${i}">${esc(k.items[i][0])}</div>`;
+  };
+  const pool = ui.mix.filter(i => ui.pl[i] === undefined).map(kaart).join('');
+  const vakken = k.vakken.map((v, j) => {
+    const erin = ui.mix.filter(i => ui.pl[i] === j).map(kaart).join('');
+    return `<div class="es-vak" data-s="${j}"><div class="es-vt2">${esc(v)}</div><div class="es-vin">${erin || '<span class="es-leeg">Leg hier een kaartje</span>'}</div></div>`;
+  }).join('');
+  return `<div class="es-sorteer"><div class="es-pool" data-s="pool">${pool || '<span class="es-leeg">Alle kaartjes liggen in een vak</span>'}</div><div class="es-vakken v${k.vakken.length}">${vakken}</div></div>`;
+}
+
+/* Kamer 4: stappen in volgorde zetten */
 function tVolgorde(k) {
   if (!ui.v) ui.v = k.start.slice();
   const rij = ui.v.map((idx, pos) => {
     const cl = ui.res && ui.res[pos] === true ? ' goed' : (ui.res && ui.res[pos] === false ? ' fout' : '');
-    return `<div class="es-vrij${cl}"><span class="es-vn">${pos + 1}</span><span class="es-vt">${esc(k.items[idx])}</span>
+    return `<div class="es-vrij${cl}" draggable="true" data-p="${pos}"><span class="es-grip" aria-hidden="true">⠿</span><span class="es-vn">${pos + 1}</span><span class="es-vt">${esc(k.items[idx])}</span>
       <button class="es-pijl" data-up="${pos}" type="button" aria-label="Naar boven" ${pos === 0 ? 'disabled' : ''}>▲</button>
       <button class="es-pijl" data-down="${pos}" type="button" aria-label="Naar beneden" ${pos === ui.v.length - 1 ? 'disabled' : ''}>▼</button></div>`;
   }).join('');
   return `<div class="es-volgorde">${rij}</div>`;
 }
 
+/* Kamer 5: fouten vinden en verbeteren */
 function tFouten(k) {
   if (!ui.f) ui.f = {};
+  if (!ui.fx) ui.fx = {};
   let g = 0, f = 0;
+  const woorden = {};
   const html = k.tekst.map(d => {
     if (typeof d === 'string') {
       return d.split(' ').filter(Boolean).map(w => {
-        const id = 'g' + (g++);
+        const id = 'g' + (g++); woorden[id] = w;
         return `<button class="es-w klik${ui.f[id] ? ' aan' : ''}" data-f="${id}" type="button">${esc(w)}</button>`;
       }).join(' ');
     }
-    const id = 'f' + (f++);
+    const id = 'f' + (f++); woorden[id] = d[0];
     return `<button class="es-w klik${ui.f[id] ? ' aan' : ''}" data-f="${id}" type="button">${esc(d[0])}</button>`;
   }).join(' ');
-  const aantal = Object.keys(ui.f).filter(x => ui.f[x]).length;
-  const gevonden = ui.klaarTekst ? `<ul class="es-verbeter">${k.tekst.filter(d => typeof d !== 'string').map(d => `<li><s>${esc(d[0])}</s> moet zijn: <b>${esc(d[1])}</b></li>`).join('')}</ul>` : '';
-  return `<div class="es-krant">${html}</div><p class="es-tel">Aangeklikt: ${aantal} van 4</p>${gevonden}`;
-}
-
-function tMeerkeuze(k) {
-  if (!ui.m) ui.m = {};
-  return k.vragen.map((q, i) => {
-    const opts = q.o.map((o, j) => {
-      const aan = ui.m[i] === j;
-      const cl = ui.res && ui.res[i] !== undefined ? (aan ? (ui.res[i] ? ' goed' : ' fout') : '') : (aan ? ' aan' : '');
-      return `<button class="es-opt${cl}" data-m="${i}:${j}" type="button"><span class="let">${'ABCD'[j]}</span>${esc(o)}</button>`;
-    }).join('');
-    return `<div class="es-q"><p class="es-qv">${i + 1}. ${esc(q.v)}</p><div class="es-opts">${opts}</div></div>`;
-  }).join('');
+  const aan = Object.keys(woorden).filter(x => ui.f[x]);
+  const verbeter = aan.length ? `<div class="es-verb"><p class="es-vh">Wat moet er staan? Typ de verbetering.</p>${aan.map(id => {
+    const cl = ui.res && ui.res[id] === true ? ' goed' : (ui.res && ui.res[id] === false ? ' fout' : '');
+    return `<label class="es-vrg${cl}"><s>${esc(woorden[id])}</s><span aria-hidden="true">→</span><input class="es-in" data-x="${id}" value="${esc(ui.fx[id] || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbetering van ${esc(woorden[id])}"></label>`;
+  }).join('')}</div>` : '';
+  const gevonden = ui.klaarTekst ? `<ul class="es-verbeter">${k.tekst.filter(d => typeof d !== 'string').map(d => `<li><s>${esc(d[0])}</s> moet zijn: <b>${esc(d[1][0])}</b></li>`).join('')}</ul>` : '';
+  return `<div class="es-krant">${html}</div><p class="es-tel">Aangeklikt: ${aan.length} van 4</p>${verbeter}${gevonden}`;
 }
 
 /* ---------- Controleren ---------- */
 function controleer() {
   const k = E.kamers[kamer];
   let goed = false, aantal = 0, totaal = 0;
-  if (k.type === 'koppel') {
-    ui.k = ui.k || {};
+  if (k.type === 'invul') {
+    ui.t = ui.t || {};
     totaal = k.items.length;
-    ui.res = k.items.map((it, i) => ui.k[i] !== undefined && ui.k[i] !== '' && Number(ui.k[i]) === it[1]);
+    if (k.items.some((it, i) => !String(ui.t[i] || '').trim())) { msg = 'Vul bij elke regel een antwoord in.'; ui.res = null; return teken(); }
+    ui.res = k.items.map((it, i) => klopt(ui.t[i], it.a));
     aantal = ui.res.filter(Boolean).length;
-    if (Object.keys(ui.k).filter(i => ui.k[i] !== '').length < totaal) { msg = 'Kies bij elke zin een antwoord.'; ui.res = null; return teken(); }
+    goed = aantal === totaal;
+  } else if (k.type === 'sorteer') {
+    totaal = k.items.length;
+    if (Object.keys(ui.pl).length < totaal) { msg = 'Leg eerst alle kaartjes in een vak.'; ui.res = null; return teken(); }
+    ui.res = k.items.map((it, i) => ui.pl[i] === it[1]);
+    aantal = ui.res.filter(Boolean).length;
     goed = aantal === totaal;
   } else if (k.type === 'volgorde') {
     totaal = k.items.length;
     ui.res = ui.v.map((idx, pos) => idx === pos);
     aantal = ui.res.filter(Boolean).length;
     goed = aantal === totaal;
-  } else if (k.type === 'fouten') {
+  } else {
     totaal = 4;
     const aan = Object.keys(ui.f).filter(x => ui.f[x]);
-    const juist = aan.filter(x => x[0] === 'f').length;
     if (aan.length !== 4) { msg = 'Klik precies vier woorden aan. Nu zijn het er ' + aan.length + '.'; return teken(); }
-    aantal = juist;
-    goed = juist === 4;
+    const goedeWoorden = aan.filter(x => x[0] === 'f');
+    if (goedeWoorden.length < 4) { aantal = goedeWoorden.length; ui.res = null; }
+    else {
+      if (aan.some(x => !String(ui.fx[x] || '').trim())) { msg = 'Typ bij elk woord de verbetering.'; return teken(); }
+      const fouten = k.tekst.filter(d => typeof d !== 'string');
+      ui.res = {};
+      aan.forEach(id => { ui.res[id] = klopt(ui.fx[id], fouten[Number(id.slice(1))][1]); });
+      aantal = Object.values(ui.res).filter(Boolean).length;
+    }
+    goed = aantal === 4;
     if (goed) ui.klaarTekst = true;
-  } else {
-    totaal = k.vragen.length;
-    if (Object.keys(ui.m).length < totaal) { msg = 'Beantwoord alle vier de vragen.'; return teken(); }
-    ui.res = k.vragen.map((q, i) => ui.m[i] === q.j);
-    aantal = ui.res.filter(Boolean).length;
-    goed = aantal === totaal;
   }
   if (goed) return open();
   kfout++; fouten++;
@@ -255,37 +298,78 @@ function tijd() {
     <p>Kijk op het digibord. Daarna maken jullie de toets.</p></main>`);
 }
 
-/* ---------- Klikken ---------- */
+/* ---------- Klikken, slepen en typen ---------- */
+function leg(c, s) {
+  const k = E.kamers[kamer];
+  ui.res = null;
+  if (s === 'pool') { delete ui.pl[c]; ui.sel = null; return spel(); }
+  if (k.max) {
+    const er = Object.keys(ui.pl).filter(x => ui.pl[x] === s && Number(x) !== c);
+    if (er.length >= k.max) er.forEach(x => delete ui.pl[x]);
+  }
+  ui.pl[c] = s; ui.sel = null; spel();
+}
+function verplaats(van, naar) {
+  if (van === naar || van == null || naar == null) return;
+  ui.res = null;
+  const [x] = ui.v.splice(van, 1); ui.v.splice(naar, 0, x); spel();
+}
+let sleep = null;
 app.addEventListener('click', e => {
+  const kaart = e.target.closest('.es-kaart');
+  if (kaart && scherm === 'spel') {
+    const c = Number(kaart.dataset.c);
+    if (ui.pl[c] !== undefined) { ui.res = null; delete ui.pl[c]; ui.sel = null; return spel(); }
+    ui.sel = ui.sel === c ? null : c; return spel();
+  }
+  const vak = e.target.closest('[data-s]');
+  if (vak && scherm === 'spel' && ui.sel !== null && ui.sel !== undefined) return leg(ui.sel, vak.dataset.s === 'pool' ? 'pool' : Number(vak.dataset.s));
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const a = b.dataset.a;
   if (a === 'check') { if (scherm === 'spel') controleer(); return; }
   if (a === 'hint') { hintOpen = true; hints++; meld(); return spel(); }
   if (a === 'verder') { scherm = bepaal(); return teken(); }
-  if (b.dataset.up !== undefined && scherm === 'spel') {
-    const p = Number(b.dataset.up); ui.res = null;
-    [ui.v[p - 1], ui.v[p]] = [ui.v[p], ui.v[p - 1]]; return spel();
-  }
-  if (b.dataset.down !== undefined && scherm === 'spel') {
-    const p = Number(b.dataset.down); ui.res = null;
-    [ui.v[p + 1], ui.v[p]] = [ui.v[p], ui.v[p + 1]]; return spel();
-  }
+  if (b.dataset.up !== undefined && scherm === 'spel') { return verplaats(Number(b.dataset.up), Number(b.dataset.up) - 1); }
+  if (b.dataset.down !== undefined && scherm === 'spel') { return verplaats(Number(b.dataset.down), Number(b.dataset.down) + 1); }
   if (b.dataset.f !== undefined && scherm === 'spel') {
-    ui.f[b.dataset.f] = !ui.f[b.dataset.f]; return spel();
-  }
-  if (b.dataset.m !== undefined && scherm === 'spel') {
-    const [i, j] = b.dataset.m.split(':').map(Number);
-    ui.m[i] = j; ui.res = null; return spel();
+    ui.f[b.dataset.f] = !ui.f[b.dataset.f]; ui.res = null; return spel();
   }
 });
-app.addEventListener('change', e => {
-  const s = e.target.closest('select[data-k]');
-  if (!s || scherm !== 'spel') return;
-  ui.k = ui.k || {}; ui.k[s.dataset.k] = s.value; ui.res = null;
-  spel();
-  const n = document.getElementById('k' + s.dataset.k); if (n) n.focus();
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (scherm !== 'spel' || !t.classList || !t.classList.contains('es-in')) return;
+  if (t.dataset.i !== undefined) { ui.t = ui.t || {}; ui.t[t.dataset.i] = t.value; }
+  if (t.dataset.x !== undefined) { ui.fx = ui.fx || {}; ui.fx[t.dataset.x] = t.value; }
 });
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && scherm === 'spel' && e.target.classList && e.target.classList.contains('es-in')) { e.preventDefault(); controleer(); }
+});
+app.addEventListener('dragstart', e => {
+  const kaart = e.target.closest && e.target.closest('.es-kaart');
+  const rij = e.target.closest && e.target.closest('.es-vrij');
+  if (kaart) sleep = { soort: 'kaart', id: Number(kaart.dataset.c) };
+  else if (rij) sleep = { soort: 'rij', id: Number(rij.dataset.p) };
+  else return;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', 'x'); } catch (x) { /* oud */ }
+});
+app.addEventListener('dragover', e => {
+  if (!sleep) return;
+  if ((sleep.soort === 'kaart' && e.target.closest('[data-s]')) || (sleep.soort === 'rij' && e.target.closest('.es-vrij'))) e.preventDefault();
+});
+app.addEventListener('drop', e => {
+  if (!sleep || scherm !== 'spel') return;
+  const s = sleep; sleep = null;
+  if (s.soort === 'kaart') {
+    const v = e.target.closest('[data-s]'); if (!v) return;
+    e.preventDefault(); leg(s.id, v.dataset.s === 'pool' ? 'pool' : Number(v.dataset.s));
+  } else {
+    const r = e.target.closest('.es-vrij'); if (!r) return;
+    e.preventDefault(); verplaats(s.id, Number(r.dataset.p));
+  }
+});
+app.addEventListener('dragend', () => { sleep = null; });
 
 (async function init() {
   if (!tok) return start();

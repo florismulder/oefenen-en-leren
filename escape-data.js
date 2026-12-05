@@ -1,28 +1,33 @@
 /* Escape room Gemeentehuis op slot. Alle puzzels en teksten staan hier.
-   Alle antwoorden komen uit de reader Gemeentepolitiek. */
+   Alle antwoorden komen uit de reader Gemeentepolitiek.
+   Typen: a = lijst met goede antwoorden. Het spel let niet op hoofdletters, "de", "het" en streepjes. */
 window.ESCAPE = {
   duur: 1200,
   code: ['4', '2', '7', '1', '9', '3'],
   kamers: [
     {
       titel: 'De voordeur',
-      verhaal: 'Het gemeentehuis zit op slot. Aan de deur hangt een bord met vijf overheden. Zet achter elke zin de juiste overheid.',
-      type: 'koppel',
-      opties: ['De Europese Unie', 'Het Rijk', 'De provincie', 'Het waterschap', 'De gemeente'],
+      kleur: '#1F4A96',
+      icoon: 'deur',
+      verhaal: 'Op de deur hangt een bord met vijf zinnen. In elke zin ontbreekt een woord of getal. Typ wat er moet staan.',
+      type: 'invul',
       items: [
-        ['Maakt regels voor 27 landen', 0],
-        ['Maakt wetten voor heel Nederland', 1],
-        ['Er zijn er 12 van in Nederland', 2],
-        ['Let op dijken en waterpeil', 3],
-        ['Legt het fietspad in jouw wijk aan', 4]
+        { z: 'Nederland heeft ___ provincies.', a: ['12', 'twaalf'] },
+        { z: 'De Europese Unie maakt regels voor ___ landen.', a: ['27', 'zevenentwintig'] },
+        { z: 'Het ___ let op dijken en het waterpeil.', a: ['waterschap'] },
+        { z: 'De ___ legt het fietspad in jouw wijk aan.', a: ['gemeente'] },
+        { z: 'Wetten voor heel Nederland maakt het ___.', a: ['rijk'] }
       ],
       hint: 'Kijk in de reader bij kaart 1 en kaart 13.'
     },
     {
       titel: 'De balie',
-      verhaal: 'Achter de balie hangen vijf laden met taken. Leg elke taak in de goede lade.',
-      type: 'koppel',
-      opties: ['Papieren en gegevens', 'Wonen en bouwen', 'Hulp en zorg', 'Schoon', 'Vrije tijd en school'],
+      kleur: '#0F766E',
+      icoon: 'balie',
+      verhaal: 'Achter de balie staan vijf laden. Elke lade heeft een naam. Leg elke taak in de goede lade. Klik eerst op een kaartje en dan op een lade. Of sleep het kaartje.',
+      type: 'sorteer',
+      vakken: ['Papieren en gegevens', 'Wonen en bouwen', 'Hulp en zorg', 'Schoon', 'Vrije tijd en school'],
+      max: 1,
       items: [
         ['Een rijbewijs uitgeven', 0],
         ['Woningbouw en fietspaden', 1],
@@ -34,9 +39,12 @@ window.ESCAPE = {
     },
     {
       titel: 'De geldkamer',
-      verhaal: 'In de kluis liggen briefjes over geld. Er zijn drie bronnen. Zet bij elk briefje de goede bron.',
-      type: 'koppel',
-      opties: ['Het gemeentefonds', 'Eigen belasting of heffing', 'Specifieke uitkering'],
+      kleur: '#B45309',
+      icoon: 'kluis',
+      verhaal: 'In de geldkamer staan drie kluizen. Op de tafel liggen zes briefjes. Leg elk briefje in de kluis met de goede bron van het geld.',
+      type: 'sorteer',
+      vakken: ['Het gemeentefonds', 'Eigen belasting of heffing', 'Specifieke uitkering'],
+      max: 0,
       items: [
         ['Geld van het Rijk voor elke gemeente', 0],
         ['De OZB voor wie een huis bezit', 1],
@@ -49,7 +57,9 @@ window.ESCAPE = {
     },
     {
       titel: 'De raadzaal',
-      verhaal: 'In de raadzaal liggen vijf stappen door elkaar. Zet ze in de goede volgorde. Gebruik de pijltjes.',
+      kleur: '#6D28D9',
+      icoon: 'zaal',
+      verhaal: 'In de raadzaal liggen vijf stappen door elkaar. Zet ze in de goede volgorde. Sleep een stap omhoog of omlaag. Of gebruik de pijltjes.',
       type: 'volgorde',
       items: [
         'Het college maakt een voorstel',
@@ -63,25 +73,29 @@ window.ESCAPE = {
     },
     {
       titel: 'De coalitiekamer',
-      verhaal: 'Op de tafel ligt een krantenbericht. Er staan vier fouten in. Klik op de vier verkeerde woorden.',
+      kleur: '#BE123C',
+      icoon: 'krant',
+      verhaal: 'Op de tafel ligt een krantenbericht. Er staan vier fouten in. Klik op de vier verkeerde woorden. Typ daarna bij elk woord wat er moet staan.',
       type: 'fouten',
       tekst: [
-        'De gemeenteraad wordt elke', ['zes', 'vier'], 'jaar gekozen. Partijen met samen de',
-        ['helft', 'meer dan de helft'], 'van de zetels vormen de coalitie. De burgemeester is',
-        ['gekozen', 'benoemd'], 'door de inwoners. Door herindelingen zijn er steeds',
-        ['meer', 'minder'], 'gemeenten.'
+        'De gemeenteraad wordt elke', ['zes', ['vier', '4']], 'jaar gekozen. Partijen met samen de',
+        ['helft', ['meer dan de helft', 'meer dan helft']], 'van de zetels vormen de coalitie. De burgemeester is',
+        ['gekozen', ['benoemd']], 'door de inwoners. Door herindelingen zijn er steeds',
+        ['meer', ['minder']], 'gemeenten.'
       ],
       hint: 'Kijk in de reader bij kaart 2, 5, 7 en 11.'
     },
     {
       titel: 'Het slot van de burgemeester',
-      verhaal: 'Dit is de laatste deur. Beantwoord vier vragen en de deur gaat open.',
-      type: 'meerkeuze',
-      vragen: [
-        { v: 'Je wilt de raad iets vertellen voordat zij besluiten. Waar meld je je aan?', o: ['Bij de burgemeester', 'Bij het waterschap', 'Bij de griffier', 'Bij de provincie'], j: 2 },
-        { v: 'Je bent het niet eens met een besluit over jou. Binnen hoeveel tijd maak je meestal bezwaar?', o: ['Zes weken', 'Twee dagen', 'Zes maanden', 'Twee jaar'], j: 0 },
-        { v: 'Inwoners stemmen over één vraag, bijvoorbeeld over een nieuw zwembad. Hoe heet dit?', o: ['Een bezwaar', 'Een burgerinitiatief', 'Een Woo-verzoek', 'Een referendum'], j: 3 },
-        { v: 'Je wilt documenten van de gemeente opvragen. Wat dien je in?', o: ['Een Woo-verzoek', 'Een bezwaar', 'Een referendum', 'Een burgerinitiatief'], j: 0 }
+      kleur: '#14305F',
+      icoon: 'slot',
+      verhaal: 'Dit is de laatste deur. Er zijn geen antwoorden om uit te kiezen. Typ zelf het antwoord op de vier vragen.',
+      type: 'invul',
+      items: [
+        { z: 'Je wilt de raad iets vertellen voordat zij besluiten. Bij wie meld je je aan?', a: ['griffier'] },
+        { z: 'Je bent het niet eens met een besluit over jou. Binnen hoeveel weken maak je meestal bezwaar?', a: ['6', 'zes'] },
+        { z: 'Inwoners stemmen over één vraag, bijvoorbeeld over een nieuw zwembad. Hoe heet dit?', a: ['referendum'] },
+        { z: 'Je wilt documenten van de gemeente opvragen. Wat dien je in? Typ de afkorting.', a: ['woo', 'woo verzoek', 'wooverzoek'] }
       ],
       hint: 'Kijk in de reader bij kaart 10, 11 en 12.'
     }
