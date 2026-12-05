@@ -72,7 +72,7 @@ function begin() {
 function start(fout) {
   scherm = 'start';
   render(`<main class="card" style="max-width:480px"><h1>Doe mee met de escape room</h1>
-    <p>Jullie zitten opgesloten in het gemeentehuis. Bij elke deur los je een puzzel op en beantwoord je vier toetsvragen. Zo oefenen jullie voor de toets. Je hebt 20 minuten. Werk in je team op één laptop.</p>
+    <p>Jullie zitten opgesloten in het gemeentehuis. Bij elke deur los je een puzzel op en beantwoord je twee toetsvragen. Zo oefenen jullie voor de toets. Je hebt 20 minuten. Werk in je team op één laptop.</p>
     <form id="f"><label for="pin">Code van je docent</label>
     <input id="pin" inputmode="numeric" autocomplete="off" maxlength="4" style="font-size:28px;letter-spacing:6px;text-align:center">
     <label for="naam">Verzin een teamnaam</label>

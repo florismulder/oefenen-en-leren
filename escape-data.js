@@ -8,7 +8,7 @@ window.ESCAPE = {
   kamers: [
     {
       titel: 'De voordeur',
-      vragen: [[1,'h'],[1,'h'],[13,'o'],[2,'b']],
+      vragen: [[1,'h'],[13,'o']],
       kleur: '#1F4A96',
       icoon: 'deur',
       verhaal: 'Op de deur hangt een bord met vijf zinnen. In elke zin ontbreekt een woord of getal. Typ wat er moet staan.',
@@ -24,7 +24,7 @@ window.ESCAPE = {
     },
     {
       titel: 'De balie',
-      vragen: [[3,'h'],[3,'o'],[9,'h'],[9,'h']],
+      vragen: [[3,'o'],[9,'h']],
       kleur: '#0F766E',
       icoon: 'balie',
       verhaal: 'Achter de balie staan vijf laden. Elke lade heeft een naam. Leg elke taak in de goede lade. Klik eerst op een kaartje en dan op een lade. Of sleep het kaartje.',
@@ -43,7 +43,7 @@ window.ESCAPE = {
     },
     {
       titel: 'De geldkamer',
-      vragen: [[4,'h'],[4,'o'],[4,'h'],[13,'h']],
+      vragen: [[4,'h'],[4,'o']],
       kleur: '#B45309',
       icoon: 'kluis',
       verhaal: 'In de geldkamer staan drie kluizen. Op de tafel liggen zes briefjes. Leg elk briefje in de kluis met de goede bron van het geld.',
@@ -63,7 +63,7 @@ window.ESCAPE = {
     },
     {
       titel: 'De raadzaal',
-      vragen: [[8,'h'],[8,'l'],[5,'h'],[6,'o']],
+      vragen: [[8,'l'],[6,'o']],
       kleur: '#6D28D9',
       icoon: 'zaal',
       verhaal: 'In de raadzaal liggen vijf stappen door elkaar. Zet ze in de goede volgorde. Sleep een stap omhoog of omlaag. Of gebruik de pijltjes.',
@@ -80,7 +80,7 @@ window.ESCAPE = {
     },
     {
       titel: 'De coalitiekamer',
-      vragen: [[6,'h'],[7,'h'],[7,'o'],[7,'l']],
+      vragen: [[6,'h'],[7,'l']],
       kleur: '#BE123C',
       icoon: 'krant',
       verhaal: 'Op de tafel ligt een krantenbericht. Er staan vier fouten in. Klik op de vier verkeerde woorden. Typ daarna bij elk woord wat er moet staan.',
@@ -95,7 +95,7 @@ window.ESCAPE = {
     },
     {
       titel: 'Het slot van de burgemeester',
-      vragen: [[10,'o'],[11,'h'],[12,'h'],[12,'o']],
+      vragen: [[10,'o'],[12,'h']],
       kleur: '#14305F',
       icoon: 'slot',
       verhaal: 'Dit is de laatste deur. Er zijn geen antwoorden om uit te kiezen. Typ zelf het antwoord op de vier vragen.',
