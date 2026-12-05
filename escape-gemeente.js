@@ -54,7 +54,13 @@ function bepaal() {
 function stop() { clearInterval(poll); clearInterval(tik); poll = tik = null; }
 function begin() {
   stop();
-  poll = setInterval(haalStatus, 2500);
+  poll = setInterval(haalStatus, 1500);
+  if (!window.__esLuister) {
+    window.__esLuister = true;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) haalStatus(); });
+    window.addEventListener('focus', haalStatus);
+    window.addEventListener('online', haalStatus);
+  }
   tik = setInterval(() => {
     const t = document.getElementById('klok');
     if (t) t.textContent = mmss(resterend());
@@ -363,7 +369,7 @@ function verplaats(van, naar) {
   const [x] = ui.v.splice(van, 1); ui.v.splice(naar, 0, x); spel();
 }
 let sleep = null;
-app.addEventListener('click', e => {
+app.addEventListener('click', async e => {
   const kaart = e.target.closest('.es-kaart');
   if (kaart && scherm === 'spel') {
     const c = Number(kaart.dataset.c);
@@ -375,7 +381,7 @@ app.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const a = b.dataset.a;
-  if (a === 'check') { if (scherm === 'spel') controleer(); return; }
+  if (a === 'check') { if (scherm !== 'spel') return; await haalStatus(); if (scherm === 'spel') controleer(); return; }
   if (a === 'hint') { hintOpen = true; hints++; meld(); return spel(); }
   if (a === 'verder') { scherm = bepaal(); return teken(); }
   if (b.dataset.up !== undefined && scherm === 'spel') { return verplaats(Number(b.dataset.up), Number(b.dataset.up) - 1); }
