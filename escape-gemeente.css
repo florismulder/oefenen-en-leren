@@ -144,3 +144,114 @@
   .es-blok { width: 34px; height: 34px; }
   .es-top { flex-wrap: wrap; }
 }
+
+/* ===== Speelse laag ===== */
+.es-top { gap: 14px; }
+.es-team { font-weight: 700; }
+.es-blokken { gap: 10px; }
+.es-deur { width: 40px; height: 54px; border-radius: 20px 20px 4px 4px; border: 3px solid #8a6a3b; background: #b88a4f; display: grid; place-items: center; font-weight: 800; color: #fff; position: relative; box-shadow: inset -6px 0 0 rgba(0,0,0,.12), 0 3px 0 rgba(0,0,0,.18); transition: transform .2s; }
+.es-deur::after { content: ''; position: absolute; right: 6px; top: 55%; width: 6px; height: 6px; border-radius: 50%; background: #f4d27a; }
+.es-deur.nu { animation: espuls 1.4s ease-in-out infinite; border-color: #1F4A96; box-shadow: 0 0 0 4px var(--accent-soft), 0 3px 0 rgba(0,0,0,.18); }
+.es-deur.vol { background: #fef3c7; border-color: #d4a72c; color: #92400e; font-size: 22px; box-shadow: inset 10px 0 0 #8a6a3b, 0 3px 0 rgba(0,0,0,.12); }
+.es-deur.vol::after { display: none; }
+.es-deur span { position: relative; z-index: 1; }
+@keyframes espuls { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.es-klok { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 22px; padding: 6px 14px; border-radius: 999px; background: #e8efff; color: #14305F; }
+.es-klok.laag { background: #fee2e2; color: #b91c1c; animation: espuls .8s ease-in-out infinite; }
+
+/* Kamer krijgt een eigen sfeer */
+.es-kamer { background: color-mix(in srgb, var(--kc) 6%, #fff); border: 2px solid color-mix(in srgb, var(--kc) 40%, #fff); border-radius: 18px; box-shadow: 0 6px 0 color-mix(in srgb, var(--kc) 30%, #fff); }
+.es-scene { padding: 26px 30px; background-image: radial-gradient(circle at 12% 120%, rgba(255,255,255,.22) 0 40px, transparent 41px), radial-gradient(circle at 92% -10%, rgba(255,255,255,.18) 0 70px, transparent 71px), linear-gradient(120deg, var(--kc), color-mix(in srgb, var(--kc) 55%, #000)); }
+.es-ic { width: 96px; height: 96px; padding: 16px; border-radius: 50%; background: rgba(255,255,255,.2); box-shadow: 0 0 0 6px rgba(255,255,255,.12); }
+.es-kamer.nieuw .es-ic { animation: esin .6s cubic-bezier(.2,1.5,.4,1); }
+.es-kamer.nieuw .es-scene h2 { animation: esup .5s ease-out; }
+@keyframes esup { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.es-verhaal { font-size: 19px; background: #fff; border: 2px dashed color-mix(in srgb, var(--kc) 45%, #fff); border-radius: 14px; padding: 12px 16px; margin-top: 18px; }
+.es-stap { font-weight: 600; }
+.es-kamer .btn { border-radius: 999px; padding: 12px 26px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.22); }
+.es-kamer .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.22); }
+
+/* Voordeur: houten bord. Slot: koperen paneel */
+.kamer-deur .es-invul { background: #c99a5b; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 3px, transparent 3px 14px); padding: 16px; border-radius: 12px; border: 4px solid #8a6a3b; }
+.kamer-deur .es-zin { background: #fff8e8; border-color: #8a6a3b; }
+.kamer-slot .es-invul { background: #1f2937; padding: 16px; border-radius: 12px; border: 4px solid #d4a72c; }
+.kamer-slot .es-zin { background: #fffdf5; border-color: #d4a72c; }
+.es-in { border-radius: 10px; }
+.es-in:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--kc) 25%, #fff); }
+
+/* Kaartjes als plakbriefjes */
+.es-kaart { border: none; border-radius: 4px 4px 14px 4px; box-shadow: 2px 5px 0 rgba(0,0,0,.14); font-size: 18px; padding: 14px 18px; background: #fef08a; }
+.es-pool .es-kaart:nth-child(4n+1), .es-vin .es-kaart:nth-child(4n+1) { background: #fef08a; transform: rotate(-1.6deg); }
+.es-pool .es-kaart:nth-child(4n+2), .es-vin .es-kaart:nth-child(4n+2) { background: #bbf7d0; transform: rotate(1.4deg); }
+.es-pool .es-kaart:nth-child(4n+3), .es-vin .es-kaart:nth-child(4n+3) { background: #fbcfe8; transform: rotate(-.8deg); }
+.es-pool .es-kaart:nth-child(4n) , .es-vin .es-kaart:nth-child(4n) { background: #bae6fd; transform: rotate(1.8deg); }
+.es-kaart:hover { transform: translateY(-3px) rotate(0); }
+.es-kaart.sel { outline: 4px solid var(--kc); transform: translateY(-5px) rotate(0) scale(1.03); }
+.es-kaart.goed { background: #bbf7d0 !important; outline: 3px solid #16a34a; }
+.es-kaart.fout { background: #fecaca !important; outline: 3px solid #dc2626; }
+.es-pool { background: repeating-linear-gradient(45deg, #fff 0 12px, #f6f8fd 12px 24px); }
+
+/* Laden en kluizen */
+.es-vakken[data-vorm="lade"] .es-vak { background: linear-gradient(#e5d3b3, #d1b98a); border: 3px solid #8a6a3b; border-radius: 8px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.12); position: relative; }
+.es-vakken[data-vorm="lade"] .es-vt2 { background: #fff8e8; color: #5b3d12; border-bottom: 3px solid #8a6a3b; }
+.es-vakken[data-vorm="lade"] .es-vin { background: rgba(255,255,255,.35); }
+.es-vakken[data-vorm="lade"] .es-vak::after { content: ''; position: absolute; left: 50%; bottom: 8px; width: 46px; height: 10px; margin-left: -23px; border-radius: 6px; background: #5b3d12; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.es-vakken[data-vorm="lade"] .es-vin { padding-bottom: 30px; }
+.es-vakken[data-vorm="kluis"] .es-vak { background: linear-gradient(#6b7280, #4b5563); border: 4px solid #374151; border-radius: 14px; position: relative; box-shadow: inset 0 0 0 4px rgba(255,255,255,.12); }
+.es-vakken[data-vorm="kluis"] .es-vt2 { background: #1f2937; color: #fde68a; }
+.es-vakken[data-vorm="kluis"] .es-vak::before { content: ''; position: absolute; right: 12px; top: 46px; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fde68a; background: radial-gradient(circle, #fde68a 0 3px, transparent 4px); }
+.es-vakken[data-vorm="kluis"] .es-leeg { color: #d1d5db; }
+
+/* Volgorde: genummerde stappen */
+.es-vrij { border-radius: 14px; border-width: 2px; padding: 10px 14px; box-shadow: 0 3px 0 rgba(0,0,0,.1); background: #fff; }
+.es-vn { width: 36px; height: 36px; border-radius: 50%; background: var(--kc); color: #fff; font-weight: 800; display: grid; place-items: center; flex: none; }
+.es-vrij:hover { transform: translateX(4px); }
+.es-vrij.goed { background: #dcfce7; border-color: #16a34a; }
+.es-vrij.fout { background: #fee2e2; border-color: #dc2626; }
+
+/* Krant */
+.es-mast { font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; text-align: center; letter-spacing: 1px; border-top: 4px double #444; border-bottom: 4px double #444; padding: 6px 0; margin: 0 0 10px; background: #f3ecd9; color: #2a2a2a; border-radius: 4px 4px 0 0; }
+.es-krant { background: #f3ecd9; font-family: Georgia, serif; font-size: 22px; line-height: 2.1; padding: 14px 22px; border-radius: 0 0 6px 6px; box-shadow: 4px 6px 0 rgba(0,0,0,.12); transform: rotate(-.4deg); }
+.es-w.klik { border-radius: 6px; padding: 1px 6px; border: 2px solid transparent; font-family: inherit; font-size: inherit; }
+.es-w.klik:hover { background: #fde68a; }
+.es-w.klik.aan { background: #fecaca; border-color: #dc2626; text-decoration: line-through; }
+.es-tel { text-align: right; font-weight: 700; color: var(--muted); }
+
+/* Toetsvragen als bordspelkaarten */
+.es-kamer .es-q { background: #fff; border: 2px solid color-mix(in srgb, var(--kc) 35%, #fff); border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 0 color-mix(in srgb, var(--kc) 22%, #fff); }
+.es-kamer .es-opt { border-radius: 12px; transition: transform .12s; }
+.es-kamer .es-opt:hover { transform: translateY(-2px); }
+.es-kamer .es-opt.aan { background: color-mix(in srgb, var(--kc) 15%, #fff); border-color: var(--kc); }
+.es-kamer .es-opt.goed { background: #dcfce7; border-color: #16a34a; }
+.es-kamer .es-opt.fout { background: #fee2e2; border-color: #dc2626; }
+
+/* Goed en fout voelen */
+.vers .es-zin.fout, .vers .es-kaart.fout, .vers .es-vrij.fout, .vers .es-opt.fout, .vers .es-vrg.fout { animation: esshake .45s; }
+.vers .es-zin.goed, .vers .es-kaart.goed, .vers .es-vrij.goed, .vers .es-opt.goed, .vers .es-vrg.goed { animation: espop .4s; }
+@keyframes esshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes espop { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.es-msg { font-weight: 700; font-size: 18px; }
+
+/* Deur gaat open, confetti en afsluiting */
+.es-open { position: relative; overflow: hidden; }
+.es-deurplaat { position: relative; width: 150px; height: 200px; margin: 6px auto 14px; border-radius: 75px 75px 4px 4px; background: radial-gradient(circle at 50% 40%, #fff7c2, #fbbf24); border: 6px solid #8a6a3b; overflow: hidden; perspective: 600px; }
+.es-post { position: absolute; inset: 0; display: grid; place-items: center; font-size: 84px; font-weight: 900; color: #92400e; animation: escijfer .8s .5s both cubic-bezier(.2,1.4,.4,1); }
+.es-paneel { position: absolute; inset: 0; background: #b88a4f; transform-origin: left center; animation: esdeur 1s .1s both ease-in-out; box-shadow: inset -8px 0 0 rgba(0,0,0,.14); }
+.es-paneel::after { content: ''; position: absolute; right: 16px; top: 55%; width: 12px; height: 12px; border-radius: 50%; background: #f4d27a; }
+@keyframes esdeur { from { transform: rotateY(0); } to { transform: rotateY(-100deg); } }
+.es-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.es-confetti i { position: absolute; top: -14px; width: 10px; height: 16px; border-radius: 2px; animation: esval 2s linear infinite; }
+@keyframes esval { from { top: -14px; } to { top: 105%; } }
+.es-trofee { width: 96px; height: 96px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; background: #fde68a; color: #b45309; box-shadow: 0 0 0 8px #fef3c7; animation: esin .7s cubic-bezier(.2,1.5,.4,1); }
+.es-trofee.tijd { background: #fee2e2; color: #b91c1c; box-shadow: 0 0 0 8px #fef2f2; }
+.es-eind { position: relative; overflow: hidden; }
+.es-code span { border-radius: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .es-deur.nu, .es-klok.laag, .es-confetti i, .vers *, .es-kamer.nieuw * { animation: none !important; }
+}
+@media (max-width: 760px) {
+  .es-deur { width: 30px; height: 42px; }
+  .es-ic { width: 72px; height: 72px; padding: 12px; }
+  .es-krant { font-size: 19px; }
+}

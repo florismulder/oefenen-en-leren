@@ -63,7 +63,7 @@ function begin() {
   }
   tik = setInterval(() => {
     const t = document.getElementById('klok');
-    if (t) t.textContent = mmss(resterend());
+    if (t) { t.textContent = mmss(resterend()); t.classList.toggle('laag', resterend() <= 120); }
     if (scherm === 'spel' && resterend() <= 0) { scherm = bepaal(); teken(); }
   }, 500);
 }
@@ -117,9 +117,15 @@ function balk() {
   let blokken = '';
   for (let i = 0; i < E.kamers.length; i++) {
     const c = i < kamer ? 'vol' : (i === kamer ? 'nu' : '');
-    blokken += `<div class="es-blok ${c}" title="${esc(E.kamers[i].titel)}">${i < kamer ? esc(E.code[i]) : i + 1}</div>`;
+    blokken += `<div class="es-deur ${c}" title="${esc(E.kamers[i].titel)}"><span>${i < kamer ? esc(E.code[i]) : i + 1}</span></div>`;
   }
-  return `<div class="es-top"><div class="es-team">${esc(ps.naam)}</div><div class="es-blokken">${blokken}</div><div class="es-klok" id="klok">${mmss(resterend())}</div></div>`;
+  return `<div class="es-top"><div class="es-team">${esc(ps.naam)}</div><div class="es-blokken">${blokken}</div><div class="es-klok${resterend() <= 120 ? ' laag' : ''}" id="klok">${mmss(resterend())}</div></div>`;
+}
+const KLEUREN = ['#F59E0B', '#EC4899', '#10B981', '#3B82F6', '#8B5CF6', '#EF4444'];
+function confetti(n) {
+  let h = '';
+  for (let i = 0; i < n; i++) h += `<i style="left:${Math.round(Math.random() * 100)}%;background:${KLEUREN[i % KLEUREN.length]};animation-delay:${(Math.random() * 0.8).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s;transform:rotate(${Math.round(Math.random() * 180)}deg)"></i>`;
+  return `<div class="es-confetti" aria-hidden="true">${h}</div>`;
 }
 
 const ICONEN = {
@@ -146,6 +152,7 @@ function spel() {
   const k = E.kamers[kamer];
   let binnen = '';
   const vs = ui.stage === 'vragen';
+  const nieuw = !ui.getoond; ui.getoond = true;
   if (vs) binnen = tToets();
   else if (k.type === 'invul') binnen = tInvul(k);
   else if (k.type === 'sorteer') binnen = tSorteer(k);
@@ -155,11 +162,11 @@ function spel() {
     ? (hintOpen ? `<div class="es-hint">${esc(vs ? 'Kijk in de reader bij kaart ' + [...new Set(ui.q.map(q => q.k))].join(', ') + '.' : k.hint)}</div>` : '<button class="btn ghost small" data-a="hint" type="button">Ik wil een tip</button>')
     : '';
   render(`<main class="es-wrap">${balk()}
-    <section class="card es-kamer" style="--kc:${k.kleur}">${scene(k, kamer)}
+    <section class="card es-kamer kamer-${k.icoon}${nieuw ? ' nieuw' : ''}${ui.vers ? ' vers' : ''}" style="--kc:${k.kleur}">${scene(k, kamer)}
     <p class="es-verhaal">${esc(vs ? 'Het slot heeft vragen zoals in de toets. Beantwoord alle vragen goed. Bij een fout zie je de uitleg.' : k.verhaal)}</p>${binnen}
     <div class="es-acties"><button class="btn" data-a="check" type="button">Probeer de deur te openen</button>${hint}</div>
     <p class="es-msg" role="alert">${msg}</p></section></main>`);
-  msg = '';
+  msg = ''; ui.vers = false;
 }
 
 /* Kamer 1 en 6: zelf typen */
@@ -190,7 +197,7 @@ function tSorteer(k) {
     const erin = ui.mix.filter(i => ui.pl[i] === j).map(kaart).join('');
     return `<div class="es-vak" data-s="${j}"><div class="es-vt2">${esc(v)}</div><div class="es-vin">${erin || '<span class="es-leeg">Leg hier een kaartje</span>'}</div></div>`;
   }).join('');
-  return `<div class="es-sorteer"><div class="es-pool" data-s="pool">${pool || '<span class="es-leeg">Alle kaartjes liggen in een vak</span>'}</div><div class="es-vakken v${k.vakken.length}">${vakken}</div></div>`;
+  return `<div class="es-sorteer"><div class="es-pool" data-s="pool">${pool || '<span class="es-leeg">Alle kaartjes liggen in een vak</span>'}</div><div class="es-vakken v${k.vakken.length}" data-vorm="${k.vorm || ''}">${vakken}</div></div>`;
 }
 
 /* Kamer 4: stappen in volgorde zetten */
@@ -227,12 +234,13 @@ function tFouten(k) {
     return `<label class="es-vrg${cl}"><s>${esc(woorden[id])}</s><span aria-hidden="true">→</span><input class="es-in" data-x="${id}" value="${esc(ui.fx[id] || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbetering van ${esc(woorden[id])}"></label>`;
   }).join('')}</div>` : '';
   const gevonden = ui.klaarTekst ? `<ul class="es-verbeter">${k.tekst.filter(d => typeof d !== 'string').map(d => `<li><s>${esc(d[0])}</s> moet zijn: <b>${esc(d[1][0])}</b></li>`).join('')}</ul>` : '';
-  return `<div class="es-krant">${html}</div><p class="es-tel">Aangeklikt: ${aan.length} van 4</p>${verbeter}${gevonden}`;
+  return `<div class="es-mast">De Gemeentekrant</div><div class="es-krant">${html}</div><p class="es-tel">Aangeklikt: ${aan.length} van 4</p>${verbeter}${gevonden}`;
 }
 
 /* Toetsvragen uit de oefenvragen */
 function kiesVragen(k) {
-  const bank = window.OEFENVRAGEN || [];
+  /* Geen vragen over wat een kaart, tabel of de reader zegt. Studenten hoeven dat niet te weten. */
+  const bank = (window.OEFENVRAGEN || []).filter(q => !/\bkaart\b|\breader\b|\btabel\b/i.test(q.v));
   const gebruikt = new Set();
   const uit = [];
   (k.vragen || []).forEach(([kaart, t]) => {
@@ -260,6 +268,7 @@ function tToets() {
 /* ---------- Controleren ---------- */
 function controleer() {
   const k = E.kamers[kamer];
+  ui.vers = true;
   let goed = false, aantal = 0, totaal = 0;
   if (ui.stage === 'vragen') {
     totaal = ui.q.length;
@@ -325,9 +334,10 @@ async function open() {
   const k = E.kamers[kamer];
   const nr = kamer;
   const laatste = nr === E.kamers.length - 1;
-  render(`<main class="es-wrap">${balk()}<section class="card es-open"><h2>De deur gaat open</h2>
+  render(`<main class="es-wrap">${balk()}<section class="card es-open">${confetti(24)}
+    <div class="es-deurplaat" style="--kc:${k.kleur}"><div class="es-post">${esc(E.code[nr])}</div><div class="es-paneel"></div></div><h2>De deur gaat open</h2>
     ${k.type === 'fouten' ? tFouten(k) : ''}
-    <p>Je vindt een cijfer op de deurpost:</p><div class="es-cijfer">${esc(E.code[nr])}</div>
+    <p>Je vindt een cijfer op de deurpost. Onthoud het goed.</p>
     <button class="btn" data-a="verder" type="button">${laatste ? 'Naar buiten' : 'Naar de volgende kamer'}</button></section></main>`);
   kamer = nr + 1; kfout = 0; hintOpen = false; ui = {};
   meld();
@@ -338,7 +348,7 @@ function meld() { rpc('escape_progress', { p_token: tok, p_kamer: kamer, p_foute
 function klaar() {
   stop();
   const s = ps && ps.klaar_s != null ? mmss(ps.klaar_s) : mmss(E.duur - resterend());
-  render(`<main class="card es-eind"><h1>Jullie zijn eruit!</h1>
+  render(`<main class="card es-eind">${confetti(40)}<div class="es-trofee" aria-hidden="true">★</div><h1>Jullie zijn eruit!</h1>
     <p>Team <b>${esc(ps.naam)}</b> heeft alle zes deuren geopend.</p>
     <div class="es-code">${E.code.map(c => `<span>${esc(c)}</span>`).join('')}</div>
     <p>Tijd: <b>${s}</b>. Aantal foute pogingen: <b>${fouten}</b>. Gebruikte tips: <b>${hints}</b>.</p>
@@ -347,7 +357,7 @@ function klaar() {
 
 function tijd() {
   stop();
-  render(`<main class="card es-eind"><h1>De tijd is om</h1>
+  render(`<main class="card es-eind"><div class="es-trofee tijd" aria-hidden="true">⏰</div><h1>De tijd is om</h1>
     <p>Team <b>${esc(ps ? ps.naam : '')}</b> heeft ${kamer} van de ${E.kamers.length} deuren geopend.</p>
     <p>Kijk op het digibord. Daarna maken jullie de toets.</p></main>`);
 }

@@ -29,6 +29,7 @@ window.ESCAPE = {
       icoon: 'balie',
       verhaal: 'Achter de balie staan vijf laden. Elke lade heeft een naam. Leg elke taak in de goede lade. Klik eerst op een kaartje en dan op een lade. Of sleep het kaartje.',
       type: 'sorteer',
+      vorm: 'lade',
       vakken: ['Papieren en gegevens', 'Wonen en bouwen', 'Hulp en zorg', 'Schoon', 'Vrije tijd en school'],
       max: 1,
       items: [
@@ -47,6 +48,7 @@ window.ESCAPE = {
       icoon: 'kluis',
       verhaal: 'In de geldkamer staan drie kluizen. Op de tafel liggen zes briefjes. Leg elk briefje in de kluis met de goede bron van het geld.',
       type: 'sorteer',
+      vorm: 'kluis',
       vakken: ['Het gemeentefonds', 'Eigen belasting of heffing', 'Specifieke uitkering'],
       max: 0,
       items: [
