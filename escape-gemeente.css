@@ -67,6 +67,12 @@
 .es-verhaal { margin-top: 18px; }
 .es-blok.nu { box-shadow: 0 0 0 4px var(--accent-soft); }
 
+.es-stappen { display: flex; gap: 8px; margin-top: 10px; }
+.es-stap { font-size: 14px; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.18); }
+.es-stap.nu { background: #fff; color: var(--kc); font-weight: 700; }
+.es-uitleg { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--bad-bg); border: 1px solid var(--bad-line); }
+.es-kamer .es-q { margin-top: 14px; }
+
 /* Typen */
 .es-invul { display: grid; gap: 10px; }
 .es-zin { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }

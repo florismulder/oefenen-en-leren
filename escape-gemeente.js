@@ -66,7 +66,7 @@ function begin() {
 function start(fout) {
   scherm = 'start';
   render(`<main class="card" style="max-width:480px"><h1>Doe mee met de escape room</h1>
-    <p>Jullie zitten opgesloten in het gemeentehuis. Los zes puzzels op om eruit te komen. Je hebt 20 minuten. Werk in je team op één laptop.</p>
+    <p>Jullie zitten opgesloten in het gemeentehuis. Bij elke deur los je een puzzel op en beantwoord je vier toetsvragen. Zo oefenen jullie voor de toets. Je hebt 20 minuten. Werk in je team op één laptop.</p>
     <form id="f"><label for="pin">Code van je docent</label>
     <input id="pin" inputmode="numeric" autocomplete="off" maxlength="4" style="font-size:28px;letter-spacing:6px;text-align:center">
     <label for="naam">Verzin een teamnaam</label>
@@ -125,9 +125,10 @@ const ICONEN = {
   slot: '<rect x="14" y="28" width="36" height="26" rx="4"/><path d="M22 28v-8a10 10 0 0120 0v8M32 38v6"/>'
 };
 function scene(k, i) {
+  const st = k.vragen && k.vragen.length ? `<div class="es-stappen"><span class="es-stap${ui.stage === 'vragen' ? '' : ' nu'}">1 Puzzel</span><span class="es-stap${ui.stage === 'vragen' ? ' nu' : ''}">2 Toetsvragen</span></div>` : '';
   const ic = ICONEN[k.icoon] || '';
   return `<div class="es-scene" style="--kc:${k.kleur}"><svg viewBox="0 0 64 64" class="es-ic" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>
-    <div class="es-st"><span class="es-sn">Kamer ${i + 1} van ${E.kamers.length}</span><h2>${esc(k.titel)}</h2></div></div>`;
+    <div class="es-st"><span class="es-sn">Kamer ${i + 1} van ${E.kamers.length}</span><h2>${esc(k.titel)}</h2>${st}</div></div>`;
 }
 function norm(s) {
   return String(s || '').toLowerCase().replace(/[-_]/g, ' ').replace(/[.!?,;:"']+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(de|het|een)\s+/, '');
@@ -138,16 +139,18 @@ function schud(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i
 function spel() {
   const k = E.kamers[kamer];
   let binnen = '';
-  if (k.type === 'invul') binnen = tInvul(k);
+  const vs = ui.stage === 'vragen';
+  if (vs) binnen = tToets();
+  else if (k.type === 'invul') binnen = tInvul(k);
   else if (k.type === 'sorteer') binnen = tSorteer(k);
   else if (k.type === 'volgorde') binnen = tVolgorde(k);
   else binnen = tFouten(k);
   const hint = kfout >= 2
-    ? (hintOpen ? `<div class="es-hint">${esc(k.hint)}</div>` : '<button class="btn ghost small" data-a="hint" type="button">Ik wil een tip</button>')
+    ? (hintOpen ? `<div class="es-hint">${esc(vs ? 'Kijk in de reader bij kaart ' + [...new Set(ui.q.map(q => q.k))].join(', ') + '.' : k.hint)}</div>` : '<button class="btn ghost small" data-a="hint" type="button">Ik wil een tip</button>')
     : '';
   render(`<main class="es-wrap">${balk()}
     <section class="card es-kamer" style="--kc:${k.kleur}">${scene(k, kamer)}
-    <p class="es-verhaal">${esc(k.verhaal)}</p>${binnen}
+    <p class="es-verhaal">${esc(vs ? 'Het slot heeft vragen zoals in de toets. Beantwoord alle vragen goed. Bij een fout zie je de uitleg.' : k.verhaal)}</p>${binnen}
     <div class="es-acties"><button class="btn" data-a="check" type="button">Probeer de deur te openen</button>${hint}</div>
     <p class="es-msg" role="alert">${msg}</p></section></main>`);
   msg = '';
@@ -221,10 +224,48 @@ function tFouten(k) {
   return `<div class="es-krant">${html}</div><p class="es-tel">Aangeklikt: ${aan.length} van 4</p>${verbeter}${gevonden}`;
 }
 
+/* Toetsvragen uit de oefenvragen */
+function kiesVragen(k) {
+  const bank = window.OEFENVRAGEN || [];
+  const gebruikt = new Set();
+  const uit = [];
+  (k.vragen || []).forEach(([kaart, t]) => {
+    let c = bank.filter(q => q.k === kaart && q.t[0] === t && !gebruikt.has(q));
+    if (!c.length) c = bank.filter(q => q.k === kaart && !gebruikt.has(q));
+    if (!c.length) return;
+    const q = c[Math.floor(Math.random() * c.length)];
+    gebruikt.add(q); uit.push(q);
+  });
+  return uit.map(q => ({ v: q.v, u: q.u, k: q.k, o: schud(q.o.length).map(i => ({ t: q.o[i], goed: i === 0 })) }));
+}
+function tToets() {
+  return ui.q.map((q, i) => {
+    const res = ui.qres ? ui.qres[i] : null;
+    const opts = q.o.map((o, j) => {
+      const aan = ui.qa[i] === j;
+      const cl = res === null || res === undefined ? (aan ? ' aan' : '') : (aan ? (res ? ' goed' : ' fout') : '');
+      return `<button class="es-opt${cl}" data-m="${i}:${j}" type="button"><span class="let">${'ABCD'[j]}</span>${esc(o.t)}</button>`;
+    }).join('');
+    const uitleg = res === false ? `<p class="es-uitleg">${esc(q.u)}</p>` : '';
+    return `<div class="es-q"><p class="es-qv">${i + 1}. ${esc(q.v)}</p><div class="es-opts">${opts}</div>${uitleg}</div>`;
+  }).join('');
+}
+
 /* ---------- Controleren ---------- */
 function controleer() {
   const k = E.kamers[kamer];
   let goed = false, aantal = 0, totaal = 0;
+  if (ui.stage === 'vragen') {
+    totaal = ui.q.length;
+    if (Object.keys(ui.qa).length < totaal) { msg = 'Beantwoord alle vragen.'; return teken(); }
+    ui.qres = ui.q.map((q, i) => q.o[ui.qa[i]].goed);
+    aantal = ui.qres.filter(Boolean).length;
+    if (aantal === totaal) return open();
+    kfout++; fouten++;
+    msg = `Nog niet. ${aantal} van ${totaal} goed. Lees de uitleg en probeer het nog een keer.`;
+    meld();
+    return teken();
+  }
   if (k.type === 'invul') {
     ui.t = ui.t || {};
     totaal = k.items.length;
@@ -259,7 +300,14 @@ function controleer() {
     goed = aantal === 4;
     if (goed) ui.klaarTekst = true;
   }
-  if (goed) return open();
+  if (goed) {
+    if (k.vragen && k.vragen.length) {
+      ui.stage = 'vragen'; ui.q = kiesVragen(k); ui.qa = {}; ui.qres = null; kfout = 0; hintOpen = false;
+      msg = 'De puzzel is opgelost. Nu nog ' + ui.q.length + ' toetsvragen om de deur te openen.';
+      return teken();
+    }
+    return open();
+  }
   kfout++; fouten++;
   msg = `Nog niet. ${aantal} van ${totaal} goed. Probeer het nog een keer.`;
   meld();
@@ -332,6 +380,10 @@ app.addEventListener('click', e => {
   if (a === 'verder') { scherm = bepaal(); return teken(); }
   if (b.dataset.up !== undefined && scherm === 'spel') { return verplaats(Number(b.dataset.up), Number(b.dataset.up) - 1); }
   if (b.dataset.down !== undefined && scherm === 'spel') { return verplaats(Number(b.dataset.down), Number(b.dataset.down) + 1); }
+  if (b.dataset.m !== undefined && scherm === 'spel' && ui.stage === 'vragen') {
+    const [i, j] = b.dataset.m.split(':').map(Number);
+    ui.qa[i] = j; if (ui.qres) ui.qres[i] = null; return spel();
+  }
   if (b.dataset.f !== undefined && scherm === 'spel') {
     ui.f[b.dataset.f] = !ui.f[b.dataset.f]; ui.res = null; return spel();
   }
