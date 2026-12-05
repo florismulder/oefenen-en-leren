@@ -19,7 +19,8 @@ try { const o = JSON.parse(store.get(KEY) || 'null'); if (o && o.tok) tok = o.to
 function bewaar() { store.set(KEY, JSON.stringify({ tok })); }
 
 function head() { return '<header class="top"><div class="brand">Gemeentehuis op slot</div><div class="sub">Escape room · werk samen in je team</div></header>'; }
-function render(h) { app.innerHTML = head() + h; }
+function render(h) { app.classList.remove('es-breed'); app.innerHTML = head() + h; }
+function rendeSpel(h) { app.innerHTML = head() + h; app.classList.add('es-breed'); }
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 function resterend() {
@@ -117,15 +118,96 @@ function balk() {
   let blokken = '';
   for (let i = 0; i < E.kamers.length; i++) {
     const c = i < kamer ? 'vol' : (i === kamer ? 'nu' : '');
-    blokken += `<div class="es-deur ${c}" title="${esc(E.kamers[i].titel)}"><span>${i < kamer ? esc(E.code[i]) : i + 1}</span></div>`;
+    blokken += `<div class="es-cs ${c}" title="Cijfer ${i + 1}"><span>${i < kamer ? esc(E.code[i]) : '?'}</span></div>`;
   }
-  return `<div class="es-top"><div class="es-team">${esc(ps.naam)}</div><div class="es-blokken">${blokken}</div><div class="es-klok${resterend() <= 120 ? ' laag' : ''}" id="klok">${mmss(resterend())}</div></div>`;
+  return `<div class="es-top"><div class="es-team">${esc(ps.naam)}</div><div class="es-code-tekst">Code</div><div class="es-blokken">${blokken}</div><div class="es-klok${resterend() <= 120 ? ' laag' : ''}" id="klok">${mmss(resterend())}</div></div>`;
 }
 const KLEUREN = ['#F59E0B', '#EC4899', '#10B981', '#3B82F6', '#8B5CF6', '#EF4444'];
 function confetti(n) {
   let h = '';
   for (let i = 0; i < n; i++) h += `<i style="left:${Math.round(Math.random() * 100)}%;background:${KLEUREN[i % KLEUREN.length]};animation-delay:${(Math.random() * 0.8).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s;transform:rotate(${Math.round(Math.random() * 180)}deg)"></i>`;
   return `<div class="es-confetti" aria-hidden="true">${h}</div>`;
+}
+
+/* ---------- Het gemeentehuis (doorsnede met pion) ---------- */
+/* Zes kamers in een slinger: onder links, onder rechts, midden rechts, midden links, boven links, boven rechts. */
+const KW = 224, KH = 130, LX = 28, RX = 308, HX = 280;
+const VLOER = [418, 280, 142];            // bovenkant van de kamers per verdieping (onder, midden, boven)
+const POS = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 2], [1, 2]];   // [kolom, verdieping] per kamer
+const kx = i => POS[i][0] ? RX : LX;
+const ky = i => VLOER[POS[i][1]];
+const pionXY = i => [kx(i) + KW / 2, ky(i) + 112];
+const MEUBEL = {
+  deur: '<rect x="20" y="32" width="36" height="32" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><rect x="168" y="32" width="36" height="32" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><path d="M78 112V58a34 34 0 0168 0v54z" fill="#b88a4f" stroke="#8a6a3b" stroke-width="3"/><path d="M112 24v88" stroke="#8a6a3b" stroke-width="3"/><circle cx="104" cy="72" r="3.5" fill="#f4d27a"/><circle cx="120" cy="72" r="3.5" fill="#f4d27a"/><rect x="86" y="107" width="52" height="5" rx="2" fill="#9f1239"/>',
+  balie: '<rect x="62" y="8" width="100" height="28" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><rect x="24" y="48" width="176" height="10" rx="3" fill="#8a6a3b"/><rect x="30" y="58" width="164" height="54" rx="3" fill="#b88a4f" stroke="#8a6a3b" stroke-width="3"/><rect x="42" y="68" width="44" height="34" rx="3" fill="#d6a86a" stroke="#8a6a3b" stroke-width="2"/><rect x="90" y="68" width="44" height="34" rx="3" fill="#d6a86a" stroke="#8a6a3b" stroke-width="2"/><rect x="138" y="68" width="44" height="34" rx="3" fill="#d6a86a" stroke="#8a6a3b" stroke-width="2"/><rect x="56" y="82" width="16" height="4" rx="2" fill="#f4d27a"/><rect x="104" y="82" width="16" height="4" rx="2" fill="#f4d27a"/><rect x="152" y="82" width="16" height="4" rx="2" fill="#f4d27a"/><path d="M100 48a12 12 0 0124 0z" fill="#f4d27a" stroke="#b8860b" stroke-width="2"/>',
+  kluis: '<rect x="16" y="46" width="58" height="66" rx="5" fill="#64748b" stroke="#334155" stroke-width="3"/><circle cx="45" cy="80" r="15" fill="#cbd5e1" stroke="#334155" stroke-width="3"/><path d="M45 80v-9M45 80l7 4" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="83" y="22" width="58" height="90" rx="5" fill="#475569" stroke="#334155" stroke-width="3"/><circle cx="112" cy="68" r="15" fill="#cbd5e1" stroke="#334155" stroke-width="3"/><path d="M112 68v-9M112 68l7 4" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="150" y="54" width="58" height="58" rx="5" fill="#64748b" stroke="#334155" stroke-width="3"/><circle cx="179" cy="83" r="13" fill="#cbd5e1" stroke="#334155" stroke-width="3"/><path d="M179 83v-8M179 83l6 3" stroke="#334155" stroke-width="3" stroke-linecap="round"/><ellipse cx="112" cy="109" rx="14" ry="3" fill="#f4d27a"/>',
+  zaal: '<rect x="8" y="8" width="12" height="104" fill="#e7dfd0" stroke="#8a6a3b" stroke-width="2"/><rect x="204" y="8" width="12" height="104" fill="#e7dfd0" stroke="#8a6a3b" stroke-width="2"/><path d="M80 112V66h64v46z" fill="#b88a4f" stroke="#8a6a3b" stroke-width="3"/><rect x="74" y="60" width="76" height="9" rx="3" fill="#8a6a3b"/><path d="M112 60V30" stroke="#6b7280" stroke-width="3"/><path d="M112 30h26l-6 8 6 8h-26z" fill="#ef4444"/><rect x="30" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/><rect x="52" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/><rect x="156" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/><rect x="178" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/>',
+  krant: '<rect x="150" y="24" width="3" height="88" fill="#6b7280"/><path d="M140 24h24l-4 14h-16z" fill="#fde68a" stroke="#b8860b" stroke-width="2"/><rect x="24" y="74" width="120" height="9" rx="3" fill="#8a6a3b"/><rect x="34" y="83" width="7" height="29" fill="#8a6a3b"/><rect x="126" y="83" width="7" height="29" fill="#8a6a3b"/><rect x="40" y="58" width="48" height="16" rx="2" fill="#fffdf5" stroke="#9ca3af" stroke-width="2" transform="rotate(-6 64 66)"/><rect x="72" y="56" width="48" height="18" rx="2" fill="#fffdf5" stroke="#9ca3af" stroke-width="2"/><path d="M78 62h36M78 67h20" stroke="#9ca3af" stroke-width="2"/><rect x="178" y="70" width="26" height="42" rx="3" fill="#fecdd3" stroke="#9f1239" stroke-width="2"/>',
+  slot: '<rect x="76" y="6" width="72" height="34" rx="3" fill="#fff7d6" stroke="#8a6a3b" stroke-width="3"/><path d="M88 30l16-14 12 10 14-12" stroke="#b8860b" stroke-width="3" fill="none"/><rect x="36" y="74" width="152" height="38" rx="3" fill="#b88a4f" stroke="#8a6a3b" stroke-width="3"/><rect x="92" y="44" width="40" height="30" rx="5" fill="#f4c542" stroke="#b8860b" stroke-width="3"/><path d="M100 44v-8a12 12 0 0124 0v8" fill="none" stroke="#d4a72c" stroke-width="6" stroke-linecap="round"/><circle cx="112" cy="58" r="4" fill="#92400e"/><path d="M112 60v8" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>'
+};
+const SLOTJE = '<rect x="-9" y="-4" width="18" height="14" rx="3" fill="#94a3b8"/><path d="M-5 -4v-5a5 5 0 0110 0v5" fill="none" stroke="#94a3b8" stroke-width="3"/>';
+const PIONKL = ['#FF00E7', '#2563eb', '#16a34a', '#f59e0b', '#7c3aed', '#dc2626'];
+function pionKleur() { let h = 0; const n = (ps && ps.naam) || ''; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return PIONKL[h % PIONKL.length]; }
+function pionSvg(i) {
+  const [x, y] = pionXY(i);
+  const ini = esc(((ps && ps.naam) || '?').trim().charAt(0).toUpperCase());
+  return `<g id="pion" style="transform:translate(${x}px,${y}px)"><ellipse cx="0" cy="1" rx="14" ry="4" fill="rgba(0,0,0,.25)"/><g class="pion-lijf"><rect x="-11" y="-30" width="22" height="26" rx="9" fill="${pionKleur()}" stroke="#fff" stroke-width="3"/><circle cx="0" cy="-40" r="10" fill="#fcd9b6" stroke="#fff" stroke-width="3"/><text x="0" y="-12" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Arial">${ini}</text></g></g>`;
+}
+function kamerSvg(i, opgelost, pionIdx) {
+  const k = E.kamers[i], x = kx(i), y = ky(i);
+  const dicht = i > opgelost, nu = i === opgelost, klaar = i < opgelost;
+  const linkser = POS[i][0] === 0;
+  const dx = linkser ? x + KW - 16 : x;           // deur aan de kant van de gang
+  const ddx = linkser ? dx + 16 : dx;
+  const wand = dicht ? '#243044' : `color-mix(in srgb, ${k.kleur} 16%, #fffaf0)`;
+  const meub = dicht ? '' : `<g transform="translate(${x},${y})">${MEUBEL[k.icoon] || ''}</g>`;
+  const slot = dicht ? `<g transform="translate(${x + KW / 2},${y + 58}) scale(2.4)">${SLOTJE}</g>` : '';
+  const kop = `<g transform="translate(${x + 8},${y + 8})"><rect width="${Math.min(KW - 16, 14 + k.titel.length * 6.6)}" height="20" rx="10" fill="${dicht ? '#334155' : k.kleur}"/><text x="10" y="14" font-size="11.5" font-weight="700" fill="#fff" font-family="Arial">${esc(k.titel)}</text></g>`;
+  const cijfer = klaar ? `<g transform="translate(${ddx + (linkser ? -2 : 2) - 0},${y + 56})"><circle r="13" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><text y="6" text-anchor="middle" font-size="17" font-weight="900" fill="#78350f" font-family="Arial">${esc(E.code[i])}</text></g>` : '';
+  const deur = `<rect x="${dx}" y="${y + 66}" width="16" height="46" rx="3" fill="${klaar ? '#3b2a14' : '#b88a4f'}" stroke="#8a6a3b" stroke-width="3"/>${klaar ? '' : `<circle cx="${linkser ? dx + 4 : dx + 12}" cy="${y + 90}" r="2.5" fill="#f4d27a"/>`}`;
+  return `<g class="kk${nu ? ' nu' : ''}${klaar ? ' klaar' : ''}${dicht ? ' dicht' : ''}">
+    <rect x="${x}" y="${y}" width="${KW}" height="${KH}" rx="6" fill="${wand}" stroke="${nu ? k.kleur : '#8a6a3b'}" stroke-width="${nu ? 5 : 3}"/>
+    ${meub}${slot}<rect x="${x}" y="${y + 112}" width="${KW}" height="${KH - 112}" fill="${dicht ? '#1a2333' : '#9a7448'}"/>${deur}${cijfer}${kop}</g>`;
+}
+function huisSvg(opgelost, pionIdx) {
+  const kamers = E.kamers.map((k, i) => kamerSvg(i, opgelost, pionIdx)).join('');
+  /* trap in de gang: van vloer naar vloer */
+  const trap = [0, 1].map(v => {
+    const yo = VLOER[v] + 112, yb = VLOER[v + 1] + 112;
+    return `<path d="M${HX - 24} ${yo} L${HX + 24} ${yb}" stroke="#8a6a3b" stroke-width="12" stroke-linecap="butt"/><path d="M${HX - 24} ${yo} L${HX + 24} ${yb}" stroke="#d6a86a" stroke-width="8" stroke-dasharray="4 7"/>`;
+  }).join('');
+  return `<svg class="es-huisSvg" viewBox="0 0 560 600" role="img" aria-label="Het gemeentehuis met zes kamers. Jullie team staat in kamer ${Math.min(pionIdx + 1, 6)}.">
+    <defs><linearGradient id="hemel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient></defs>
+    <rect width="560" height="600" rx="18" fill="url(#hemel)"/>
+    <circle cx="500" cy="52" r="26" fill="#fde68a"/>
+    <g class="wolk"><ellipse cx="90" cy="60" rx="38" ry="12" fill="#fff" opacity=".9"/><ellipse cx="116" cy="52" rx="24" ry="11" fill="#fff" opacity=".9"/></g>
+    <rect x="12" y="130" width="536" height="426" rx="10" fill="#d9c9a8" stroke="#8a6a3b" stroke-width="4"/>
+    <rect x="252" y="138" width="56" height="418" fill="#efe6d2"/>
+    ${trap}
+    <path d="M6 134L280 40l274 94z" fill="#9f3a2a" stroke="#6f241a" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="214" y="76" width="132" height="26" rx="6" fill="#fff7e6" stroke="#6f241a" stroke-width="3"/><text x="280" y="94" text-anchor="middle" font-size="13" font-weight="800" fill="#6f241a" font-family="Arial">GEMEENTEHUIS</text>
+    <path d="M280 40V8" stroke="#6b7280" stroke-width="4"/><path class="vlag" d="M280 8h38l-8 10 8 10h-38z" fill="#FF00E7"/>
+    ${kamers}
+    <rect x="0" y="556" width="560" height="44" fill="#86c26a"/><rect x="0" y="556" width="560" height="8" fill="#6aa850"/>
+    <rect x="${LX + 60}" y="548" width="100" height="10" fill="#c9bda4"/>
+    ${pionSvg(pionIdx)}
+  </svg>`;
+}
+function huis(opgelost, pionIdx) { return `<aside class="es-huis">${huisSvg(opgelost, pionIdx)}</aside>`; }
+let pionVan = null;
+/* Laat de pion lopen: via de gang en de trap naar de volgende kamer */
+function looppion(naar) {
+  const g = document.getElementById('pion');
+  const van = pionVan;
+  pionVan = naar;
+  if (!g || van === null || van === naar) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [x0, y0] = pionXY(van), [x1, y1] = pionXY(naar);
+  const pad = y0 === y1 ? [[x0, y0], [x1, y1]] : (y1 < y0 ? [[x0, y0], [HX - 24, y0], [HX + 24, y1], [x1, y1]] : [[x0, y0], [HX + 24, y0], [HX - 24, y1], [x1, y1]]);
+  const fin = `translate(${x1}px,${y1}px)`;
+  if (reduce || !g.animate) { g.style.transform = fin; return; }
+  const a = g.animate(pad.map(p => ({ transform: `translate(${p[0]}px,${p[1]}px)` })), { duration: 1800, easing: 'ease-in-out', fill: 'forwards' });
+  a.onfinish = () => { g.style.transform = fin; a.cancel(); };
 }
 
 const ICONEN = {
@@ -161,11 +243,12 @@ function spel() {
   const hint = kfout >= 2
     ? (hintOpen ? `<div class="es-hint">${esc(vs ? 'Kijk in de reader bij kaart ' + [...new Set(ui.q.map(q => q.k))].join(', ') + '.' : k.hint)}</div>` : '<button class="btn ghost small" data-a="hint" type="button">Ik wil een tip</button>')
     : '';
-  render(`<main class="es-wrap">${balk()}
+  rendeSpel(`<main class="es-wrap">${balk()}<div class="es-game">${huis(kamer, pionVan === null ? kamer : pionVan)}
     <section class="card es-kamer kamer-${k.icoon}${nieuw ? ' nieuw' : ''}${ui.vers ? ' vers' : ''}" style="--kc:${k.kleur}">${scene(k, kamer)}
     <p class="es-verhaal">${esc(vs ? 'Het slot heeft vragen zoals in de toets. Beantwoord alle vragen goed. Bij een fout zie je de uitleg.' : k.verhaal)}</p>${binnen}
     <div class="es-acties"><button class="btn" data-a="check" type="button">Probeer de deur te openen</button>${hint}</div>
-    <p class="es-msg" role="alert">${msg}</p></section></main>`);
+    <p class="es-msg" role="alert">${msg}</p></section></div></main>`);
+  looppion(kamer);
   msg = ''; ui.vers = false;
 }
 
@@ -334,11 +417,12 @@ async function open() {
   const k = E.kamers[kamer];
   const nr = kamer;
   const laatste = nr === E.kamers.length - 1;
-  render(`<main class="es-wrap">${balk()}<section class="card es-open">${confetti(24)}
+  if (pionVan === null) pionVan = nr;
+  rendeSpel(`<main class="es-wrap">${balk()}<div class="es-game">${huis(nr + 1, nr)}<section class="card es-open">${confetti(24)}
     <div class="es-deurplaat" style="--kc:${k.kleur}"><div class="es-post">${esc(E.code[nr])}</div><div class="es-paneel"></div></div><h2>De deur gaat open</h2>
     ${k.type === 'fouten' ? tFouten(k) : ''}
     <p>Je vindt een cijfer op de deurpost. Onthoud het goed.</p>
-    <button class="btn" data-a="verder" type="button">${laatste ? 'Naar buiten' : 'Naar de volgende kamer'}</button></section></main>`);
+    <button class="btn" data-a="verder" type="button">${laatste ? 'Naar buiten' : 'Naar de volgende kamer'}</button></section></div></main>`);
   kamer = nr + 1; kfout = 0; hintOpen = false; ui = {};
   meld();
 }

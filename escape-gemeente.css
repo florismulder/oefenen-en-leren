@@ -255,3 +255,38 @@
   .es-ic { width: 72px; height: 72px; padding: 12px; }
   .es-krant { font-size: 19px; }
 }
+
+/* ===== Gemeentehuis als spelbord ===== */
+#app.es-breed { max-width: 1360px; }
+.es-wrap { max-width: none; }
+.es-game { display: grid; grid-template-columns: minmax(340px, 5fr) 6fr; gap: 20px; align-items: start; }
+.es-huis { position: sticky; top: 12px; }
+.es-huisSvg { width: 100%; height: auto; display: block; border-radius: 18px; box-shadow: 0 6px 0 rgba(0,0,0,.14); max-height: calc(100vh - 110px); }
+.es-top { background: #14305F; color: #fff; border: 0; border-radius: 14px; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+.es-team { color: #fff; }
+.es-code-tekst { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; opacity: .75; }
+.es-cs { width: 40px; height: 48px; border-radius: 8px; background: #0b1b36; border: 3px solid #3b5a8f; display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #6f86b0; }
+.es-cs.nu { border-color: #fbbf24; animation: espuls 1.4s ease-in-out infinite; }
+.es-cs.vol { background: #fbbf24; border-color: #b45309; color: #78350f; animation: espop .5s cubic-bezier(.2,1.5,.4,1); }
+@keyframes espop { from { transform: scale(.4); } to { transform: scale(1); } }
+.es-top .es-klok { background: #fff; color: #14305F; }
+.es-top .es-klok.laag { background: #fee2e2; color: #b91c1c; }
+.kk.nu rect:first-child { animation: eskamer 1.6s ease-in-out infinite; }
+@keyframes eskamer { 0%,100% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); } 50% { filter: drop-shadow(0 0 7px #fff); } }
+.vlag { transform-box: fill-box; transform-origin: left center; animation: eswap 2.2s ease-in-out infinite; }
+@keyframes eswap { 0%,100% { transform: skewY(0); } 50% { transform: skewY(-6deg) scaleX(.94); } }
+.wolk { animation: eswolk 18s linear infinite alternate; }
+@keyframes eswolk { from { transform: translateX(0); } to { transform: translateX(300px); } }
+.pion-lijf { animation: espas .5s ease-in-out infinite alternate; }
+@keyframes espas { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+#pion { will-change: transform; }
+@media (max-width: 980px) {
+  .es-game { grid-template-columns: 1fr; }
+  .es-huis { position: static; max-width: 440px; margin: 0 auto; }
+  .es-huisSvg { max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .es-cs, .kk.nu rect:first-child, .vlag, .wolk, .pion-lijf { animation: none !important; }
+}
+#app.es-breed > header.top { display: none; }
+#app.es-breed { padding-top: 12px; }
