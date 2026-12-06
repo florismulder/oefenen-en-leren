@@ -119,7 +119,7 @@ function viewVakken() {
   const tegels = PORTAAL.map(t => t.soon
     ? `<div class="vak-tegel soon" aria-disabled="true"><span class="vi" aria-hidden="true">${t.nr}</span><b>${esc(t.naam)}</b><span>${esc(t.tekst)}</span></div>`
     : `<button class="vak-tegel" data-v="${t.k}" type="button"><span class="vi" aria-hidden="true">${t.nr}</span><b>${esc(VAKKEN[t.k].naam)}</b><span>${esc(VAKKEN[t.k].tekst)}</span></button>`).join('');
-  render(`<header class="portal-kop"><div class="portal-in"><img class="portal-logo" src="logo-ma-wit.png" alt="Mediacollege Amsterdam"><div class="portal-tekst"><p class="portal-label">Oefenen is leuk</p><h1>Kies je vak</h1></div></div></header>
+  render(`<header class="portal-kop"><div class="portal-in"><img class="portal-logo" src="logo-ma-wit.png" alt="Mediacollege Amsterdam"><div class="portal-tekst"><p class="portal-label">Oefenen is leuk</p><h1>Kies je vak</h1></div><a class="portal-docent" href="/docent">Docent</a></div></header>
     <main class="portal-in portal-main"><div class="vakken">${tegels}</div>
     <section class="portal-quiz"><h2 class="groep-kop"><span class="tag">Live in de klas</span><small>Doe mee met je telefoon.</small></h2>
     <div class="live-knoppen">

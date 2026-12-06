@@ -461,6 +461,8 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
 .portal-tekst { border-left: 2px solid #fff; padding-left: 28px; }
 .portal-label { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 4px; color: #fff; }
 .portal-kop h1 { color: #fff; font-size: 38px; line-height: 1; letter-spacing: -.5px; margin: 0; }
+.portal-docent { margin-left: auto; flex: none; font-family: var(--mono); font-weight: 700; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; text-decoration: none; border: 2px solid #fff; padding: 8px 14px; border-radius: var(--radius); }
+.portal-docent:hover, .portal-docent:focus-visible { background: #fff; color: #FF00E7; }
 .portal-sub { color: #fff; font-size: 16px; margin: 6px 0 0; }
 .portal .portal-main { padding-top: 28px; padding-bottom: 48px; }
 .portal .vakken { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 0; }
@@ -496,6 +498,7 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
   .portal-kop { padding: 14px 0; }
   .portal-kop .portal-in { gap: 16px; }
   .portal-logo { width: 96px; }
+  .portal-docent { font-size: 11px; padding: 6px 10px; letter-spacing: 1px; }
   .portal-tekst { padding-left: 16px; }
   .portal-kop h1 { font-size: 28px; }
   .portal-sub { font-size: 14px; }
