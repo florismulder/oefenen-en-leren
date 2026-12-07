@@ -44,7 +44,7 @@ const $=id=>document.getElementById(id),code0=(new URLSearchParams(location.sear
 function uuid(){return crypto.randomUUID()}
 let device;try{device=localStorage.getItem('fs-device')}catch(e){}
 if(!device){device=uuid();try{localStorage.setItem('fs-device',device)}catch(e){}}
-let scores=[],self=false,busy=false;
+let scores=[],self=false,busy=false,rc='',sess=false,ptimer=null;
 function show(t){$('form').classList.add('hide');$('join').classList.add('hide');$('msg').classList.remove('hide');$('msg').textContent=t}
 function check(){for(const f of['top','tip']){const n=20-$(f).value.trim().length;$('c'+f).textContent=n>0?'Nog '+n+' tekens':'Lang genoeg'}
 $('send').disabled=busy||!scores.length||scores.some(s=>!s)||$('top').value.trim().length<20||$('tip').value.trim().length<20}
@@ -57,14 +57,17 @@ d.append(g);$('rows').append(d)})}
 $('self').onclick=()=>{self=!self;$('self').setAttribute('aria-pressed',self);$('self').textContent=self?'Mijn foto: ik beoordeel mezelf (tik om te wijzigen)':'Dit is mijn foto'};
 $('top').oninput=$('tip').oninput=check;
 $('form').onsubmit=async e=>{e.preventDefault();busy=true;check();$('err').textContent='';
-try{await rpc('fs_submit',{p_code:code,p_device:device,p_scores:scores,p_top:$('top').value,p_tip:$('tip').value,p_self:self});show('Bedankt! Je stem is binnen. Kijk naar het grote scherm.')}
+try{await rpc('fs_submit',{p_code:rc,p_device:device,p_scores:scores,p_top:$('top').value,p_tip:$('tip').value,p_self:self});wacht('Bedankt! Je stem is binnen. Kijk naar het grote scherm.')}
 catch(x){$('err').textContent=x.message}busy=false;check()};
 function vraagCode(t){$('msg').classList.add('hide');$('form').classList.add('hide');$('join').classList.remove('hide');$('jerr').textContent=t||'';$('cin').focus()}
 $('join').onsubmit=e=>{e.preventDefault();const c=$('cin').value.replace(/\s+/g,'').toUpperCase();if(!c)return vraagCode('Typ eerst de code.');code=c;try{history.replaceState(null,'','?c='+encodeURIComponent(c))}catch(x){}$('msg').textContent='Even laden...';$('join').classList.add('hide');$('msg').classList.remove('hide');start()};
-async function start(){if(!code)return vraagCode();
-try{const r=await rpc('fs_join',{p_code:code,p_device:device});if(!r)return vraagCode('Deze code klopt niet. Kijk op het grote scherm.');
-if(r.voted)return show('Je stem is al binnen.');if(r.status!=='open')return show('Deze stemronde is gesloten.');
-build(r.criteria);check();$('msg').classList.add('hide');$('form').classList.remove('hide')}
+function wacht(t){show(sess?t+' De volgende foto komt vanzelf.':t);if(sess){clearTimeout(ptimer);ptimer=setTimeout(kijk,2500)}}
+async function kijk(){try{const n=await rpc('fs_session',{p_session:code});if(n&&n!==rc)return start()}catch(x){}ptimer=setTimeout(kijk,2500)}
+async function start(){clearTimeout(ptimer);if(!code)return vraagCode();
+try{const s0=await rpc('fs_session',{p_session:code});sess=!!s0;rc=s0||code;self=false;$('self').setAttribute('aria-pressed','false');$('self').textContent='Dit is mijn foto';$('top').value='';$('tip').value='';
+const r=await rpc('fs_join',{p_code:rc,p_device:device});if(!r)return vraagCode('Deze code klopt niet. Kijk op het grote scherm.');
+if(r.voted)return wacht('Je stem is al binnen.');if(r.status!=='open')return wacht('Deze stemronde is gesloten.');
+build(r.criteria);check();$('msg').classList.add('hide');$('form').classList.remove('hide');window.scrollTo(0,0)}
 catch(x){if(!code0)return vraagCode(x.message);show(x.message+'. Ververs de pagina om het opnieuw te proberen.')}}
 start();
 </script></body></html>
