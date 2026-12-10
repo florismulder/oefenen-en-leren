@@ -234,11 +234,18 @@
 
 /* Deur gaat open, confetti en afsluiting */
 .es-open { position: relative; overflow: hidden; }
-.es-deurplaat { position: relative; width: 150px; height: 200px; margin: 6px auto 14px; border-radius: 75px 75px 4px 4px; background: radial-gradient(circle at 50% 40%, #fff7c2, #fbbf24); border: 6px solid #8a6a3b; overflow: hidden; perspective: 600px; }
-.es-post { position: absolute; inset: 0; display: grid; place-items: center; font-size: 84px; font-weight: 900; color: #92400e; animation: escijfer .8s .5s both cubic-bezier(.2,1.4,.4,1); }
-.es-paneel { position: absolute; inset: 0; background: #b88a4f; transform-origin: left center; animation: esdeur 1s .1s both ease-in-out; box-shadow: inset -8px 0 0 rgba(0,0,0,.14); }
-.es-paneel::after { content: ''; position: absolute; right: 16px; top: 55%; width: 12px; height: 12px; border-radius: 50%; background: #f4d27a; }
-@keyframes esdeur { from { transform: rotateY(0); } to { transform: rotateY(-100deg); } }
+.es-deurplaat { position: relative; width: 240px; height: 190px; margin: 6px auto 16px; border-radius: 6px; background: #f4f1f7; border: 6px solid #1c2433; overflow: hidden; }
+.es-post { position: absolute; inset: 0; display: grid; place-items: center; font-size: 88px; font-weight: 800; color: var(--kc, #14305F); animation: escijfer .8s .6s both cubic-bezier(.2,1.4,.4,1); }
+.es-paneel { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(160deg, color-mix(in srgb, var(--kc) 82%, #fff), var(--kc)); animation-duration: 1s; animation-delay: .2s; animation-fill-mode: both; animation-timing-function: cubic-bezier(.6,0,.2,1); }
+.es-paneel.l { left: 0; border-right: 3px solid rgba(0,0,0,.35); animation-name: esschuifl; }
+.es-paneel.r { right: 0; border-left: 3px solid rgba(0,0,0,.35); animation-name: esschuifr; }
+.es-paneel::after { content: ''; position: absolute; top: 14%; bottom: 14%; width: 38%; border: 2px solid rgba(255,255,255,.35); border-radius: 3px; background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.04)); }
+.es-paneel.l::after { right: 14%; }
+.es-paneel.r::after { left: 14%; }
+.es-led { position: absolute; top: 8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e11d48; box-shadow: 0 0 0 3px rgba(0,0,0,.25); animation: esled .1s .6s both; z-index: 2; }
+@keyframes esschuifl { from { transform: translateX(0); } to { transform: translateX(-96%); } }
+@keyframes esschuifr { from { transform: translateX(0); } to { transform: translateX(96%); } }
+@keyframes esled { to { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.35), 0 0 12px #16a34a; } }
 .es-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .es-confetti i { position: absolute; top: -14px; width: 10px; height: 16px; border-radius: 2px; animation: esval 2s linear infinite; }
 @keyframes esval { from { top: -14px; } to { top: 105%; } }

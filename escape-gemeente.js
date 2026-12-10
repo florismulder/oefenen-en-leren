@@ -421,7 +421,7 @@ async function open() {
   const laatste = nr === E.kamers.length - 1;
   if (pionVan === null) pionVan = nr;
   rendeSpel(`<main class="es-wrap">${balk()}<div class="es-game">${huis(nr + 1, nr)}<section class="card es-open">${confetti(24)}
-    <div class="es-deurplaat" style="--kc:${k.kleur}"><div class="es-post">${esc(E.code[nr])}</div><div class="es-paneel"></div></div><h2>De deur gaat open</h2>
+    <div class="es-deurplaat" style="--kc:${k.kleur}"><div class="es-post">${esc(E.code[nr])}</div><div class="es-paneel l"></div><div class="es-paneel r"></div><i class="es-led"></i></div><h2>De deur gaat open</h2>
     ${k.type === 'fouten' ? tFouten(k) : ''}
     <p>Je vindt een cijfer op de deurpost. Onthoud het goed.</p>
     <button class="btn" data-a="verder" type="button">${laatste ? 'Naar buiten' : 'Naar de volgende kamer'}</button></section></div></main>`);
