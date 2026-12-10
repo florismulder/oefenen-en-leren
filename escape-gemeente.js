@@ -139,7 +139,7 @@ const kx = i => POS[i][0] ? RX : LX;
 const ky = i => VLOER[POS[i][1]];
 const pionXY = i => [kx(i) + KW / 2, ky(i) + 112];
 const MEUBEL = {
-  deur: '<rect x="20" y="32" width="36" height="32" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><rect x="168" y="32" width="36" height="32" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><path d="M78 112V58a34 34 0 0168 0v54z" fill="#b88a4f" stroke="#8a6a3b" stroke-width="3"/><path d="M112 24v88" stroke="#8a6a3b" stroke-width="3"/><circle cx="104" cy="72" r="3.5" fill="#f4d27a"/><circle cx="120" cy="72" r="3.5" fill="#f4d27a"/><rect x="86" y="107" width="52" height="5" rx="2" fill="#9f1239"/>',
+  deur: '<rect x="20" y="32" width="36" height="32" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><rect x="168" y="32" width="36" height="32" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><rect x="72" y="36" width="80" height="76" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="3"/><rect x="78" y="42" width="31" height="70" fill="#9ec5f5" opacity=".8"/><rect x="115" y="42" width="31" height="70" fill="#9ec5f5" opacity=".8"/><path d="M84 100l16-34M121 100l16-34" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/><path d="M112 36v76" stroke="#0f172a" stroke-width="3"/><rect x="82" y="108" width="60" height="4" rx="2" fill="#475569"/>',
   balie: '<rect x="62" y="8" width="100" height="28" rx="3" fill="#cfe6ff" stroke="#8a6a3b" stroke-width="3"/><rect x="24" y="48" width="176" height="10" rx="3" fill="#8a6a3b"/><rect x="30" y="58" width="164" height="54" rx="3" fill="#b88a4f" stroke="#8a6a3b" stroke-width="3"/><rect x="42" y="68" width="44" height="34" rx="3" fill="#d6a86a" stroke="#8a6a3b" stroke-width="2"/><rect x="90" y="68" width="44" height="34" rx="3" fill="#d6a86a" stroke="#8a6a3b" stroke-width="2"/><rect x="138" y="68" width="44" height="34" rx="3" fill="#d6a86a" stroke="#8a6a3b" stroke-width="2"/><rect x="56" y="82" width="16" height="4" rx="2" fill="#f4d27a"/><rect x="104" y="82" width="16" height="4" rx="2" fill="#f4d27a"/><rect x="152" y="82" width="16" height="4" rx="2" fill="#f4d27a"/><path d="M100 48a12 12 0 0124 0z" fill="#f4d27a" stroke="#b8860b" stroke-width="2"/>',
   kluis: '<rect x="16" y="46" width="58" height="66" rx="5" fill="#64748b" stroke="#334155" stroke-width="3"/><circle cx="45" cy="80" r="15" fill="#cbd5e1" stroke="#334155" stroke-width="3"/><path d="M45 80v-9M45 80l7 4" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="83" y="22" width="58" height="90" rx="5" fill="#475569" stroke="#334155" stroke-width="3"/><circle cx="112" cy="68" r="15" fill="#cbd5e1" stroke="#334155" stroke-width="3"/><path d="M112 68v-9M112 68l7 4" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="150" y="54" width="58" height="58" rx="5" fill="#64748b" stroke="#334155" stroke-width="3"/><circle cx="179" cy="83" r="13" fill="#cbd5e1" stroke="#334155" stroke-width="3"/><path d="M179 83v-8M179 83l6 3" stroke="#334155" stroke-width="3" stroke-linecap="round"/><ellipse cx="112" cy="109" rx="14" ry="3" fill="#f4d27a"/>',
   zaal: '<rect x="8" y="8" width="12" height="104" fill="#e7dfd0" stroke="#8a6a3b" stroke-width="2"/><rect x="204" y="8" width="12" height="104" fill="#e7dfd0" stroke="#8a6a3b" stroke-width="2"/><path d="M80 112V66h64v46z" fill="#b88a4f" stroke="#8a6a3b" stroke-width="3"/><rect x="74" y="60" width="76" height="9" rx="3" fill="#8a6a3b"/><path d="M112 60V30" stroke="#6b7280" stroke-width="3"/><path d="M112 30h26l-6 8 6 8h-26z" fill="#ef4444"/><rect x="30" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/><rect x="52" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/><rect x="156" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/><rect x="178" y="86" width="16" height="26" rx="3" fill="#7c3aed" opacity=".75"/>',
@@ -165,7 +165,7 @@ function kamerSvg(i, opgelost, pionIdx) {
   const slot = dicht ? `<g transform="translate(${x + KW / 2},${y + 58}) scale(2.4)">${SLOTJE}</g>` : '';
   const kop = `<g transform="translate(${x + 8},${y + 8})"><rect width="${Math.min(KW - 16, 14 + k.titel.length * 6.6)}" height="20" rx="10" fill="${dicht ? '#334155' : k.kleur}"/><text x="10" y="14" font-size="11.5" font-weight="700" fill="#fff" font-family="Arial">${esc(k.titel)}</text></g>`;
   const cijfer = klaar ? `<g transform="translate(${ddx + (linkser ? -2 : 2) - 0},${y + 56})"><circle r="13" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><text y="6" text-anchor="middle" font-size="17" font-weight="900" fill="#78350f" font-family="Arial">${esc(E.code[i])}</text></g>` : '';
-  const deur = `<rect x="${dx}" y="${y + 66}" width="16" height="46" rx="3" fill="${klaar ? '#3b2a14' : '#b88a4f'}" stroke="#8a6a3b" stroke-width="3"/>${klaar ? '' : `<circle cx="${linkser ? dx + 4 : dx + 12}" cy="${y + 90}" r="2.5" fill="#f4d27a"/>`}`;
+  const deur = `<rect x="${dx}" y="${y + 66}" width="16" height="46" rx="2" fill="${klaar ? '#0b1220' : '#1e293b'}" stroke="#0f172a" stroke-width="3"/>${klaar ? '' : `<rect x="${dx + 3}" y="${y + 70}" width="10" height="38" fill="#9ec5f5" opacity=".7"/>`}<circle cx="${dx + 8}" cy="${y + 62}" r="3" fill="${klaar ? '#16a34a' : '#e11d48'}"/>`;
   return `<g class="kk${nu ? ' nu' : ''}${klaar ? ' klaar' : ''}${dicht ? ' dicht' : ''}">
     <rect x="${x}" y="${y}" width="${KW}" height="${KH}" rx="6" fill="${wand}" stroke="${nu ? k.kleur : '#8a6a3b'}" stroke-width="${nu ? 5 : 3}"/>
     ${meub}${slot}<rect x="${x}" y="${y + 112}" width="${KW}" height="${KH - 112}" fill="${dicht ? '#1a2333' : '#9a7448'}"/>${deur}${cijfer}${kop}</g>`;
@@ -244,12 +244,24 @@ function spel() {
   const hint = kfout >= 2
     ? (hintOpen ? `<div class="es-hint">${esc(vs ? 'Kijk in de reader bij kaart ' + [...new Set(ui.q.map(q => q.k))].join(', ') + '.' : k.hint)}</div>` : '<button class="btn ghost small" data-a="hint" type="button">Ik wil een tip</button>')
     : '';
-  rendeSpel(`<main class="es-wrap">${balk()}<div class="es-game">${huis(kamer, pionVan === null ? kamer : pionVan)}
-    <section class="card es-kamer kamer-${k.icoon}${nieuw ? ' nieuw' : ''}${ui.vers ? ' vers' : ''}" style="--kc:${k.kleur}">${scene(k, kamer)}
+  const sec = `<section class="card es-kamer kamer-${k.icoon}${nieuw ? ' nieuw' : ''}${ui.vers ? ' vers' : ''}" style="--kc:${k.kleur}">${scene(k, kamer)}
     <p class="es-verhaal">${esc(vs ? 'Het slot heeft vragen zoals in de toets. Beantwoord alle vragen goed. Bij een fout zie je de uitleg.' : k.verhaal)}</p>${binnen}
     <div class="es-acties"><button class="btn" data-a="check" type="button">Probeer de deur te openen</button>${hint}</div>
-    <p class="es-msg${msgOk ? ' ok' : ''}" role="alert">${msg}</p></section></div></main>`);
-  looppion(kamer);
+    <p class="es-msg${msgOk ? ' ok' : ''}" role="alert">${msg}</p></section>`;
+  const oud = app.querySelector('.es-game > .es-kamer');
+  if (oud && app.dataset.kamerNu === String(kamer)) {
+    /* Zelfde kamer: ververs alleen de kaart. Het huis, de klok en de scrollpositie blijven staan. */
+    const y = window.scrollY, ae = document.activeElement;
+    const sleutel = ae && ae.classList && ae.classList.contains('es-in') ? (ae.dataset.i !== undefined ? '[data-i="' + ae.dataset.i + '"]' : '[data-x="' + ae.dataset.x + '"]') : null;
+    const pos = sleutel ? ae.selectionStart : 0;
+    oud.outerHTML = sec;
+    if (sleutel) { const n = app.querySelector('.es-kamer ' + sleutel); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(pos, pos); } catch (x) { /* geen */ } } }
+    window.scrollTo(0, y);
+  } else {
+    rendeSpel(`<main class="es-wrap">${balk()}<div class="es-game">${huis(kamer, pionVan === null ? kamer : pionVan)}${sec}</div></main>`);
+    app.dataset.kamerNu = String(kamer);
+    looppion(kamer);
+  }
   msg = ''; msgOk = false; ui.vers = false;
 }
 

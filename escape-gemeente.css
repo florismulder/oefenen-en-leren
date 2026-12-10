@@ -89,7 +89,7 @@
 
 /* Kaartjes in vakken */
 .es-sorteer { display: grid; gap: 16px; }
-.es-pool { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; min-height: 76px; border: 2px dashed var(--line-strong); border-radius: 12px; background: var(--soft); align-items: center; }
+.es-pool { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; min-height: 150px; align-content: flex-start; border: 2px dashed var(--line-strong); border-radius: 12px; background: var(--soft); align-items: center; }
 .es-kaart { font-size: 17px; font-weight: 600; padding: 12px 16px; border-radius: 8px; background: #fffdf5; border: 1px solid var(--tip-line); box-shadow: 0 2px 0 rgba(0,0,0,.12); cursor: grab; user-select: none; transition: transform .12s; }
 .es-kaart:hover { transform: translateY(-2px) rotate(-1deg); }
 .es-kaart.sel { outline: 3px solid var(--kc); transform: translateY(-3px); }
@@ -97,7 +97,7 @@
 .es-kaart.fout { background: var(--bad-bg); border-color: var(--bad-line); }
 .es-vakken { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
 .es-vakken.v5 { grid-template-columns: repeat(5, 1fr); }
-.es-vak { border: 2px solid var(--kc); border-radius: 12px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-height: 130px; }
+.es-vak { border: 2px solid var(--kc); border-radius: 12px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-height: 190px; }
 .es-vt2 { background: var(--kc); color: #fff; font-weight: 700; padding: 8px 10px; font-size: 16px; text-align: center; }
 .es-vin { display: flex; flex-direction: column; gap: 8px; padding: 10px; flex: 1; justify-content: center; }
 .es-leeg { color: var(--muted); font-size: 14px; text-align: center; }
