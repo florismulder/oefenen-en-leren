@@ -318,7 +318,7 @@ function tFouten(k) {
     return `<label class="es-vrg${cl}"><s>${esc(woorden[id])}</s><span aria-hidden="true">→</span><input class="es-in" data-x="${id}" value="${esc(ui.fx[id] || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbetering van ${esc(woorden[id])}"></label>`;
   }).join('')}</div>` : '';
   const gevonden = ui.klaarTekst ? `<ul class="es-verbeter">${k.tekst.filter(d => typeof d !== 'string').map(d => `<li><s>${esc(d[0])}</s> moet zijn: <b>${esc(d[1][0])}</b></li>`).join('')}</ul>` : '';
-  return `<div class="es-mast">De Gemeentekrant</div><div class="es-krant">${html}</div><p class="es-tel">Aangeklikt: ${aan.length} van 4</p>${verbeter}${gevonden}`;
+  return `<div class="es-mast">De Gemeentekrant</div><div class="es-krant">${html}</div><p class="es-tel">Aangeklikt: ${aan.length} van ${f}</p>${verbeter}${gevonden}`;
 }
 
 /* Toetsvragen uit de oefenvragen */
@@ -384,11 +384,11 @@ function controleer() {
     aantal = ui.res.filter(Boolean).length;
     goed = aantal === totaal;
   } else {
-    totaal = 4;
+    totaal = k.tekst.filter(d => typeof d !== 'string').length;
     const aan = Object.keys(ui.f).filter(x => ui.f[x]);
-    if (aan.length !== 4) { msg = 'Klik precies vier woorden aan. Nu zijn het er ' + aan.length + '.'; return teken(); }
+    if (aan.length !== totaal) { msg = 'Klik precies ' + totaal + ' plekken aan. Nu zijn het er ' + aan.length + '.'; return teken(); }
     const goedeWoorden = aan.filter(x => x[0] === 'f');
-    if (goedeWoorden.length < 4) { aantal = goedeWoorden.length; ui.res = null; }
+    if (goedeWoorden.length < totaal) { aantal = goedeWoorden.length; ui.res = null; }
     else {
       if (aan.some(x => !String(ui.fx[x] || '').trim())) { msg = 'Typ bij elk woord de verbetering.'; return teken(); }
       const fouten = k.tekst.filter(d => typeof d !== 'string');
@@ -396,7 +396,7 @@ function controleer() {
       aan.forEach(id => { ui.res[id] = klopt(ui.fx[id], fouten[Number(id.slice(1))][1]); });
       aantal = Object.values(ui.res).filter(Boolean).length;
     }
-    goed = aantal === 4;
+    goed = aantal === totaal;
     if (goed) ui.klaarTekst = true;
   }
   if (goed) {

@@ -83,15 +83,15 @@ window.ESCAPE = {
       vragen: [[6,'h'],[7,'l']],
       kleur: '#BE123C',
       icoon: 'krant',
-      verhaal: 'Op de tafel ligt een krantenbericht. Er staan vier fouten in. Klik op de vier verkeerde woorden. Typ daarna bij elk woord wat er moet staan.',
+      verhaal: 'Op de tafel ligt een krantenbericht. Er staan vijf fouten in. Klik op de vijf verkeerde plekken. Typ daarna bij elke plek wat er moet staan.',
       type: 'fouten',
       tekst: [
         'De gemeenteraad wordt elke', ['zes', ['vier', '4']], 'jaar gekozen. Partijen met samen',
         ['de helft', ['meer dan de helft', 'meer dan helft', 'een meerderheid', 'meerderheid', 'meer dan de helft van de zetels']], 'van de zetels vormen de coalitie. De burgemeester is',
-        ['gekozen', ['benoemd']], 'door de inwoners. Door herindelingen zijn er steeds',
+        ['gekozen', ['benoemd']], 'door de', ['inwoners.', ['de regering', 'regering', 'de regering.', 'regering.']], 'Door herindelingen zijn er steeds',
         ['meer', ['minder']], 'gemeenten.'
       ],
-      hint: 'Kijk in de reader bij kaart 2, 5, 7 en 11.'
+      hint: 'Kijk in de reader bij kaart 2, 5, 7, 9 en 11.'
     },
     {
       titel: 'Het slot van de burgemeester',
