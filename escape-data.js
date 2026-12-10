@@ -86,8 +86,8 @@ window.ESCAPE = {
       verhaal: 'Op de tafel ligt een krantenbericht. Er staan vier fouten in. Klik op de vier verkeerde woorden. Typ daarna bij elk woord wat er moet staan.',
       type: 'fouten',
       tekst: [
-        'De gemeenteraad wordt elke', ['zes', ['vier', '4']], 'jaar gekozen. Partijen met samen de',
-        ['helft', ['meer dan de helft', 'meer dan helft']], 'van de zetels vormen de coalitie. De burgemeester is',
+        'De gemeenteraad wordt elke', ['zes', ['vier', '4']], 'jaar gekozen. Partijen met samen',
+        ['de helft', ['meer dan de helft', 'meer dan helft', 'een meerderheid', 'meerderheid', 'meer dan de helft van de zetels']], 'van de zetels vormen de coalitie. De burgemeester is',
         ['gekozen', ['benoemd']], 'door de inwoners. Door herindelingen zijn er steeds',
         ['meer', ['minder']], 'gemeenten.'
       ],
