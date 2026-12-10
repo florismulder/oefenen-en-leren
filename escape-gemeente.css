@@ -253,6 +253,7 @@
 .es-trofee.tijd { background: #fee2e2; color: #b91c1c; box-shadow: 0 0 0 8px #fef2f2; }
 .es-eind { position: relative; overflow: hidden; }
 .es-code span { border-radius: 12px; }
+input.es-uit.es-in { display: block; width: min(360px, calc(100% - 48px)); margin: 6px 24px 0; font-size: 36px; letter-spacing: .4em; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   .es-deur.nu, .es-klok.laag, .es-confetti i, .vers *, .es-kamer.nieuw * { animation: none !important; }

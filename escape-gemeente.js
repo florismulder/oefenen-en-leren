@@ -13,6 +13,7 @@ let hintOpen = false;
 let ui = {};              // keuzes in de huidige kamer
 let msg = '';
 let msgOk = false;
+let slotOpen = false;   // laatste slot (code) is geopend
 let poll = null, tik = null;
 let scherm = 'start';
 
@@ -37,6 +38,7 @@ async function haalStatus() {
   ps = r;
   offset = Date.parse(r.nu) - Date.now();
   // voortgang uit de server overnemen als de pagina is herladen
+  if (r.kamer >= E.kamers.length) slotOpen = true;
   if (r.kamer > kamer) { kamer = r.kamer; ui = {}; kfout = 0; hintOpen = false; }
   fouten = Math.max(fouten, r.fouten || 0);
   hints = Math.max(hints, r.hints || 0);
@@ -48,9 +50,9 @@ async function haalStatus() {
 function bepaal() {
   if (!ps) return 'start';
   if (ps.status === 'lobby') return 'lobby';
-  if (kamer >= E.kamers.length) return 'klaar';
+  if (kamer >= E.kamers.length && slotOpen) return 'klaar';
   if (ps.status === 'klaar' || resterend() <= 0) return 'tijd';
-  return 'spel';
+  return kamer >= E.kamers.length ? 'slot' : 'spel';
 }
 
 function stop() { clearInterval(poll); clearInterval(tik); poll = tik = null; }
@@ -66,7 +68,7 @@ function begin() {
   tik = setInterval(() => {
     const t = document.getElementById('klok');
     if (t) { t.textContent = mmss(resterend()); t.classList.toggle('laag', resterend() <= 120); }
-    if (scherm === 'spel' && resterend() <= 0) { scherm = bepaal(); teken(); }
+    if ((scherm === 'spel' || scherm === 'slot') && resterend() <= 0) { scherm = bepaal(); teken(); }
   }, 500);
 }
 
@@ -106,6 +108,7 @@ function teken() {
   if (scherm === 'lobby') return lobby();
   if (scherm === 'klaar') return klaar();
   if (scherm === 'tijd') return tijd();
+  if (scherm === 'slot') return slot();
   return spel();
 }
 
@@ -436,13 +439,34 @@ async function open() {
     <div class="es-deurplaat" style="--kc:${k.kleur}"><div class="es-post">${esc(E.code[nr])}</div><div class="es-paneel l"></div><div class="es-paneel r"></div><i class="es-led"></i></div><h2>De deur gaat open</h2>
     ${k.type === 'fouten' ? tFouten(k) : ''}
     <p>Je vindt een cijfer op de deurpost. Onthoud het goed.</p>
-    <button class="btn" data-a="verder" type="button">${laatste ? 'Naar buiten' : 'Naar de volgende kamer'}</button></section></div></main>`);
+    <button class="btn" data-a="verder" type="button">${laatste ? 'Naar de uitgang' : 'Naar de volgende kamer'}</button></section></div></main>`);
   kamer = nr + 1; kfout = 0; hintOpen = false; ui = {};
-  meld();
+  if (!laatste) meld();   // na de laatste deur wacht nog het slot van de uitgang
+}
+
+/* Laatste stap: de zes cijfers invullen op de uitgang */
+function slot() {
+  scherm = 'slot';
+  rendeSpel(`<main class="es-wrap">${balk()}<div class="es-game">${huis(E.kamers.length, E.kamers.length - 1)}
+    <section class="card es-kamer es-slot" style="--kc:#14305F"><div class="es-scene"><div class="es-st"><div class="es-sn">Laatste stap</div><h2>De uitgang</h2></div></div>
+    <p class="es-verhaal">Alle deuren zijn open. Alleen de uitgang zit nog op slot. Typ de zes cijfers in de goede volgorde.</p>
+    <input class="es-in es-uit" id="uitcode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="Code van zes cijfers">
+    <div class="es-acties"><button class="btn" data-a="uit" type="button">Open de uitgang</button></div>
+    <p class="es-msg" role="alert">${msg}</p></section></div></main>`);
+  msg = '';
+  const i = document.getElementById('uitcode'); if (i) i.focus({ preventScroll: true });
+}
+function probeerUit() {
+  const i = document.getElementById('uitcode');
+  const v = i ? i.value.replace(/\D/g, '') : '';
+  if (v.length !== E.code.length) { msg = 'Typ alle ' + E.code.length + ' cijfers.'; return slot(); }
+  if (v !== E.code.join('')) { fouten++; msg = 'Nog niet. Kijk goed naar de cijfers bovenin en probeer het nog een keer.'; meld(); return slot(); }
+  slotOpen = true; meld(); scherm = 'klaar'; klaarScherm();
 }
 
 function meld() { rpc('escape_progress', { p_token: tok, p_kamer: kamer, p_fouten: fouten, p_hints: hints }); }
 
+function klaarScherm() { klaar(); }
 function klaar() {
   stop();
   const s = ps && ps.klaar_s != null ? mmss(ps.klaar_s) : mmss(E.duur - resterend());
@@ -492,6 +516,7 @@ app.addEventListener('click', async e => {
   if (a === 'check') { if (scherm !== 'spel') return; await haalStatus(); if (scherm === 'spel') controleer(); return; }
   if (a === 'hint') { hintOpen = true; hints++; meld(); return spel(); }
   if (a === 'verder') { scherm = bepaal(); return teken(); }
+  if (a === 'uit') { if (scherm === 'slot') probeerUit(); return; }
   if (b.dataset.up !== undefined && scherm === 'spel') { return verplaats(Number(b.dataset.up), Number(b.dataset.up) - 1); }
   if (b.dataset.down !== undefined && scherm === 'spel') { return verplaats(Number(b.dataset.down), Number(b.dataset.down) + 1); }
   if (b.dataset.m !== undefined && scherm === 'spel' && ui.stage === 'vragen') {
@@ -509,6 +534,7 @@ app.addEventListener('input', e => {
   if (t.dataset.x !== undefined) { ui.fx = ui.fx || {}; ui.fx[t.dataset.x] = t.value; }
 });
 app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && scherm === 'slot') { e.preventDefault(); probeerUit(); return; }
   if (e.key === 'Enter' && scherm === 'spel' && e.target.classList && e.target.classList.contains('es-in')) { e.preventDefault(); controleer(); }
 });
 app.addEventListener('dragstart', e => {
