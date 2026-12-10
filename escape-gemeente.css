@@ -302,3 +302,6 @@
 .eb-toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 20; background: #14305F; color: #fff; font-size: 32px; font-weight: 800; padding: 16px 34px; border-radius: 999px; box-shadow: 0 8px 0 rgba(0,0,0,.2); animation: ebtoast .5s cubic-bezier(.2,1.4,.4,1); }
 @keyframes ebtoast { from { transform: translate(-50%, -80px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .eb-tabel tr.eb-nieuw td, .eb-toast { animation: none !important; } }
+
+/* Goed-melding in groen */
+.es-msg.ok { color: var(--good); }

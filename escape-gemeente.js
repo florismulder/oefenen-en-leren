@@ -12,6 +12,7 @@ let kfout = 0;            // fouten in de huidige kamer
 let hintOpen = false;
 let ui = {};              // keuzes in de huidige kamer
 let msg = '';
+let msgOk = false;
 let poll = null, tik = null;
 let scherm = 'start';
 
@@ -247,9 +248,9 @@ function spel() {
     <section class="card es-kamer kamer-${k.icoon}${nieuw ? ' nieuw' : ''}${ui.vers ? ' vers' : ''}" style="--kc:${k.kleur}">${scene(k, kamer)}
     <p class="es-verhaal">${esc(vs ? 'Het slot heeft vragen zoals in de toets. Beantwoord alle vragen goed. Bij een fout zie je de uitleg.' : k.verhaal)}</p>${binnen}
     <div class="es-acties"><button class="btn" data-a="check" type="button">Probeer de deur te openen</button>${hint}</div>
-    <p class="es-msg" role="alert">${msg}</p></section></div></main>`);
+    <p class="es-msg${msgOk ? ' ok' : ''}" role="alert">${msg}</p></section></div></main>`);
   looppion(kamer);
-  msg = ''; ui.vers = false;
+  msg = ''; msgOk = false; ui.vers = false;
 }
 
 /* Kamer 1 en 6: zelf typen */
@@ -401,6 +402,7 @@ function controleer() {
   if (goed) {
     if (k.vragen && k.vragen.length) {
       ui.stage = 'vragen'; ui.q = kiesVragen(k); ui.qa = {}; ui.qres = null; kfout = 0; hintOpen = false;
+      msgOk = true;
       msg = 'De puzzel is opgelost. Nu nog ' + ui.q.length + ' toetsvragen om de deur te openen.';
       return teken();
     }
