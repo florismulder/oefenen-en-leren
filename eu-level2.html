@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brussel: wie doet wat? | Oefen en leren (proef)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/eu-wereld.css">
+<link rel="stylesheet" href="/eu-level2.css">
+</head>
+<body data-vak="politiek">
+<header class="bar"><span class="titel">Brussel: wie doet wat?</span><span class="rechts"><span class="voortgang" id="voortgang">Stap 0 van 7</span><button id="werkknop" class="werkknop">Mijn werk</button><img class="logo" src="/logo-ma-wit.png" alt="Mediacollege Amsterdam"></span></header>
+<main id="wereld" aria-label="3D rondleiding door de EU">
+  <canvas id="doek"></canvas>
+  <p class="hint" id="hint">Tik op de blauwe bol voor uitleg. Loop met de knoppen naar de volgende zaal.</p>
+  <noscript>Zet JavaScript aan om de zalen te openen.</noscript>
+</main>
+<nav class="loop" aria-label="Zalen">
+  <button id="vorige" aria-label="Vorige zaal">&#8249;</button>
+  <div class="zaalnaam"><b id="zaalnaam"></b><span id="zaalnr"></span></div>
+  <button id="volgende" aria-label="Volgende zaal">&#8250;</button>
+  <button id="posterknop" class="posterknop">Poster</button>
+</nav>
+<section class="paneel" id="paneel" hidden aria-live="polite"></section>
+<script src="/three.min.js"></script>
+<script src="/jspdf.umd.min.js"></script>
+<script src="/eu-level2.js"></script>
+</body>
+</html>
