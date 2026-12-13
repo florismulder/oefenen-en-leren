@@ -38,3 +38,4 @@ details{margin:-2px 0 10px}summary{cursor:pointer;color:var(--blauw2);font-weigh
 .route span{background:var(--blauw2);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}
 .route i{font-style:normal;font-weight:700;color:var(--blauw2);font-size:18px}
 @media(max-width:480px){.logo{display:none}.loop{gap:4px;padding:6px 4px}.loop button{font-size:12px;padding:6px 7px}.loop .zaalnaam{font-size:12px}}
+@media(max-width:799px){.paneel.praat{max-height:54%}}
