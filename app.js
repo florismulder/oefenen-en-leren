@@ -13,22 +13,22 @@ const RONDES = [
   { t: 'Finale: alle stof door elkaar', s: 'Met formatie en coalitie. 20 seconden per vraag en dubbele punten.' }
 ];
 const GAMES = [
-  { id: 'gemeente-burgerinitiatief', href: 'gemeente/burgerinitiatief', icon: 'BOUWEN', titel: 'Burgerinitiatief Amsterdam', vak: 'Politiek', tekst: 'Kies een onderwerp, schrijf je argumenten, zoek steun in de Amsterdamse raad en download je burgerinitiatief. Werkt ook op je telefoon.', archief: true },
-  { id: 'gemeente-escape', soort: 'les', href: 'gemeente/escape', icon: 'SPEURTOCHT', titel: 'Escape room Gemeentehuis', vak: 'Politiek', tekst: 'Les 4. Werk in een team en open zes deuren. Je hebt een code van je docent nodig.' },
-  { id: 'gemeente-simulator', soort: 'les', href: 'gemeente/simulator', icon: 'SIMULATOR', titel: 'Simulator Gemeenteraad', vak: 'Politiek', tekst: 'Je bent wethouder. Zoek steun in de raad, praat met fracties en schrijf het nieuws. Alleen op een computer.', archief: true },
-  { id: 'gemeente-speurtocht', href: 'gemeente/speurtocht', icon: 'SPEURTOCHT', titel: 'Speurtocht Gemeente', vak: 'Politiek', tekst: 'Vind vijf sleutels, leer wat een gemeente doet en bouw je opdracht. Open voor iedereen.', archief: true },
+  { id: 'gemeente-burgerinitiatief', onderwerp: 'Gemeente', href: 'gemeente/burgerinitiatief', icon: 'BOUWEN', titel: 'Burgerinitiatief Amsterdam', vak: 'Politiek', tekst: 'Kies een onderwerp, schrijf je argumenten, zoek steun in de Amsterdamse raad en download je burgerinitiatief. Werkt ook op je telefoon.', archief: true },
+  { id: 'gemeente-escape', onderwerp: 'Gemeente', soort: 'les', href: 'gemeente/escape', icon: 'SPEURTOCHT', titel: 'Escape room Gemeentehuis', vak: 'Politiek', tekst: 'Les 4. Werk in een team en open zes deuren. Je hebt een code van je docent nodig.', archief: true },
+  { id: 'gemeente-simulator', onderwerp: 'Gemeente', soort: 'les', href: 'gemeente/simulator', icon: 'SIMULATOR', titel: 'Simulator Gemeenteraad', vak: 'Politiek', tekst: 'Je bent wethouder. Zoek steun in de raad, praat met fracties en schrijf het nieuws. Alleen op een computer.', archief: true },
+  { id: 'gemeente-speurtocht', onderwerp: 'Gemeente', href: 'gemeente/speurtocht', icon: 'SPEURTOCHT', titel: 'Speurtocht Gemeente', vak: 'Politiek', tekst: 'Vind vijf sleutels, leer wat een gemeente doet en bouw je opdracht. Open voor iedereen.', archief: true },
   { id: 'gemeente-oefenen', href: 'gemeente/oefenen', icon: 'OEFENEN', titel: 'Oefenvragen Gemeentepolitiek', vak: 'Politiek', tekst: '152 vragen met uitleg. Kies een hoofdstuk en oefen. Open voor iedereen.' },
   { id: 'gemeente', href: 'gemeente/reader', icon: 'LEZEN', titel: 'Reader Gemeentepolitiek', vak: 'Politiek', tekst: 'Lees de kaarten over de gemeente en maak de oefenvragen. Open voor iedereen.' },
   { id: 'reader', href: 'koude-oorlog/reader', icon: 'LEZEN', titel: 'Reader Koude Oorlog', vak: 'Geschiedenis', tekst: 'Lees de stof van les 1 tot en met 4, met foto\'s en de spanningslijn.' },
   { id: 'oefenen-ko', href: 'koude-oorlog/oefenen', icon: 'OEFENEN', titel: 'Oefenvragen Koude Oorlog', vak: 'Geschiedenis', tekst: '122 vragen met uitleg. Kies een les en oefen. Open voor iedereen.' },
-  { id: 'tijdlijn', soort: 'les', href: 'koude-oorlog/tijdlijn', icon: 'BOUWEN', titel: 'Tijdlijn bouwen', vak: 'Geschiedenis', tekst: 'Les 2. Kies zeven momenten, voeg foto en zin toe en teken de spanningslijn. Download als pdf.', archief: true },
-  { id: 'kaart', soort: 'les', href: 'koude-oorlog/kaart', icon: 'KAART', titel: 'Kaart van de Koude Oorlog', vak: 'Geschiedenis', tekst: 'Les 3. Zet acht punten op de wereldkaart: plaats, jaartal, gebeurtenis, waarom en gevolg. Sneller is meer punten. Alleen op een laptop.', archief: true },
-  { id: 'toetsvraag', soort: 'les', href: 'koude-oorlog/toetsvraag', icon: 'SCHRIJVEN', titel: 'Toetsvraag Koude Oorlog', vak: 'Geschiedenis', tekst: 'Voor elke les. Bedenk een meerkeuzevraag, vul het formulier in en download het als pdf.', archief: true },
+  { id: 'tijdlijn', onderwerp: 'Koude Oorlog', soort: 'les', href: 'koude-oorlog/tijdlijn', icon: 'BOUWEN', titel: 'Tijdlijn bouwen', vak: 'Geschiedenis', tekst: 'Les 2. Kies zeven momenten, voeg foto en zin toe en teken de spanningslijn. Download als pdf.', archief: true },
+  { id: 'kaart', onderwerp: 'Koude Oorlog', soort: 'les', href: 'koude-oorlog/kaart', icon: 'KAART', titel: 'Kaart van de Koude Oorlog', vak: 'Geschiedenis', tekst: 'Les 3. Zet acht punten op de wereldkaart: plaats, jaartal, gebeurtenis, waarom en gevolg. Sneller is meer punten. Alleen op een laptop.', archief: true },
+  { id: 'toetsvraag', onderwerp: 'Koude Oorlog', soort: 'les', href: 'koude-oorlog/toetsvraag', icon: 'SCHRIJVEN', titel: 'Toetsvraag Koude Oorlog', vak: 'Geschiedenis', tekst: 'Voor elke les. Bedenk een meerkeuzevraag, vul het formulier in en download het als pdf.', archief: true },
   { id: 'webshop', soort: 'les', href: 'fotografie/webshop', icon: 'BOUWEN', titel: 'TLL webshop', vak: 'Fotografie', tekst: 'Les 4. Upload zes vierkante productfoto\'s en download je webshoppagina als pdf. Alleen op een laptop.', archief: true },
   { id: 'fotostem', soort: 'les', href: 'fotostem', icon: 'STEM', titel: 'Fotostem', vak: 'Fotografie', tekst: 'Geef anoniem een cijfer, een top en een tip op foto\'s van de klas.', archief: true },
-  { id: 'flash', href: 'flash', icon: 'FLASHCARDS', titel: 'Flashcards Kamer en Kabinet', vak: 'Politiek', tekst: 'Leer de stof en oefen voor de toets. Open voor iedereen.', archief: true },
-  { id: 'woii', icon: 'OEFENEN', titel: 'Tweede Wereldoorlog', vak: 'Geschiedenis', tekst: 'Oefen de stof van de reader per hoofdstuk, met een finale.', archief: true },
-  { id: 'politiek', icon: 'OEFENEN', titel: 'Kamer en Kabinet', vak: 'Politiek', tekst: 'Wekelijkse oefenrondes en een finale vlak voor de toets.', archief: true }
+  { id: 'flash', onderwerp: 'Kamer en Kabinet', href: 'flash', icon: 'FLASHCARDS', titel: 'Flashcards Kamer en Kabinet', vak: 'Politiek', tekst: 'Leer de stof en oefen voor de toets. Open voor iedereen.', archief: true },
+  { id: 'woii', onderwerp: 'Tweede Wereldoorlog', icon: 'OEFENEN', titel: 'Tweede Wereldoorlog', vak: 'Geschiedenis', tekst: 'Oefen de stof van de reader per hoofdstuk, met een finale.', archief: true },
+  { id: 'politiek', onderwerp: 'Kamer en Kabinet', icon: 'OEFENEN', titel: 'Kamer en Kabinet', vak: 'Politiek', tekst: 'Wekelijkse oefenrondes en een finale vlak voor de toets.', archief: true }
 ];
 let vak = store.get('oefen_vak') === 'politiek' ? 'politiek' : 'woii';
 let inMenu = false;
@@ -69,6 +69,8 @@ function logout() {
 }
 
 /* ---------- Menu ---------- */
+/* Volgorde van de onderwerpen in het archief */
+const ONDERWERPEN = ['Tweede Wereldoorlog', 'Koude Oorlog', 'Kamer en Kabinet', 'Gemeente'];
 const VAKKEN = {
   geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [] },
   politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [] },
@@ -97,14 +99,18 @@ function viewMenu(kies) {
     <span class="gt"><b>${esc(g.titel)}</b>${!g.href && store.get(tokKey(g.id)) ? '<span class="gv">verder spelen</span>' : ''}<span class="gx">${esc(g.tekst)}</span></span></button>`;
   const eigen = GAMES.filter(g => g.vak === v.naam);
   const actief = eigen.filter(g => !g.archief).map(tile).join('');
-  const arch = eigen.filter(g => g.archief).map(tile).join('');
+  const oud = eigen.filter(g => g.archief);
+  const arch = ONDERWERPEN.map(o => {
+    const t = oud.filter(g => g.onderwerp === o).map(tile).join('');
+    return t ? `<h3 class="onderwerp-kop">${esc(o)}</h3><div class="games archief">${t}</div>` : '';
+  }).join('') + (oud.some(g => !g.onderwerp) ? `<div class="games archief">${oud.filter(g => !g.onderwerp).map(tile).join('')}</div>` : '');
   const soon = v.soon.map(x => `<div class="game soon" aria-hidden="true"><span class="gi">${x.icon}</span><span class="gt"><b>${esc(x.titel)}</b><span class="gx">${esc(x.tekst)}</span></span></div>`).join('');
   render(header() + `<main><p class="small-note"><button class="btn ghost small" id="ander" type="button">← Ander vak</button></p>
     <h1>${esc(v.naam)}</h1>
     <p>Kies waarmee je wilt leren of oefenen.</p>
     ${groep('Voor een les', 'Hoort bij één les. Je doet dit in de les.', eigen.filter(g => !g.archief && g.soort === 'les').map(tile).join(''))}
     ${groep('Voor het onderwerp', 'Hoort bij de hele stof. Gebruik dit om te lezen en te leren.', eigen.filter(g => !g.archief && g.soort !== 'les').map(tile).join('') + soon)}
-    ${arch ? `<details class="archief-box"><summary class="archief-kop">Archief</summary><p class="small-note">Deze spellen zijn afgerond. Je kunt ze nog openen. Spellen met een code open je met je eigen code.</p><div class="games archief">${arch}</div></details>` : ''}</main>`);
+    ${arch ? `<details class="archief-box"><summary class="archief-kop">Archief</summary><p class="small-note">Deze spellen zijn afgerond. Je kunt ze nog openen. Spellen met een code open je met je eigen code.</p>${arch}</details>` : ''}</main>`);
   $('#ander').onclick = () => { if (vakUitAdres()) location.href = '/'; else viewMenu(null); };
   app.querySelectorAll('.game[data-g]').forEach(b => b.onclick = () => {
     const gg = GAMES.find(x => x.id === b.dataset.g);
