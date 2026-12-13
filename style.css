@@ -546,3 +546,6 @@ body.foto { background: #FFFFFF; }
 @media (min-width: 641px) { .portal .vak-tegel { justify-content: flex-start; padding-top: 72px; } }
 @media (min-width: 761px) { .docent-knoppen.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); } .docent-knoppen.archief { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
 .docent-start .archief-box .onderwerp-kop { color: #1a1a1a; margin: 18px 0 10px; }
+
+/* Techniek: drie tegels onder elkaar, zodat er geen gat naast de derde valt */
+.vak-techniek .games:not(.archief) { grid-template-columns: 1fr; }

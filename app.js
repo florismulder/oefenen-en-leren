@@ -109,7 +109,7 @@ function viewMenu(kies) {
     return t ? `<h3 class="onderwerp-kop">${esc(o)}</h3><div class="games archief">${t}</div>` : '';
   }).join('') + (oud.some(g => !g.onderwerp) ? `<div class="games archief">${oud.filter(g => !g.onderwerp).map(tile).join('')}</div>` : '');
   const soon = v.soon.map(x => `<div class="game soon" aria-hidden="true"><span class="gi">${x.icon}</span><span class="gt"><b>${esc(x.titel)}</b><span class="gx">${esc(x.tekst)}</span></span></div>`).join('');
-  render(header() + `<main><p class="small-note"><button class="btn ghost small" id="ander" type="button">← Ander vak</button></p>
+  render(header() + `<main class="vak-${menuVak}"><p class="small-note"><button class="btn ghost small" id="ander" type="button">← Ander vak</button></p>
     <h1>${esc(v.naam)}</h1>
     <p>Kies waarmee je wilt leren of oefenen.</p>
     ${groep('Voor een les', 'Hoort bij één les. Je doet dit in de les.', eigen.filter(g => !g.archief && g.soort === 'les').map(tile).join(''))}
