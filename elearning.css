@@ -1,0 +1,72 @@
+/* E-learning: huisstijl Mediacollege Amsterdam, leesbaar op een telefoon */
+body.el { background: #fff; }
+.el-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #FF00E7; color: #fff; margin: 0 -16px 20px; padding: 18px 16px; }
+.el-kop h1 { margin: 0; font-size: 26px; text-transform: none; overflow-wrap: anywhere; }
+.el-kop p { margin: 4px 0 0; font-size: 15px; }
+.el-kop img { width: 96px; flex: none; }
+.el-terug { display: inline-block; margin: 0 16px 14px 0; color: var(--ink); font-weight: 700; }
+.el-keuze { display: grid; gap: 12px; }
+.el-keuze a { display: block; border: 2px solid #FF00E7; padding: 20px; color: var(--ink); text-decoration: none; }
+.el-keuze b { display: block; font-size: 22px; }
+.el-keuze span { color: var(--muted); }
+.el-keuze a:hover { background: #FF00E7; color: #fff; }
+.el-keuze a:hover span { color: #fff; }
+
+.el-voortgang { position: sticky; top: 45px; z-index: 5; background: #fff; padding: 0 0 10px; margin-bottom: 18px; }
+.el-voortgang nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.el-stap { font: inherit; font-size: 14px; font-weight: 700; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; cursor: pointer; color: var(--ink); }
+.el-stap[aria-current] { border-bottom-color: var(--ink); }
+.el-stap::before { content: "✓"; display: block; line-height: 1; color: #FF00E7; visibility: hidden; }
+.el-stap.vol::before { visibility: visible; }
+.el-voortgang > span { display: block; height: 8px; background: #eee; margin: 8px 0 4px; }
+.el-voortgang i { display: block; height: 100%; background: #FF00E7; transition: width .2s ease; }
+.el-voortgang > b { font-size: 13px; }
+.el-casus { font-size: 24px; line-height: 1.35; font-weight: 700; border-left: 8px solid #FF00E7; padding-left: 16px; margin: 0 0 24px; }
+.el-h { text-transform: none; font-size: 21px; margin-top: 0; }
+.el-groot { font-size: 18px; }
+.el-blader { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 20px; }
+.el-opties { display: grid; gap: 8px; margin-bottom: 12px; }
+.el-opties button, .el-niveaus button { font: inherit; font-size: 17px; text-align: left; background: #fff; color: var(--ink); border: 2px solid var(--line-strong); padding: 14px; cursor: pointer; }
+.el-opties button:hover, .el-niveaus button:hover { border-color: var(--ink); }
+.el-opties button.goed { border-color: var(--good); background: var(--good-bg); }
+.el-opties button.mis { border-color: var(--bad); background: var(--bad-bg); }
+.el-niveaus { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.el-niveaus button[aria-pressed="true"] { background: #FF00E7; border-color: #FF00E7; color: #fff; font-weight: 700; }
+.el-fb { padding: 10px 12px; border-left: 4px solid; }
+.el-fb.goed { border-color: var(--good); background: var(--good-bg); }
+.el-fb.mis { border-color: var(--bad); background: var(--bad-bg); }
+.el-rijtje { font-size: 17px; }
+.el-kan { border: 0; border-top: 1px solid var(--line); padding: 10px 0; margin: 0; }
+.el-kan legend { font-weight: 700; float: left; width: 100%; }
+.el-kan label { display: inline-block; font-weight: 400; margin: 8px 20px 0 0; font-size: 16px; }
+.el-veld textarea, .el-veld input { display: block; width: 100%; font: inherit; font-weight: 400; margin-top: 6px; padding: 10px; border: 2px solid var(--line-strong); }
+.el-veld textarea { min-height: 80px; resize: vertical; }
+
+.el-oef { border-top: 2px solid var(--ink); padding: 16px 0 24px; }
+.el-oef h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; text-transform: none; font-size: 21px; }
+.el-nr { font-size: 34px; line-height: 1; color: #FF00E7; }
+.el-oef ol { margin: 0 0 14px; padding-left: 22px; font-size: 18px; }
+.el-oef li { margin-bottom: 8px; }
+.el-tip { background: var(--soft); padding: 10px 12px; }
+.el-oef[data-stand="roep"] .el-actie { background: #FF00E7; color: #fff; padding: 24px 16px; text-align: center; }
+.el-roep { font-size: 34px; line-height: 1.1; font-weight: 700; margin: 0 0 6px; }
+.el-oef[data-stand="roep"] .btn { background: #fff; color: #17181A; }
+.el-link { background: none; border: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; padding: 10px; }
+.el-oef[data-stand="roep"] .el-link { display: block; margin: 6px auto 0; }
+.el-oef[data-stand="gezien"] .el-inhoud { display: none; }
+.el-ok { display: inline-block; font-weight: 700; margin: 0; }
+.el-ok::before { content: "✓ "; color: #FF00E7; }
+
+.el-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.el-acties .btn { margin-top: 0; }
+.el-rij { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.el-rij span { display: block; color: var(--muted); font-size: 14px; }
+.el-rij .el-acties { margin: 0; }
+.el-rij .el-acties span { display: inline; }
+.el-tekst { display: block; width: 100%; min-height: 360px; margin: 12px 0; padding: 12px; font: 14px/1.5 var(--mono); border: 2px solid var(--line-strong); resize: vertical; }
+.el-melding { border-left: 4px solid #FF00E7; background: #FFF0FD; padding: 10px 14px; margin: 0 0 12px; }
+.el-fout { border-left: 4px solid var(--bad); background: var(--bad-bg); padding: 10px 14px; margin-bottom: 12px; }
+.el-melding ul, .el-fout ul { margin: 6px 0 0; padding-left: 20px; }
+.el-links { list-style: none; margin: 0; padding: 0; }
+.el-links li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.el-links li .el-acties { margin: 0; }
