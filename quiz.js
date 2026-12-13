@@ -91,6 +91,7 @@ function viewJoin(msg) {
     if (r.error) { $('#msg').textContent = kerr(r.error); return; }
     token = r.token;
     store.set(TOKKEY, token);
+    store.set(TOKKEY + '_pin', pin);
     setThema(r.thema);
     start();
   };
@@ -300,4 +301,7 @@ async function kies(i) {
   refresh();
 }
 
+/* Komt iemand via een QR-code met een andere pincode, dan vervalt de oude deelname */
+const urlPin = new URLSearchParams(location.search).get('pin');
+if (token && urlPin && urlPin !== store.get(TOKKEY + '_pin')) { token = null; store.del(TOKKEY); }
 if (token) { start(); } else { viewJoin(); }
