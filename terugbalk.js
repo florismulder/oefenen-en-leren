@@ -11,7 +11,7 @@
     '/escape-gemeente': 'politiek', '/gemeente/escape': 'politiek',
     '/fotografie/webshop': 'fotografie'
   };
-  var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1, '/woordwolk-docent': 1, '/peiling-docent': 1, '/escape-docent': 1, '/gemeente/escape-bord': 1 };
+  var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1, '/woordwolk-docent': 1, '/peiling-docent': 1, '/escape-docent': 1, '/elearning-docent': 1, '/gemeente/escape-bord': 1 };
   var docent = !!DOCENT[p];
   var vak = docent ? null : VAKKEN[p];
   var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis', fotografie: 'Fotografie' };
