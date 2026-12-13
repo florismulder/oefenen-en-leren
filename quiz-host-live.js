@@ -4,11 +4,12 @@ let lvPrevBalk = {};
 let lvPrevPos = {};
 let lvCtx = null;
 
-function lvUrl(g) { return location.host + '/' + g.soort; }
+const LV_SITE = 'oefenenisleuk.nl';
+function lvUrl(g) { return LV_SITE + '/' + g.soort; }
 /* QR-code die direct naar de peiling gaat, met de pincode al ingevuld */
 function lvQr(g) {
   const qr = qrcode(0, 'M');
-  qr.addData(location.origin + '/' + g.soort + '?pin=' + g.pin);
+  qr.addData('https://' + lvUrl(g) + '?pin=' + g.pin);
   qr.make();
   return `<div class="lv-qr" role="img" aria-label="QR-code naar de peiling">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>`;
 }
