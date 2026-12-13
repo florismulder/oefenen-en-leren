@@ -13,6 +13,9 @@ const RONDES = [
   { t: 'Finale: alle stof door elkaar', s: 'Met formatie en coalitie. 20 seconden per vraag en dubbele punten.' }
 ];
 const GAMES = [
+  { id: 'techniek-premiere', soort: 'les', href: 'elearning?s=648bf75fde', icon: 'LEREN', titel: 'Premiere', vak: 'Techniek MR3', tekst: 'E-learning, twee lessen. Snel monteren en klaar voor social.' },
+  { id: 'techniek-photoshop', soort: 'les', href: 'elearning?s=5dc29bac7c', icon: 'LEREN', titel: 'Photoshop', vak: 'Techniek MR3', tekst: 'E-learning, een les. Je foto klaar voor social.' },
+  { id: 'techniek-audition', soort: 'les', href: 'elearning?s=0d17b1acfa', icon: 'LEREN', titel: 'Audition', vak: 'Techniek MR3', tekst: 'E-learning, een les. Maak je stem helder.' },
   { id: 'gemeente-burgerinitiatief', onderwerp: 'Gemeente', href: 'gemeente/burgerinitiatief', icon: 'BOUWEN', titel: 'Burgerinitiatief Amsterdam', vak: 'Politiek', tekst: 'Kies een onderwerp, schrijf je argumenten, zoek steun in de Amsterdamse raad en download je burgerinitiatief. Werkt ook op je telefoon.', archief: true },
   { id: 'gemeente-escape', onderwerp: 'Gemeente', soort: 'les', href: 'gemeente/escape', icon: 'SPEURTOCHT', titel: 'Escape room Gemeentehuis', vak: 'Politiek', tekst: 'Les 4. Werk in een team en open zes deuren. Je hebt een code van je docent nodig.', archief: true },
   { id: 'gemeente-simulator', onderwerp: 'Gemeente', soort: 'les', href: 'gemeente/simulator', icon: 'SIMULATOR', titel: 'Simulator Gemeenteraad', vak: 'Politiek', tekst: 'Je bent wethouder. Zoek steun in de raad, praat met fracties en schrijf het nieuws. Alleen op een computer.', archief: true },
@@ -74,17 +77,19 @@ const ONDERWERPEN = ['Tweede Wereldoorlog', 'Koude Oorlog', 'Kamer en Kabinet', 
 const VAKKEN = {
   geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [] },
   politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [] },
-  fotografie: { naam: 'Fotografie', icon: '03', tekst: 'KD Fotografie Basis', soon: [] }
+  fotografie: { naam: 'Fotografie', icon: '03', tekst: 'KD Fotografie Basis', soon: [] },
+  techniek: { naam: 'Techniek MR3', icon: '04', tekst: 'Premiere, Photoshop en Audition', soon: [] }
 };
 const PORTAAL = [
   { k: 'geschiedenis', nr: '01' },
   { k: 'politiek', nr: '02' },
-  { k: 'fotografie', nr: '03' }
+  { k: 'fotografie', nr: '03' },
+  { k: 'techniek', nr: '04' }
 ];
 let menuVak = null;
 function vakUitAdres() {
   const p = location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
-  return p === '/geschiedenis' ? 'geschiedenis' : p === '/politiek' ? 'politiek' : p === '/fotografie' ? 'fotografie' : null;
+  return p === '/geschiedenis' ? 'geschiedenis' : p === '/politiek' ? 'politiek' : p === '/fotografie' ? 'fotografie' : p === '/techniek' ? 'techniek' : null;
 }
 const groep = (t, u, html) => html ? `<section class="groep"><h2 class="groep-kop"><span class="tag">${t}</span><small>${u}</small></h2><div class="games">${html}</div></section>` : '';
 function viewMenu(kies) {
@@ -104,7 +109,7 @@ function viewMenu(kies) {
     return t ? `<h3 class="onderwerp-kop">${esc(o)}</h3><div class="games archief">${t}</div>` : '';
   }).join('') + (oud.some(g => !g.onderwerp) ? `<div class="games archief">${oud.filter(g => !g.onderwerp).map(tile).join('')}</div>` : '');
   const soon = v.soon.map(x => `<div class="game soon" aria-hidden="true"><span class="gi">${x.icon}</span><span class="gt"><b>${esc(x.titel)}</b><span class="gx">${esc(x.tekst)}</span></span></div>`).join('');
-  render(header() + `<main><p class="small-note"><button class="btn ghost small" id="ander" type="button">← Ander vak</button></p>
+  render(header() + `<main class="vak-${menuVak}"><p class="small-note"><button class="btn ghost small" id="ander" type="button">← Ander vak</button></p>
     <h1>${esc(v.naam)}</h1>
     <p>Kies waarmee je wilt leren of oefenen.</p>
     ${groep('Voor een les', 'Hoort bij één les. Je doet dit in de les.', eigen.filter(g => !g.archief && g.soort === 'les').map(tile).join(''))}

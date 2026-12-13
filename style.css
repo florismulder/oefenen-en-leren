@@ -466,7 +466,7 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
 .portal-docent:hover, .portal-docent:focus-visible { background: #fff; color: #FF00E7; }
 .portal-sub { color: #fff; font-size: 16px; margin: 6px 0 0; }
 .portal .portal-main { padding-top: 28px; padding-bottom: 48px; }
-.portal .vakken { grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 0; }
+.portal .vakken { grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 0; }
 .portal .vak-tegel { min-width: 0; }
 .portal .vak-tegel { background: #fff; color: var(--ink); min-height: 170px; padding: 24px; text-align: left; align-items: flex-start; justify-content: flex-end; border: 2px solid #FF00E7; gap: 4px; }
 .portal .vak-tegel .vi { background: #FF00E7; border: 0; color: #fff; top: 24px; left: 24px; padding: 4px 10px; }
@@ -546,3 +546,6 @@ body.foto { background: #FFFFFF; }
 @media (min-width: 641px) { .portal .vak-tegel { justify-content: flex-start; padding-top: 72px; } }
 @media (min-width: 761px) { .docent-knoppen.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); } .docent-knoppen.archief { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
 .docent-start .archief-box .onderwerp-kop { color: #1a1a1a; margin: 18px 0 10px; }
+
+/* Techniek: drie tegels onder elkaar, zodat er geen gat naast de derde valt */
+.vak-techniek .games:not(.archief) { grid-template-columns: 1fr; }
