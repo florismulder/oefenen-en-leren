@@ -1,21 +1,40 @@
 .logo{height:24px;width:auto}
 #wereld{inset:44px 0 64px 0}
-.loop{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-top:1px solid #d6deee;z-index:6}
-.loop button{background:var(--zacht);color:var(--blauw);font-size:22px;min-width:48px;padding:6px 12px}
-.loop button:disabled{opacity:.35;cursor:default}
-.loop .posterknop{font-size:15px;background:var(--blauw2);color:#fff}
-.zaalnaam{flex:1;text-align:center;line-height:1.25;color:var(--blauw);font-size:15px}
-.zaalnaam span{display:block;font-size:12px;color:#52617f}
+.mensen{position:absolute;left:0;right:0;bottom:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
+.mensen button{background:#fff;color:var(--blauw);font-size:14px;padding:8px 12px;min-height:40px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.mensen button.gehad{background:#c8ead5}
+.melding{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;background:var(--magenta);color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;width:max-content;max-width:calc(100% - 24px);text-align:center}
+.loop{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:6px;padding:8px;background:#fff;border-top:1px solid #d6deee;z-index:6}
+.loop button{background:var(--zacht);color:var(--blauw);font-size:14px;padding:6px 10px;white-space:nowrap}
+.loop .zaalnaam{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;background:none;font-size:15px}
+.loop .posterknop{background:var(--blauw2);color:#fff}
+.badge{background:var(--magenta);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px}
+#telefoon.tril{animation:tril 1.4s ease-in-out infinite}
+@keyframes tril{0%,70%,100%{transform:none}75%,85%{transform:rotate(-9deg)}80%,90%{transform:rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){#telefoon.tril{animation:none}}
 .paneel{bottom:64px;max-height:calc(100% - 118px)}
-@media(min-width:800px){.paneel{bottom:80px}.paneel.breed{width:640px}}
-.wolk{background:var(--zacht);border-radius:18px 18px 18px 4px;padding:12px 14px}
-.instel{border:2px solid #bccae6;border-radius:10px;padding:10px;margin:0 0 10px}
-.instel b{display:block;margin-bottom:6px;color:var(--blauw)}
-.machten,.kies{display:flex;flex-wrap:wrap;gap:6px}
-.machten button,.kies button{font-size:13px;font-weight:700;padding:8px 10px;min-height:40px;background:#fff;color:var(--blauw);border:2px solid #bccae6}
-.machten button[aria-pressed="true"]{border-color:#14223f}
-.k-wet{background:#ffd23f!important}.k-uit{background:#9fd8b4!important}.k-recht{background:#f4a9b8!important}.k-geen{background:#d9d9e3!important}
+.paneel h3{margin:14px 0 4px;color:var(--blauw);font-size:17px}
+@media(min-width:800px){.paneel{bottom:80px}.paneel.breed{width:660px}}
+.paneel .zegt{background:var(--zacht);border-radius:16px 16px 16px 4px;padding:10px 12px;margin:0 24px 8px 0}
+.paneel .jij{background:var(--blauw2);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 12px;margin:0 0 8px 24px}
+details{margin:-2px 0 10px}summary{cursor:pointer;color:var(--blauw2);font-weight:700;padding:6px 0}
+.paneel label.noot{display:flex;gap:10px;align-items:flex-start;font-weight:400;border:2px solid #bccae6;border-radius:8px;padding:10px;margin:0 0 8px;cursor:pointer;background:#fffdf0}
+.paneel label.noot input{width:20px;height:20px;flex:none;margin:0}
+.kaart,.vakken{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.kaart button{background:var(--zacht);color:var(--blauw);text-align:left}
+.kaart button[aria-current]{outline:3px solid var(--blauw2)}
+.kaart span{display:block;font-weight:400;font-size:13px}
+.paneel select{width:100%;font:inherit;padding:10px;border:2px solid #bccae6;border-radius:8px;background:#fff}
+.gekozen{font-size:13px;margin:4px 0 0}
+.regelnoot{display:flex;gap:10px;align-items:center;border-bottom:1px solid #d6deee}
+.regelnoot p{flex:1;margin:8px 0}
+.regelnoot button{font-size:12px}
+.bericht{border:2px solid #bccae6;border-radius:12px;padding:10px;margin:0 0 10px}
+.bericht .hoofd{margin-top:8px}
+.kies{display:flex;flex-wrap:wrap;gap:6px}
+.kies button{font-size:13px;background:#fff;color:var(--blauw);border:2px solid #bccae6}
+.kies button:disabled{opacity:.4}
 .route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:52px;border:2px dashed #8aa0c8;border-radius:10px;padding:8px;margin:8px 0}
 .route span{background:var(--blauw2);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}
 .route i{font-style:normal;font-weight:700;color:var(--blauw2);font-size:18px}
-@media(max-width:420px){.logo{display:none}}
+@media(max-width:480px){.logo{display:none}.loop{gap:4px;padding:6px 4px}.loop button{font-size:12px;padding:6px 7px}.loop .zaalnaam{font-size:12px}}

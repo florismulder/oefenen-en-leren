@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brussel: wie doet wat? | Oefen en leren (proef)</title>
+<title>Verslaggever in Brussel | Oefen en leren (proef)</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
@@ -12,21 +12,24 @@
 <link rel="stylesheet" href="/eu-level2.css">
 </head>
 <body data-vak="politiek">
-<header class="bar"><span class="titel">Brussel: wie doet wat?</span><span class="rechts"><span class="voortgang" id="voortgang">Stap 0 van 7</span><button id="werkknop" class="werkknop">Mijn werk</button><img class="logo" src="/logo-ma-wit.png" alt="Mediacollege Amsterdam"></span></header>
-<main id="wereld" aria-label="3D rondleiding door de EU">
+<header class="bar"><span class="titel">Brussel</span><span class="rechts"><span class="voortgang" id="voortgang">Gesprekken 0/10</span><button id="werkknop" class="werkknop">Mijn werk</button><img class="logo" src="/logo-ma-wit.png" alt="Mediacollege Amsterdam"></span></header>
+<main id="wereld" aria-label="3D: Brussel">
   <canvas id="doek"></canvas>
-  <p class="hint" id="hint">Tik op de blauwe bol voor uitleg. Loop met de knoppen naar de volgende zaal.</p>
-  <noscript>Zet JavaScript aan om de zalen te openen.</noscript>
+  <div class="mensen" id="mensen" aria-label="Mensen in deze ruimte"></div>
+  <p class="melding" id="melding" role="status" hidden></p>
+  <noscript>Zet JavaScript aan om het spel te openen.</noscript>
 </main>
-<nav class="loop" aria-label="Zalen">
-  <button id="vorige" aria-label="Vorige zaal">&#8249;</button>
-  <div class="zaalnaam"><b id="zaalnaam"></b><span id="zaalnr"></span></div>
-  <button id="volgende" aria-label="Volgende zaal">&#8250;</button>
-  <button id="posterknop" class="posterknop">Poster</button>
+<nav class="loop" aria-label="Spelmenu">
+  <button id="kaartknop">Kaart</button>
+  <button id="kamernaam" class="zaalnaam">Persruimte</button>
+  <button id="notenknop">Notities <b id="aantalnoten">0</b></button>
+  <button id="telefoon" aria-label="Telefoon">&#128241; <b class="badge" id="aantalpost" hidden></b></button>
+  <button id="infoknop" class="posterknop">Infographic</button>
 </nav>
 <section class="paneel" id="paneel" hidden aria-live="polite"></section>
 <script src="/three.min.js"></script>
 <script src="/jspdf.umd.min.js"></script>
+<script src="/eu-level2-data.js"></script>
 <script src="/eu-level2.js"></script>
 </body>
 </html>
