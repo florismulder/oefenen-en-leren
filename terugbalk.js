@@ -14,7 +14,10 @@
   var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1, '/woordwolk-docent': 1, '/peiling-docent': 1, '/escape-docent': 1, '/elearning-docent': 1, '/gemeente/escape-bord': 1 };
   var docent = !!DOCENT[p];
   var vak = docent ? null : VAKKEN[p];
-  var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis', fotografie: 'Fotografie' };
+  /* E-learningseries van Techniek MR3 (zelfde codes als in app.js) */
+  var TECHNIEK = { '648bf75fde': 1, '5dc29bac7c': 1, '0d17b1acfa': 1 };
+  if (p === '/elearning' && TECHNIEK[new URLSearchParams(location.search).get('s')]) vak = 'techniek';
+  var NAAM = { politiek: 'Politiek', geschiedenis: 'Geschiedenis', fotografie: 'Fotografie', techniek: 'Techniek MR3' };
   var href = docent ? '/docent' : (vak ? '/' + vak : '/');
   var tekst = docent ? 'Terug naar docentenpagina' : (vak ? 'Terug naar ' + NAAM[vak] : 'Terug naar start');
   var bar = document.createElement('nav');
