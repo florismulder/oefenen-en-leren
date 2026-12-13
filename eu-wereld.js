@@ -18,6 +18,7 @@
       titel: 'De brief van Schuman', soort: 'Brief',
       tekst: 'Op 9 mei 1950 doet de Franse minister Robert Schuman een voorstel. Frankrijk en Duitsland leggen hun kolen en staal samen. Kolen en staal heb je nodig voor wapens. Delen betekent dat geen van beide landen in het geheim wapens kan maken. Andere landen mogen meedoen.',
       vraag: 'Waarom wil Schuman kolen en staal samenleggen?',
+      open: 'Leg in je eigen woorden uit waarom samen kolen en staal delen een oorlog moeilijker maakt.',
       opties: ['Om een nieuwe oorlog tussen Frankrijk en Duitsland te voorkomen', 'Om kolen en staal goedkoper naar Amerika te verkopen', 'Om meer soldaten te kunnen betalen'],
       goed: 0
     },
@@ -25,6 +26,7 @@
       titel: 'De kaart met zes landen', soort: 'Kaart',
       tekst: 'In 1951 tekenen zes landen het verdrag van de Europese Gemeenschap voor Kolen en Staal (EGKS): België, Duitsland, Frankrijk, Italië, Luxemburg en Nederland. Het verdrag gaat in 1952 van start.',
       vraag: 'Welke zes landen tekenen in 1951?',
+      open: 'Frankrijk en Duitsland vochten in de oorlog tegen elkaar. Waarom is het slim dat juist zij allebei meedoen?',
       opties: ['België, Duitsland, Frankrijk, Italië, Luxemburg en Nederland', 'Engeland, Frankrijk, Duitsland, Spanje, Polen en Nederland', 'Nederland, België, Denemarken, Zweden, Italië en Ierland'],
       goed: 0
     },
@@ -32,6 +34,7 @@
       titel: 'Het krantenknipsel uit Rome', soort: 'Krantenknipsel',
       tekst: 'Op 25 maart 1957 tekenen dezelfde zes landen in Rome twee verdragen. Zo ontstaan de Europese Economische Gemeenschap (EEG) en Euratom. De EEG regelt vrije handel tussen de landen. Euratom regelt samenwerking op atoomenergie. De verdragen gaan op 1 januari 1958 in.',
       vraag: 'Wat wil de EEG vooral regelen?',
+      open: 'Wat betekent vrije handel voor een gewone winkel of fabriek in 1957? Geef een voorbeeld.',
       opties: ['Vrije handel tussen de zes landen', 'Een gezamenlijk leger', 'Eén gezamenlijke munt voor alle landen'],
       goed: 0
     }
@@ -243,34 +246,114 @@
 
   // ---- paneel
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function bronnenKlaar() { var b = opslag.bron || {}; return Object.keys(BRONNEN).every(function (k) { return b[k]; }); }
+  function bronKlaar(k) { return (opslag.bron || {})[k] && ((opslag.open || {})[k] || '').length >= 20; }
+  function bronnenKlaar() { return Object.keys(BRONNEN).every(bronKlaar); }
   function sluit() { paneel.hidden = true; }
   function knoppen() { return '<div class="rij"><button class="stil" id="sluit">Sluiten</button></div>'; }
 
   function openBron(naam) {
-    var br = BRONNEN[naam], klaar = (opslag.bron || {})[naam];
+    var br = BRONNEN[naam];
     var h = '<h2>' + esc(br.titel) + '</h2><p class="feit"><b>' + esc(br.soort) + '</b><br>' + esc(br.tekst) + '</p>';
-    h += '<p><b>' + esc(br.vraag) + '</b></p><div id="opties">';
+    h += '<p><b>Vraag 1. ' + esc(br.vraag) + '</b></p><div id="opties">';
     br.opties.forEach(function (o, i) { h += '<button class="optie" data-i="' + i + '">' + esc(o) + '</button>'; });
-    h += '</div><p id="uitslag" role="status"></p>' + knoppen();
+    h += '</div><p id="uitslag" role="status"></p><div id="openblok"></div>' + knoppen();
     paneel.innerHTML = h; paneel.hidden = false; hint.hidden = true;
     document.getElementById('sluit').onclick = sluit;
-    if (klaar) document.getElementById('uitslag').textContent = 'Goed. Deze bron heb je gehad.';
+    function toonOpen() {
+      var ob = document.getElementById('openblok');
+      ob.innerHTML = '<label for="f-open"><b>Vraag 2. ' + esc(br.open) + '</b></label><textarea id="f-open" rows="4" maxlength="400">' + esc((opslag.open || {})[naam] || '') + '</textarea><div class="teller" id="t-open"></div><div class="rij"><button class="hoofd" id="bewaarOpen">Bewaar antwoord</button></div>';
+      var el = document.getElementById('f-open'), tl = document.getElementById('t-open');
+      function up() { tl.textContent = el.value.length < 20 ? 'Schrijf minstens één volledige zin.' : el.value.length + ' van 400 tekens'; } up(); el.addEventListener('input', up);
+      document.getElementById('bewaarOpen').onclick = function () {
+        if (el.value.trim().length < 20) { tl.textContent = 'Schrijf minstens één volledige zin.'; return; }
+        opslag.open = opslag.open || {}; opslag.open[naam] = el.value.trim(); bewaar(); update();
+        var u = document.getElementById('uitslag'); u.className = 'goed';
+        u.textContent = 'Bewaard.' + (bronnenKlaar() ? ' Alle bronnen zijn klaar. De opdrachten staan nu open.' : ' Zoek de volgende blauwe bol.');
+      };
+    }
+    if ((opslag.bron || {})[naam]) { document.getElementById('uitslag').className = 'goed'; document.getElementById('uitslag').textContent = 'Vraag 1 is goed.'; toonOpen(); }
     Array.prototype.forEach.call(document.querySelectorAll('.optie'), function (bt) {
       bt.onclick = function () {
         var u = document.getElementById('uitslag');
         if (+bt.dataset.i === br.goed) {
           opslag.bron = opslag.bron || {}; opslag.bron[naam] = true; bewaar(); update();
-          u.className = 'goed'; u.textContent = 'Goed. Je hebt deze bron gelezen.' + (bronnenKlaar() ? ' Alle bronnen zijn klaar. De opdrachten staan nu open.' : '');
+          u.className = 'goed'; u.textContent = 'Goed. Beantwoord nu vraag 2.'; toonOpen();
         } else { u.className = 'fout'; u.textContent = 'Nog niet. Lees de bron nog een keer.'; }
       };
     });
   }
 
+  // ---- missie, opslaan, pdf
+  var MISSIE = 'Het is maart 1957. Jij werkt als jonge verslaggever op de redactie. In Rome tekenen zes landen een belangrijk verdrag. De hoofdredacteur wil morgen een voorpagina. Zoek eerst de drie bronnen in de kamer (blauwe bollen). Maak daarna de kop, de intro en de foto (gele bollen). In de drukpers (oranje) zie je je krant. Klaar? Download je werk en lever de pdf in via Teams.';
+  function openMissie() {
+    paneel.innerHTML = '<h2>Missie van de hoofdredacteur</h2><p>' + esc(MISSIE) + '</p><div class="rij"><button class="hoofd" id="sluit">Aan de slag</button></div>';
+    paneel.hidden = false; hint.hidden = true;
+    document.getElementById('sluit').onclick = function () { opslag.missie = true; bewaar(); sluit(); };
+  }
+  function downloadBestand(naam, inhoud, type) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhoud], { type: type })); a.download = naam;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function openWerk() {
+    var h = '<h2>Mijn werk</h2>';
+    h += '<p><b>Tussendoor opslaan.</b> Je werk staat alleen in deze browser. Sla het op als bestand, dan kun je later op een andere laptop verder.</p>';
+    h += '<div class="rij"><button class="stil" id="opslaan">Tussendoor opslaan</button><label class="stil knoplabel" for="laad">Verder gaan<input type="file" id="laad" accept=".json,application/json" hidden></label></div><p id="laadmelding" role="status"></p>';
+    h += '<hr><p><b>Inleveren.</b> Vul je naam en klas in. Download de pdf en lever hem in bij de opdracht in Teams.</p>';
+    h += '<label for="f-naam">Naam</label><input id="f-naam" maxlength="60" value="' + esc(opslag.naam || '') + '">';
+    h += '<label for="f-klas">Klas</label><input id="f-klas" maxlength="20" value="' + esc(opslag.klas || '') + '">';
+    h += '<p id="pdfmelding" role="status"></p><div class="rij"><button class="stil" id="sluit">Sluiten</button><button class="hoofd" id="pdf">Download mijn werk (pdf)</button></div>';
+    paneel.innerHTML = h; paneel.hidden = false; hint.hidden = true;
+    document.getElementById('sluit').onclick = sluit;
+    document.getElementById('opslaan').onclick = function () { downloadBestand('redactie-1957-tussenstand.json', JSON.stringify(opslag), 'application/json'); };
+    document.getElementById('laad').onchange = function (e) {
+      var f = e.target.files[0], m = document.getElementById('laadmelding'); if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try { var o = JSON.parse(r.result); if (typeof o !== 'object' || !o) throw 0; opslag = o; bewaar(); update(); m.className = 'goed'; m.textContent = 'Je werk is teruggezet.'; }
+        catch (x) { m.className = 'fout'; m.textContent = 'Dit bestand kan ik niet lezen. Kies het bestand van Tussendoor opslaan.'; }
+      };
+      r.readAsText(f);
+    };
+    document.getElementById('pdf').onclick = function () {
+      var m = document.getElementById('pdfmelding');
+      opslag.naam = document.getElementById('f-naam').value.trim(); opslag.klas = document.getElementById('f-klas').value.trim(); bewaar();
+      if (!opslag.naam || !opslag.klas) { m.className = 'fout'; m.textContent = 'Vul je naam en klas in.'; return; }
+      if (!klaarAlles()) { m.className = 'fout'; m.textContent = 'Je bent nog niet klaar. Maak eerst alle bronnen en alle drie de opdrachten.'; return; }
+      maakPdf(); m.className = 'goed'; m.textContent = 'De pdf staat in je downloads. Lever hem in via Teams.';
+    };
+  }
+  function maakPdf() {
+    var J = window.jspdf.jsPDF, d = new J({ unit: 'mm', format: 'a4' }), k = kranttekst(), W = 210, M = 18, y;
+    function tekst(t, x, yy, max, grootte, stijl, font) { d.setFont(font || 'times', stijl || 'normal'); d.setFontSize(grootte); var r = d.splitTextToSize(t, max); d.text(r, x, yy); return yy + r.length * grootte * 0.42; }
+    // pagina 1: voorpagina
+    d.setFillColor(242, 236, 214); d.rect(0, 0, W, 297, 'F');
+    d.setFont('times', 'bold'); d.setFontSize(40); d.text('DE KRANT', W / 2, 30, { align: 'center' });
+    d.setFont('times', 'normal'); d.setFontSize(11); d.text('Dinsdag 26 maart 1957', W / 2, 38, { align: 'center' });
+    d.setLineWidth(0.8); d.line(M, 42, W - M, 42);
+    y = tekst(k.kop, M, 58, W - 2 * M, 32, 'bold');
+    y += 4; d.setDrawColor(138, 127, 92); d.setFillColor(216, 210, 188); d.rect(M, y, W - 2 * M, 110, 'FD');
+    tekst('Foto: ' + k.foto, M + 8, y + 52, W - 2 * M - 16, 13, 'italic');
+    y = tekst(k.bijschrift, M, y + 117, W - 2 * M, 11, 'italic');
+    tekst(k.intro, M, y + 8, W - 2 * M, 16, 'normal');
+    // pagina 2: alles als tekst voor nakijken
+    d.addPage(); y = 20;
+    y = tekst('Ingeleverd werk: Redactiekamer 1957 (EU, les 1)', M, y, W - 2 * M, 15, 'bold', 'helvetica');
+    y = tekst('Naam: ' + opslag.naam + '    Klas: ' + opslag.klas, M, y + 2, W - 2 * M, 11, 'normal', 'helvetica');
+    function blok(kop, inhoud) {
+      if (y > 260) { d.addPage(); y = 20; }
+      y = tekst(kop, M, y + 6, W - 2 * M, 11, 'bold', 'helvetica');
+      y = tekst(inhoud || '(leeg)', M, y + 1, W - 2 * M, 11, 'normal', 'helvetica');
+    }
+    blok('Kop', k.kop); blok('Intro', k.intro); blok('Foto (beschrijving)', k.foto); blok('Bijschrift', k.bijschrift);
+    Object.keys(BRONNEN).forEach(function (b) { blok('Bron ' + BRONNEN[b].titel + ': ' + BRONNEN[b].open, (opslag.open || {})[b]); });
+    var bestand = 'EU-les1-voorpagina-' + (opslag.klas + '-' + opslag.naam).replace(/[^A-Za-z0-9À-ÿ _-]/g, '').replace(/\s+/g, '-') + '.pdf';
+    d.save(bestand);
+  }
+
   function openTaak(naam) {
     if (!bronnenKlaar()) {
-      var n = Object.keys(BRONNEN).filter(function (k) { return !(opslag.bron || {})[k]; }).length;
-      paneel.innerHTML = '<h2>Nog niet open</h2><p>Lees eerst alle bronnen in de kamer en beantwoord de vragen. Dit zijn de blauwe bollen. Nog ' + n + ' te gaan.</p>' + knoppen();
+      var n = Object.keys(BRONNEN).filter(function (k) { return !bronKlaar(k); }).length;
+      paneel.innerHTML = '<h2>Nog niet open</h2><p>Lees eerst alle bronnen in de kamer en beantwoord beide vragen. Dit zijn de blauwe bollen. Nog ' + n + ' te gaan.</p>' + knoppen();
       paneel.hidden = false; hint.hidden = true; document.getElementById('sluit').onclick = sluit; return;
     }
     var t = TAKEN[naam], w = (opslag.taak || {})[naam] || {};
@@ -326,25 +409,19 @@
   }
   function klaarAlles() { var tk = opslag.taak || {}; return bronnenKlaar() && tk.telex && tk.schrijfmachine && tk.prikbord; }
   function update() {
-    var b = Object.keys(BRONNEN).filter(function (k) { return (opslag.bron || {})[k]; }).length;
+    var b = Object.keys(BRONNEN).filter(bronKlaar).length;
     var t = Object.keys(TAKEN).filter(function (k) { return (opslag.taak || {})[k]; }).length;
-    voortgang.textContent = 'Bronnen ' + b + '/3 · Krant ' + t + '/3';
+    voortgang.textContent = 'Stap ' + (b + t) + ' van 6';
     Object.keys(spots).forEach(function (k) {
       var c = 0xffd23f;
-      if (BRONNEN[k]) c = (opslag.bron || {})[k] ? 0x35c46a : 0x4aa3ff;
+      if (BRONNEN[k]) c = bronKlaar(k) ? 0x35c46a : 0x4aa3ff;
       else if (TAKEN[k]) c = (opslag.taak || {})[k] ? 0x35c46a : (bronnenKlaar() ? 0xffd23f : 0x8a8f9c);
       else if (k === 'drukpers') c = 0xff8a3d;
       spots[k].material.color.set(c);
     });
   }
-  function toonUitkomst() {
-    var k = kranttekst();
-    var uit = { opdracht: 'voorpagina-1957', bronnen_gelezen: Object.keys(BRONNEN), kop: k.kop, intro: k.intro, foto: k.foto, bijschrift: k.bijschrift };
-    paneel.hidden = false; hint.hidden = true;
-    paneel.innerHTML = '<h2>Je voorpagina is klaar</h2><p>Dit krijgt de AI om na te kijken. Elk veld heeft een eigen plek.</p><pre>' + esc(JSON.stringify(uit, null, 2)) + '</pre><div class="rij"><button class="stil" id="sluit">Sluiten</button><button class="stil" id="wis">Opnieuw beginnen</button></div>';
-    document.getElementById('sluit').onclick = sluit;
-    document.getElementById('wis').onclick = function () { opslag = {}; bewaar(); sluit(); update(); };
-  }
+  function toonUitkomst() { openWerk(); }
+  document.getElementById('werkknop').onclick = openWerk;
 
   function maat() {
     var w = wereld.clientWidth, h = wereld.clientHeight;
@@ -357,5 +434,5 @@
     Object.keys(spots).forEach(function (k) { spots[k].position.y += Math.sin(t0 * 3 + k.length) * 0.0015; });
     renderer.render(scene, cam); requestAnimationFrame(loop);
   }
-  maat(); update(); requestAnimationFrame(loop);
+  maat(); update(); if (!opslag.missie) openMissie(); requestAnimationFrame(loop);
 })();

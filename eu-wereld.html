@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/eu-wereld.css">
 </head>
 <body data-vak="politiek">
-<header class="bar"><span class="titel">Redactiekamer 1957</span><span class="voortgang" id="voortgang">0 van 3 klaar</span></header>
+<header class="bar"><span class="titel">Redactiekamer 1957</span><span class="rechts"><span class="voortgang" id="voortgang">Stap 0 van 6</span><button id="werkknop" class="werkknop">Mijn werk</button></span></header>
 <main id="wereld" aria-label="3D redactiekamer">
   <canvas id="doek"></canvas>
   <p class="hint" id="hint">Sleep om rond te kijken. Tik op een bol: blauw is een bron, geel een opdracht, oranje de drukpers.</p>
@@ -19,6 +19,7 @@
 </main>
 <section class="paneel" id="paneel" hidden aria-live="polite"></section>
 <script src="/three.min.js"></script>
+<script src="/jspdf.umd.min.js"></script>
 <script src="/eu-wereld.js"></script>
 </body>
 </html>

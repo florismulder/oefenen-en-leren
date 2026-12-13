@@ -34,3 +34,10 @@ pre{white-space:pre-wrap;background:#f3f6fb;border:1px solid #d6deee;border-radi
 .kbij{font-size:12px;font-style:italic;margin:4px 0 10px}.kintro{font-size:15px;line-height:1.45}
 .leeg{color:#8a7f5c;font-weight:400;font-style:italic}
 .check{list-style:none;margin:0 0 6px;padding:0}.check li{padding:3px 0}.check .ja{color:#1a7f4b}.check .nee{color:#645c6d}
+
+.rechts{display:flex;gap:8px;align-items:center}
+.werkknop{background:#fff;color:var(--blauw);min-height:32px;padding:4px 12px;font-size:13px}
+.knoplabel{display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:8px;padding:12px 16px;cursor:pointer;min-height:44px;margin:0;flex:1}
+.rij .stil{flex:1}
+.paneel hr{border:0;border-top:1px solid #d6deee;margin:16px 0}
+@media(max-width:380px){.titel{font-size:13px}}
