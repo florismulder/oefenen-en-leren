@@ -242,6 +242,7 @@ body.docent .btn:disabled { opacity: .5; }
 
 .archief-kop { margin-top: 28px; }
 .games.archief .game { opacity: .8; }
+.onderwerp-kop { margin: 20px 0 0; font-size: 1.05rem; border-bottom: 1px solid currentColor; padding-bottom: 6px; }
 
 /* Flashcards */
 .decks { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 12px; }
