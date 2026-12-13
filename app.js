@@ -79,8 +79,7 @@ const VAKKEN = {
 const PORTAAL = [
   { k: 'geschiedenis', nr: '01' },
   { k: 'politiek', nr: '02' },
-  { k: 'fotografie', nr: '03' },
-  { naam: 'SLB MR25A', tekst: 'Komt later', nr: '04', soon: true }
+  { k: 'fotografie', nr: '03' }
 ];
 let menuVak = null;
 function vakUitAdres() {
