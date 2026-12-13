@@ -6,23 +6,48 @@
   var paneel = document.getElementById('paneel');
   var hint = document.getElementById('hint');
   var voortgang = document.getElementById('voortgang');
-  var KEY = 'eu-wereld-proef-v1';
+  var KEY = 'eu-wereld-proef-v2';
   var opslag = {};
   try { opslag = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { opslag = {}; }
   function bewaar() { try { localStorage.setItem(KEY, JSON.stringify(opslag)); } catch (e) {} }
 
+  // Bronteksten zijn geschreven uit gecontroleerde feiten (Schuman 9 mei 1950, EGKS 1951, Rome 25 maart 1957).
+  // Docent keurt de teksten nog goed: zie invullijst in de chat, niet in beeld voor studenten.
+  var BRONNEN = {
+    schuman: {
+      titel: 'De brief van Schuman', soort: 'Brief',
+      tekst: 'Op 9 mei 1950 doet de Franse minister Robert Schuman een voorstel. Frankrijk en Duitsland leggen hun kolen en staal samen. Kolen en staal heb je nodig voor wapens. Delen betekent dat geen van beide landen in het geheim wapens kan maken. Andere landen mogen meedoen.',
+      vraag: 'Waarom wil Schuman kolen en staal samenleggen?',
+      opties: ['Om een nieuwe oorlog tussen Frankrijk en Duitsland te voorkomen', 'Om kolen en staal goedkoper naar Amerika te verkopen', 'Om meer soldaten te kunnen betalen'],
+      goed: 0
+    },
+    kaart: {
+      titel: 'De kaart met zes landen', soort: 'Kaart',
+      tekst: 'In 1951 tekenen zes landen het verdrag van de Europese Gemeenschap voor Kolen en Staal (EGKS): België, Duitsland, Frankrijk, Italië, Luxemburg en Nederland. Het verdrag gaat in 1952 van start.',
+      vraag: 'Welke zes landen tekenen in 1951?',
+      opties: ['België, Duitsland, Frankrijk, Italië, Luxemburg en Nederland', 'Engeland, Frankrijk, Duitsland, Spanje, Polen en Nederland', 'Nederland, België, Denemarken, Zweden, Italië en Ierland'],
+      goed: 0
+    },
+    knipsel: {
+      titel: 'Het krantenknipsel uit Rome', soort: 'Krantenknipsel',
+      tekst: 'Op 25 maart 1957 tekenen dezelfde zes landen in Rome twee verdragen. Zo ontstaan de Europese Economische Gemeenschap (EEG) en Euratom. De EEG regelt vrije handel tussen de landen. Euratom regelt samenwerking op atoomenergie. De verdragen gaan op 1 januari 1958 in.',
+      vraag: 'Wat wil de EEG vooral regelen?',
+      opties: ['Vrije handel tussen de zes landen', 'Een gezamenlijk leger', 'Eén gezamenlijke munt voor alle landen'],
+      goed: 0
+    }
+  };
   var TAKEN = {
     telex: {
       titel: 'De telex', velden: [
         { id: 'kop', label: 'Schrijf de kop voor de voorpagina', max: 70, soort: 'input' }],
-      tekst: 'Er komt een bericht binnen. Zes landen tekenen op 25 maart 1957 in Rome het Verdrag van Rome. Het verdrag richt de Europese Economische Gemeenschap (EEG) op. Dat is een samenwerking over handel. Schrijf een korte kop. Gebruik actieve werkwoorden.',
-      feit: 'Zes landen: België, Duitsland, Frankrijk, Italië, Luxemburg en Nederland.'
+      tekst: 'Er komt een bericht binnen. De zes landen tekenen in Rome. Schrijf een korte kop. Gebruik feiten uit je bronnen. Gebruik actieve werkwoorden.',
+      feit: 'Tip: noem wat er gebeurt en wie het doet.'
     },
     schrijfmachine: {
       titel: 'De schrijfmachine', velden: [
-        { id: 'intro', label: 'Schrijf de intro van het artikel', max: 280, soort: 'textarea' }],
-      tekst: 'Schrijf twee of drie zinnen. Beantwoord wie, wat, waar en wanneer. Vertel ook waarom de landen willen samenwerken. Lezers in 1957 kennen de oorlog nog. Denk daaraan.',
-      feit: 'De Tweede Wereldoorlog was pas twaalf jaar voorbij. Samenwerken moest nieuwe oorlogen voorkomen.'
+        { id: 'intro', label: 'Schrijf de intro van het artikel', max: 320, soort: 'textarea' }],
+      tekst: 'Schrijf twee of drie zinnen. Beantwoord wie, wat, waar en wanneer. Vertel ook waarom de landen willen samenwerken. Gebruik minstens drie feiten uit de bronnen. Lezers in 1957 kennen de oorlog nog.',
+      feit: 'Kijk in de drukpers of je krant de feiten noemt.'
     },
     prikbord: {
       titel: 'Het prikbord', velden: [
@@ -32,6 +57,13 @@
       invul: '[INVULLEN: beeld, zoekomschrijving: zwart-witfoto uit 1957 van de ondertekening van het Verdrag van Rome]'
     }
   };
+  var FEITEN = [
+    { naam: 'De datum of het jaar', re: /25 maart|1957/i },
+    { naam: 'Het aantal landen (zes)', re: /\bzes\b|\b6\b/i },
+    { naam: 'De reden (vrede, oorlog of samenwerking)', re: /oorlog|vrede|samenwerk/i },
+    { naam: 'EEG of Europese Economische Gemeenschap', re: /\bEEG\b|Europese Economische Gemeenschap/i },
+    { naam: 'Rome', re: /Rome/i }
+  ];
 
   // ---- scene
   var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true });
@@ -57,15 +89,15 @@
 
   // vloer en muren
   doos(10, 0.2, 8, 0x7a5a3a, 0, -0.1, 0);
-  doos(10, 3.4, 0.2, 0xd9cfae, 0, 1.7, -4);
-  doos(0.2, 3.4, 8, 0xcfc4a2, -5, 1.7, 0);
-  doos(0.2, 3.4, 8, 0xcfc4a2, 5, 1.7, 0);
+  doos(10, 6, 0.2, 0xd9cfae, 0, 3, -4);
+  doos(0.2, 6, 8, 0xcfc4a2, -5, 3, 0);
+  doos(0.2, 6, 8, 0xcfc4a2, 5, 3, 0);
   // raam
   var raam = new T.Mesh(new T.PlaneGeometry(2.4, 1.6), new T.MeshBasicMaterial({ color: 0x9cc7f0 }));
   raam.position.set(2.6, 1.9, -3.88); scene.add(raam);
   doos(2.6, 0.08, 0.1, 0x5b4630, 2.6, 2.74, -3.86); doos(2.6, 0.08, 0.1, 0x5b4630, 2.6, 1.06, -3.86);
   // krantenkop aan de muur
-  var kop = new T.Mesh(new T.PlaneGeometry(3.2, 0.8), new T.MeshBasicMaterial({ map: tekstTextuur(['DE HAAGSE COURANT', 'Maandag 25 maart 1957'], 512, 128, '#f2ecd6', '#222', 34) }));
+  var kop = new T.Mesh(new T.PlaneGeometry(3.2, 0.8), new T.MeshBasicMaterial({ map: tekstTextuur(['DE KRANT', 'Dinsdag 26 maart 1957'], 512, 128, '#f2ecd6', '#222', 34) }));
   kop.position.set(-0.6, 2.7, -3.88); scene.add(kop);
 
   // bureau met telex, schrijfmachine
@@ -102,6 +134,52 @@
   // lamp
   
 
+  // ---- extra detail
+  function cil(r, h, c, x, y, z, g, rz) { var m = new T.Mesh(new T.CylinderGeometry(r, r, h, 20), mat(c)); m.position.set(x, y, z); if (rz) m.rotation.z = rz; (g || scene).add(m); return m; }
+  // vloerkleed
+  doos(4.2, 0.02, 3, 0x8c2f39, -0.3, 0.01, 0.2); doos(3.8, 0.025, 2.6, 0xb4454f, -0.3, 0.012, 0.2);
+  // plint
+  doos(10, 0.15, 0.06, 0x6b5436, 0, 0.08, -3.87); doos(0.06, 0.15, 8, 0x6b5436, -4.87, 0.08, 0); doos(0.06, 0.15, 8, 0x6b5436, 4.87, 0.08, 0);
+  // klok
+  var kl = document.createElement('canvas'); kl.width = kl.height = 128; var kg = kl.getContext('2d');
+  kg.fillStyle = '#f7f3e3'; kg.beginPath(); kg.arc(64, 64, 60, 0, 7); kg.fill(); kg.strokeStyle = '#222'; kg.lineWidth = 6; kg.stroke();
+  kg.lineWidth = 4; kg.beginPath(); kg.moveTo(64, 64); kg.lineTo(64, 26); kg.moveTo(64, 64); kg.lineTo(92, 74); kg.stroke();
+  var klok = new T.Mesh(new T.CircleGeometry(0.34, 32), new T.MeshBasicMaterial({ map: new T.CanvasTexture(kl) })); klok.position.set(-3.1, 3.0, -3.87); scene.add(klok);
+  // boekenkast aan rechtermuur
+  var kast = new T.Group(); kast.position.set(4.82, 0, -0.6); kast.rotation.y = -Math.PI / 2; scene.add(kast);
+  doos(2.6, 2.6, 0.4, 0x5b3a1c, 0, 1.3, 0, kast);
+  [0.35, 1.05, 1.75, 2.45].forEach(function (y) { doos(2.5, 0.05, 0.42, 0x7a5028, 0, y, 0.02, kast); });
+  var kleuren = [0x8c2f39, 0x2f5f8c, 0x3d7a4a, 0xc8a24a, 0x5a3d7a, 0xb4454f];
+  [0.4, 1.1, 1.8].forEach(function (y, r) { for (var i = 0; i < 12; i++) { var h = 0.4 + ((i * 7 + r * 3) % 4) * 0.07; doos(0.12, h, 0.3, kleuren[(i + r) % 6], -1.1 + i * 0.19, y + h / 2 - 0.02, 0.06, kast); } });
+  // telefoon op b2
+  doos(0.28, 0.1, 0.22, 0x1c1c1c, 2.35, 0.9, -1.5); doos(0.3, 0.05, 0.08, 0x1c1c1c, 2.35, 0.99, -1.5);
+  // boeken en papier op b3
+  doos(0.5, 0.12, 0.35, 0x2f5f8c, 0.5, 0.91, 1.2); doos(0.45, 0.05, 0.3, 0x8c2f39, 0.5, 0.99, 1.2); doos(0.4, 0.02, 0.5, 0xf4f0e2, -0.9, 0.86, 1.1);
+  // bureaulampen
+  [[-2.5, -1.2], [2.3, -1.9]].forEach(function (p) { cil(0.1, 0.03, 0x222222, p[0], 0.87, p[1]); cil(0.015, 0.4, 0x222222, p[0], 1.05, p[1]); doos(0.22, 0.08, 0.15, 0x2a6b4f, p[0], 1.27, p[1]); });
+  // staande lamp
+  cil(0.15, 0.04, 0x222222, 4.2, 0.02, 2.4); cil(0.02, 1.9, 0x222222, 4.2, 0.96, 2.4); cil(0.28, 0.35, 0xfff1c9, 4.2, 2.0, 2.4);
+  // planten
+  [[-4.4, -3.4], [4.3, -3.3]].forEach(function (p) { cil(0.22, 0.4, 0xb4454f, p[0], 0.2, p[1]); var bl = new T.Mesh(new T.SphereGeometry(0.4, 12, 10), mat(0x3d7a4a)); bl.position.set(p[0], 0.75, p[1]); scene.add(bl); });
+  // poppen: collega's
+  function pop(x, z, rot, jas) {
+    var g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+    doos(0.4, 0.55, 0.25, jas, 0, 0.78, 0, g); doos(0.14, 0.5, 0.14, 0x2b2b3a, -0.1, 0.25, 0.2, g); doos(0.14, 0.5, 0.14, 0x2b2b3a, 0.1, 0.25, 0.2, g);
+    var hd = new T.Mesh(new T.SphereGeometry(0.15, 14, 12), mat(0xe8c3a0)); hd.position.set(0, 1.2, 0); g.add(hd);
+    var ha = new T.Mesh(new T.SphereGeometry(0.155, 14, 12, 0, 6.3, 0, 1.2), mat(0x3a2a1a)); ha.position.set(0, 1.22, 0); g.add(ha);
+  }
+  pop(-1.8, -0.35, Math.PI, 0x5a6b8c); pop(1.6, -0.75, Math.PI, 0x6b5a4a); pop(-0.2, 2.1, 0, 0x4a6b5a);
+  // brief / kaart / knipsel als voorwerpen
+  doos(0.45, 0.02, 0.32, 0xf4f0e2, -0.2, 0.9, 1.25);                       // brief op b3
+  var kaartW = new T.Mesh(new T.PlaneGeometry(1.6, 1.1), new T.MeshLambertMaterial({ map: tekstTextuur(['ZES LANDEN', '1951'], 256, 176, '#d8ccaa', '#5b3a1c', 34) }));
+  kaartW.position.set(-4.86, 1.9, -1.2); kaartW.rotation.y = Math.PI / 2; scene.add(kaartW);
+  var knip = new T.Mesh(new T.PlaneGeometry(0.7, 0.9), new T.MeshLambertMaterial({ map: tekstTextuur(['ROME', '25 maart', '1957'], 128, 160, '#efe8cf', '#222', 26) }));
+  knip.position.set(4.58, 1.9, 1.0); knip.rotation.y = -Math.PI / 2; scene.add(knip);
+  // drukpers rechtsachter
+  var dp = new T.Group(); dp.position.set(3.7, 0, -2.7); dp.rotation.y = -0.25; dp.scale.setScalar(0.85); scene.add(dp);
+  doos(1.6, 0.7, 0.9, 0x2a2f3a, 0, 0.35, 0, dp); doos(1.4, 0.5, 0.7, 0x4a5568, 0, 0.95, 0, dp);
+  cil(0.16, 1.3, 0xb8bcc6, 0, 1.3, 0, dp, Math.PI / 2); doos(0.9, 0.04, 0.6, 0xf4f0e2, 0.9, 0.55, 0, dp);
+
   // hotspots
   var spots = {};
   function spot(naam, x, y, z) {
@@ -111,6 +189,10 @@
   spot('telex', -1.8, 1.8, -1.2);
   spot('schrijfmachine', 1.6, 1.7, -1.6);
   spot('prikbord', -3.7, 2.85, -3.5);
+  spot('schuman', -0.2, 1.4, 1.25);
+  spot('kaart', -4.5, 2.7, -1.2);
+  spot('knipsel', 4.3, 2.8, 1.0);
+  spot('drukpers', 3.7, 2.0, -2.7);
 
   // ---- camera: eigen draaien
   var yaw = 0.3, pitch = 0.3, afstand = 7.2, doel = new T.Vector3(-0.3, 1.2, -0.8);
@@ -161,8 +243,37 @@
 
   // ---- paneel
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function open(naam) {
-    var t = TAKEN[naam], w = opslag[naam] || {};
+  function bronnenKlaar() { var b = opslag.bron || {}; return Object.keys(BRONNEN).every(function (k) { return b[k]; }); }
+  function sluit() { paneel.hidden = true; }
+  function knoppen() { return '<div class="rij"><button class="stil" id="sluit">Sluiten</button></div>'; }
+
+  function openBron(naam) {
+    var br = BRONNEN[naam], klaar = (opslag.bron || {})[naam];
+    var h = '<h2>' + esc(br.titel) + '</h2><p class="feit"><b>' + esc(br.soort) + '</b><br>' + esc(br.tekst) + '</p>';
+    h += '<p><b>' + esc(br.vraag) + '</b></p><div id="opties">';
+    br.opties.forEach(function (o, i) { h += '<button class="optie" data-i="' + i + '">' + esc(o) + '</button>'; });
+    h += '</div><p id="uitslag" role="status"></p>' + knoppen();
+    paneel.innerHTML = h; paneel.hidden = false; hint.hidden = true;
+    document.getElementById('sluit').onclick = sluit;
+    if (klaar) document.getElementById('uitslag').textContent = 'Goed. Deze bron heb je gehad.';
+    Array.prototype.forEach.call(document.querySelectorAll('.optie'), function (bt) {
+      bt.onclick = function () {
+        var u = document.getElementById('uitslag');
+        if (+bt.dataset.i === br.goed) {
+          opslag.bron = opslag.bron || {}; opslag.bron[naam] = true; bewaar(); update();
+          u.className = 'goed'; u.textContent = 'Goed. Je hebt deze bron gelezen.' + (bronnenKlaar() ? ' Alle bronnen zijn klaar. De opdrachten staan nu open.' : '');
+        } else { u.className = 'fout'; u.textContent = 'Nog niet. Lees de bron nog een keer.'; }
+      };
+    });
+  }
+
+  function openTaak(naam) {
+    if (!bronnenKlaar()) {
+      var n = Object.keys(BRONNEN).filter(function (k) { return !(opslag.bron || {})[k]; }).length;
+      paneel.innerHTML = '<h2>Nog niet open</h2><p>Lees eerst alle bronnen in de kamer en beantwoord de vragen. Dit zijn de blauwe bollen. Nog ' + n + ' te gaan.</p>' + knoppen();
+      paneel.hidden = false; hint.hidden = true; document.getElementById('sluit').onclick = sluit; return;
+    }
+    var t = TAKEN[naam], w = (opslag.taak || {})[naam] || {};
     var h = '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.tekst) + '</p>';
     if (t.feit) h += '<p class="feit">' + esc(t.feit) + '</p>';
     if (t.invul) h += '<p class="invul">' + esc(t.invul) + '</p>';
@@ -170,7 +281,7 @@
       var val = esc(w[v.id] || '');
       h += '<label for="f-' + v.id + '">' + esc(v.label) + '</label>';
       h += v.soort === 'textarea'
-        ? '<textarea id="f-' + v.id + '" rows="4" maxlength="' + v.max + '">' + val + '</textarea>'
+        ? '<textarea id="f-' + v.id + '" rows="5" maxlength="' + v.max + '">' + val + '</textarea>'
         : '<input id="f-' + v.id + '" maxlength="' + v.max + '" value="' + val + '">';
       h += '<div class="teller" id="t-' + v.id + '"></div>';
     });
@@ -180,26 +291,59 @@
       var el = document.getElementById('f-' + v.id), tl = document.getElementById('t-' + v.id);
       function up() { tl.textContent = el.value.length + ' van ' + v.max + ' tekens'; } up(); el.addEventListener('input', up);
     });
-    document.getElementById('sluit').onclick = function () { paneel.hidden = true; };
+    document.getElementById('sluit').onclick = sluit;
     document.getElementById('bewaar').onclick = function () {
-      var o = {}; var vol = true;
+      var o = {}, vol = true;
       t.velden.forEach(function (v) { var x = document.getElementById('f-' + v.id).value.trim(); o[v.id] = x; if (!x) vol = false; });
-      if (!vol) { alert('Vul alle velden in.'); return; }
-      opslag[naam] = o; bewaar(); paneel.hidden = true; update();
+      if (!vol) { document.getElementById('t-' + t.velden[0].id).textContent = 'Vul alle velden in.'; return; }
+      opslag.taak = opslag.taak || {}; opslag.taak[naam] = o; bewaar(); update(); openDrukpers(true);
     };
   }
+
+  function kranttekst() {
+    var tk = opslag.taak || {};
+    return { kop: (tk.telex || {}).kop || '', intro: (tk.schrijfmachine || {}).intro || '', foto: (tk.prikbord || {}).foto || '', bijschrift: (tk.prikbord || {}).bijschrift || '' };
+  }
+  function openDrukpers(naBewaren) {
+    var k = kranttekst(), alles = k.kop + ' ' + k.intro + ' ' + k.bijschrift;
+    var h = '<h2>De drukpers</h2>' + (naBewaren ? '<p>Opgeslagen. Zo ziet je krant er nu uit.</p>' : '<p>Zo ziet je voorpagina er nu uit.</p>');
+    h += '<div class="krant"><div class="kkop">DE KRANT</div><div class="kdatum">Dinsdag 26 maart 1957</div><hr>';
+    h += '<div class="ktitel">' + (k.kop ? esc(k.kop) : '<span class="leeg">Je kop komt hier</span>') + '</div>';
+    h += '<div class="kfoto">' + (k.foto ? '<span>Foto: ' + esc(k.foto) + '</span><em class="invul">[INVULLEN: beeld, zoekomschrijving: ' + esc(k.foto) + ']</em>' : '<span class="leeg">Je foto komt hier</span>') + '</div>';
+    h += '<div class="kbij">' + (k.bijschrift ? esc(k.bijschrift) : '<span class="leeg">Je bijschrift komt hier</span>') + '</div>';
+    h += '<div class="kintro">' + (k.intro ? esc(k.intro) : '<span class="leeg">Je intro komt hier</span>') + '</div></div>';
+    h += '<p><b>Feitencheck</b></p><ul class="check">';
+    FEITEN.forEach(function (f) { var ok = f.re.test(alles); h += '<li class="' + (ok ? 'ja' : 'nee') + '">' + (ok ? '&#10003; ' : '&#9675; ') + esc(f.naam) + '</li>'; });
+    h += '</ul>' + knoppen();
+    paneel.innerHTML = h; paneel.hidden = false; hint.hidden = true;
+    document.getElementById('sluit').onclick = function () { sluit(); if (klaarAlles()) toonUitkomst(); };
+  }
+
+  function open(naam) {
+    if (BRONNEN[naam]) return openBron(naam);
+    if (naam === 'drukpers') return openDrukpers(false);
+    openTaak(naam);
+  }
+  function klaarAlles() { var tk = opslag.taak || {}; return bronnenKlaar() && tk.telex && tk.schrijfmachine && tk.prikbord; }
   function update() {
-    var klaar = Object.keys(TAKEN).filter(function (k) { return opslag[k]; });
-    voortgang.textContent = klaar.length + ' van 3 klaar';
-    Object.keys(spots).forEach(function (k) { spots[k].material.color.set(opslag[k] ? 0x35c46a : 0xffd23f); });
-    if (klaar.length === 3) toonUitkomst();
+    var b = Object.keys(BRONNEN).filter(function (k) { return (opslag.bron || {})[k]; }).length;
+    var t = Object.keys(TAKEN).filter(function (k) { return (opslag.taak || {})[k]; }).length;
+    voortgang.textContent = 'Bronnen ' + b + '/3 · Krant ' + t + '/3';
+    Object.keys(spots).forEach(function (k) {
+      var c = 0xffd23f;
+      if (BRONNEN[k]) c = (opslag.bron || {})[k] ? 0x35c46a : 0x4aa3ff;
+      else if (TAKEN[k]) c = (opslag.taak || {})[k] ? 0x35c46a : (bronnenKlaar() ? 0xffd23f : 0x8a8f9c);
+      else if (k === 'drukpers') c = 0xff8a3d;
+      spots[k].material.color.set(c);
+    });
   }
   function toonUitkomst() {
+    var k = kranttekst();
+    var uit = { opdracht: 'voorpagina-1957', bronnen_gelezen: Object.keys(BRONNEN), kop: k.kop, intro: k.intro, foto: k.foto, bijschrift: k.bijschrift };
     paneel.hidden = false; hint.hidden = true;
-    var uit = { opdracht: 'voorpagina-1957', kop: opslag.telex.kop, intro: opslag.schrijfmachine.intro, foto: opslag.prikbord.foto, bijschrift: opslag.prikbord.bijschrift };
     paneel.innerHTML = '<h2>Je voorpagina is klaar</h2><p>Dit krijgt de AI om na te kijken. Elk veld heeft een eigen plek.</p><pre>' + esc(JSON.stringify(uit, null, 2)) + '</pre><div class="rij"><button class="stil" id="sluit">Sluiten</button><button class="stil" id="wis">Opnieuw beginnen</button></div>';
-    document.getElementById('sluit').onclick = function () { paneel.hidden = true; };
-    document.getElementById('wis').onclick = function () { opslag = {}; bewaar(); paneel.hidden = true; update(); };
+    document.getElementById('sluit').onclick = sluit;
+    document.getElementById('wis').onclick = function () { opslag = {}; bewaar(); sluit(); update(); };
   }
 
   function maat() {
