@@ -466,10 +466,11 @@ body[data-vak="politiek"] .zoek-voeg { background: #1F4A96; }
 .portal-docent:hover, .portal-docent:focus-visible { background: #fff; color: #FF00E7; }
 .portal-sub { color: #fff; font-size: 16px; margin: 6px 0 0; }
 .portal .portal-main { padding-top: 28px; padding-bottom: 48px; }
-.portal .vakken { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 0; }
+.portal .vakken { grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 0; }
+.portal .vak-tegel { min-width: 0; }
 .portal .vak-tegel { background: #fff; color: var(--ink); min-height: 170px; padding: 24px; text-align: left; align-items: flex-start; justify-content: flex-end; border: 2px solid #FF00E7; gap: 4px; }
 .portal .vak-tegel .vi { background: #FF00E7; border: 0; color: #fff; top: 24px; left: 24px; padding: 4px 10px; }
-.portal .vak-tegel b { font-size: clamp(26px, 3.6vw, 36px); color: var(--ink); }
+.portal .vak-tegel b { font-size: clamp(24px, 2.6vw, 32px); color: var(--ink); }
 .portal .vak-tegel span:last-child { color: var(--muted); font-size: 17px; }
 .portal .vak-tegel::after { color: #FF00E7; top: 16px; right: 24px; font-size: 34px; }
 .portal .vak-tegel:hover { background: #FF00E7; color: #fff; }
@@ -542,3 +543,4 @@ body.foto { background: #FFFFFF; }
 .menu.foto .game .gx { font-size: 16px; color: #4A4A4A; }
 .menu.foto .btn.ghost { border-color: #FF00E7; color: #1A1A1A; }
 .menu.foto .btn.ghost:hover { background: #FF00E7; color: #fff; }
+@media (min-width: 641px) { .portal .vak-tegel { justify-content: flex-start; padding-top: 72px; } }
