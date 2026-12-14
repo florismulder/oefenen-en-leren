@@ -126,7 +126,7 @@
     [-4.5, 4.5].forEach(function (x) { var z = vlak(7, 4.2, muur, x, 2.1, 0.1, g, true); z.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; });
     bord(pl.tijd + '  ' + pl.naam, 'Kijk goed om je heen', g);
     raam(-2.9, 2, 1.4, 1.6, g); raam(2.9, 2, 1.4, 1.6, g);
-    if (pl.id === 'slaapkamer') { doos(1.6, 0.4, 2.2, 0x6b4a2f, -3.3, 0.2, -1.8, g); doos(1.5, 0.2, 2.1, 0x8fa3d6, -3.3, 0.5, -1.8, g); doos(1.2, 0.16, 0.5, 0xffffff, -3.3, 0.66, -2.55, g); lamp(1.6, 3, -2, g); }
+    if (pl.id === 'slaapkamer') { doos(1.6, 0.4, 2.2, 0x6b4a2f, -3.3, 0.2, -1.8, g); doos(1.5, 0.2, 2.1, 0x8fa3d6, -3.3, 0.5, -1.8, g); doos(1.2, 0.16, 0.5, 0xffffff, -3.3, 0.66, -2.55, g); lamp(1.6, 3, -2, g); rommel(g); }
     if (pl.id === 'keuken') { doos(3.2, 0.9, 0.6, 0x4f6b3a, -1.2, 0.45, -3, g); doos(3.3, 0.06, 0.65, 0xeee8d8, -1.2, 0.93, -3, g); doos(0.9, 1.9, 0.7, 0xe9ecf2, 2.5, 0.95, -2.9, g); lamp(-0.6, 2.8, -1.6, g); }
     if (pl.id === 'station') { [-3.6, 3.6].forEach(function (x) { cil(0.14, 3.6, 0x555a66, x, 1.8, -2.4, g); }); doos(9, 0.02, 0.18, 0xffd23f, 0, 0.02, 1.4, g); lamp(-2, 3, -1.6, g); lamp(2, 3, -1.6, g); }
     if (pl.id === 'school') { doos(2.6, 1.2, 0.05, 0x2f4a3a, 0, 1.9, -3.34, g); stoel(-3, -0.4, -0.8, 0x1f4a96, g); stoel(3, -1.6, 0.8, 0x1f4a96, g); }
@@ -141,10 +141,30 @@
       p.traverse(function (o) { o.userData.did = d.id; }); dingen.push(p);
     });
     var man = new T.Group(); man.position.set(2.05, 0, -0.35); man.rotation.y = -0.25; man.scale.setScalar(1.15); g.add(man);
-    var lijf = persoon(i + 1, [0x3f6b8a, 0x8c4a6b, 0x14305f, 0x4f6b3a, 0x8c2f39, 0x6b5b95][i], man);
+    var lijf = persoon([4, 2, 3, 5, 6, 1][i], [0x3f6b8a, 0x8c4a6b, 0x14305f, 0x4f6b3a, 0x8c2f39, 0x6b5b95][i], man);
     man.userData = { lijf: lijf, x: i * STAP + 2.05, z: -0.35, plek: i };
     man.traverse(function (o) { o.userData.man = i; }); mensen.push(man);
   });
+
+  // ---- de kamer van een student: nooit opgeruimd
+  function rommel(g) {
+    function leg(m, rx, ry, rz) { m.rotation.set(rx || 0, ry || 0, rz || 0); return m; }
+    function hoop(x, y, z, kleuren) { kleuren.forEach(function (c, i) { var b = bol(0.2, c, x + (i % 2 ? 0.16 : -0.1) + i * 0.04, y + i * 0.035, z + (i % 3) * 0.09, g); b.scale.set(1.3 - i * 0.12, 0.3, 0.9); b.rotation.y = i * 1.3; }); }
+    hoop(-1.7, 0.07, 0.3, [0x2f3f63, 0xc43b4b, 0xd9d4ca]); hoop(1.35, 0.07, 0.7, [0x3d7a4a, 0x1b1e27]); hoop(-3.1, 0.68, -1.3, [0xffd23f, 0x8c4a6b, 0x6aa0c0]);
+    [[-3.6, -1.6, 0.3], [-2.9, -0.9, -0.5], [-3.2, -2, 0.9]].forEach(function (p) { leg(doos(0.8, 0.14, 0.55, 0x6f86c9, p[0], 0.66, p[1], g), 0.1, p[2], -0.08); });
+    leg(doos(0.62, 0.06, 0.62, 0xd9b98a, -0.7, 0.04, 0.55, g), 0, 0.5); leg(doos(0.62, 0.03, 0.62, 0xc9a26b, -0.62, 0.3, 0.3, g), -1.05, 0.5);
+    var pizza = cil(0.24, 0.02, 0xe2a23a, -0.7, 0.08, 0.55, g); [[0.08, 0.05], [-0.1, -0.04], [0.02, -0.13]].forEach(function (p) { cil(0.04, 0.015, 0xb3263c, pizza.position.x + p[0], 0.095, 0.55 + p[1], g); });
+    [[0.2, 0.9, 0], [0.55, 0.35, 1], [-2.3, 1.1, 1], [2.55, 1, 0]].forEach(function (p, i) { var c = cil(0.07, 0.24, [0xc43b4b, 0x2f9e6b, 0xc9ccd4, 0x1f4a96][i], p[0], p[2] ? 0.07 : 0.12, p[1], g); if (p[2]) leg(c, 0, i, Math.PI / 2); });
+    [[0.95, 1.25, 0.4], [-1.25, 1.5, -0.9], [-0.1, 1.7, 2]].forEach(function (p) { leg(doos(0.11, 0.05, 0.34, 0xf4f4f2, p[0], 0.03, p[1], g), 0, p[2]); leg(doos(0.11, 0.05, 0.14, 0xf4f4f2, p[0] + 0.09, 0.03, p[1] + 0.14, g), 0, p[2] + 1.4); });
+    [[0.5, 1.45, 0.3], [0.78, 1.55, -0.4]].forEach(function (p) { var z = leg(doos(0.17, 0.11, 0.38, 0xffffff, p[0], 0.08, p[1], g), 0, p[2]); doos(0.19, 0.04, 0.4, 0xc43b4b, z.position.x, 0.02, z.position.z, g).rotation.y = p[2]; });
+    var tas = leg(doos(0.5, 0.56, 0.3, 0x2b6f8c, 2.75, 0.27, 0.1, g), 0, -0.6, 0.25); doos(0.36, 0.24, 0.06, 0x1b4a5e, tas.position.x - 0.1, 0.2, 0.27, g).rotation.y = -0.6;
+    [[-2.1, 0.9], [1.9, 1.4], [0.1, 0.35], [-1.3, -0.1]].forEach(function (p) { bol(0.07, 0xf6f3e8, p[0], 0.06, p[1], g).scale.set(1, 0.8, 1.1); });
+    [['GAMEN', '#1b1e27', '#35c46a', -1.55, 2, 0.11], ['FESTIVAL', '#ff00e7', '#ffffff', 0.15, 1.95, -0.07], ['AJAX?\nPSV?', '#ffd23f', '#14223f', 1.65, 2.05, 0.14]].forEach(function (p) {
+      var v = vlak(0.72, 0.98, plaat(216, 294, p[1], function (k) { p[0].split('\n').forEach(function (r, i, a) { tekst(k, r, 108, 147 + (i - (a.length - 1) / 2) * 60, 48, p[2], 190); }); }), p[3], p[4], -3.37, g); v.rotation.z = p[5];
+    });
+    var shirt = leg(doos(0.5, 0.6, 0.05, 0x8c2f39, 3.05, 1.15, -1.6, g), 0, -0.9, 0.35); shirt.castShadow = true;
+    stoel(3.05, -1.7, -0.9, 0x1f4a96, g);
+  }
 
   // ---- camera en tikken
   var kamer = 0, yaw = 0, vorigeX = null, startX = 0, startY = 0, kijk = null, praatTot = 0;
@@ -215,7 +235,7 @@
       r = S.ding[id] || (S.ding[id] = {});
       if (b.dataset.gok) { r.gok = b.dataset.gok; if (!d.eu) r.klaar = true; }
       else if (b.dataset.bron) { r.open = b.dataset.bron; if (b.dataset.bron === 'fout') r.twijfel = true; }
-      else if (b.id === 'foto') { r.foto = kiekje(id); r.klaar = true; flits(); if (fotos().length === D.MIN) melding("Vijf foto's. Je kunt je carrousel maken."); }
+      else if (b.id === 'foto') { r.foto = kiekje(id); r.klaar = true; flits(); if (fotos().length === D.MIN) melding(D.MIN + " foto's. Je kunt je carrousel maken. Meer mag ook."); }
       else return;
       bewaar(); update(); openDing(id);
       if (b.dataset.bron) paneel.scrollTop = paneel.scrollHeight;
@@ -253,8 +273,8 @@
   function openCarrousel() {
     var n = fotos();
     if (n.length < D.MIN) return toon('<h2>Je carrousel</h2><p>Je hebt ' + n.length + ' van de ' + D.MIN + " foto's van EU-regels. Zoek verder in je dag.</p>");
-    var h = '<h2>Een dag EU in mijn leven</h2><p>Kies vijf foto\'s. De volgorde waarin je tikt, is de volgorde van je carrousel.</p><div class="rol">';
-    n.forEach(function (id) { var nr = S.dia.map(function (x) { return x.id; }).indexOf(id); h += '<button data-kies="' + id + '" aria-pressed="' + (nr > -1) + '"' + (nr < 0 && S.dia.length >= D.MIN ? ' disabled' : '') + '><img src="' + esc(S.ding[id].foto) + '" alt=""><span>' + (nr > -1 ? (nr + 1) + '. ' : '') + esc(DINGEN[id].naam) + '</span></button>'; });
+    var h = '<h2>Een dag EU in mijn leven</h2><p>Kies ' + D.MIN + ' tot ' + D.MAX + ' foto\'s. Je hebt er nu ' + S.dia.length + ' gekozen. De volgorde waarin je tikt, is de volgorde van je carrousel.</p><div class="rol">';
+    n.forEach(function (id) { var nr = S.dia.map(function (x) { return x.id; }).indexOf(id); h += '<button data-kies="' + id + '" aria-pressed="' + (nr > -1) + '"' + (nr < 0 && S.dia.length >= D.MAX ? ' disabled' : '') + '><img src="' + esc(S.ding[id].foto) + '" alt=""><span>' + (nr > -1 ? (nr + 1) + '. ' : '') + esc(DINGEN[id].naam) + '</span></button>'; });
     h += '</div>';
     S.dia.forEach(function (x, i) {
       var v = 'd' + i;
@@ -284,7 +304,7 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.kies) {
         var id = b.dataset.kies, y = paneel.scrollTop;
-        if (dia(id)) S.dia = S.dia.filter(function (x) { return x.id !== id; }); else if (S.dia.length < D.MIN) S.dia.push({ id: id });
+        if (dia(id)) S.dia = S.dia.filter(function (x) { return x.id !== id; }); else if (S.dia.length < D.MAX) S.dia.push({ id: id });
         bewaar(); openCarrousel(); paneel.scrollTop = y;
       } else if (b.id === 'bekijk') { var f = carrouselFout(); if (f) $('infomelding').textContent = f; else openVoorbeeld(); }
     };
@@ -358,7 +378,7 @@
     Array.prototype.forEach.call(paneel.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { naarKamer(+b.dataset.k); }; });
   }
   function openMissie() {
-    toon('<h2>Een dag EU in mijn leven</h2><p>Je maakt een carrousel voor sociale media: vijf momenten uit een gewone dag waarin de EU meedoet.</p><p><b>Zo werkt het.</b> Loop door je dag. Tik op een voorwerp. Beslis: EU of Nederland? Zoek de regel op bij een goede bron. Maak een foto.</p><p>Pas op: niet alles komt van de EU. Niet iedereen die je spreekt, heeft gelijk.</p><p class="teller">Alle personen in dit spel zijn verzonnen.</p><div class="rij" data-geen-sluit><button class="hoofd" id="start">Start om 07:00</button></div>');
+    toon('<h2>Een dag EU in mijn leven</h2><p>Je maakt een carrousel voor sociale media: ' + D.MIN + ' tot ' + D.MAX + ' momenten uit een gewone dag waarin de EU meedoet.</p><p><b>Zo werkt het.</b> Loop door je dag. Tik op een voorwerp. Beslis: EU of Nederland? Zoek de regel op bij een goede bron. Maak een foto.</p><p>Pas op: niet alles komt van de EU. Niet iedereen die je spreekt, heeft gelijk.</p><p class="teller">Alle personen in dit spel zijn verzonnen.</p><div class="rij" data-geen-sluit><button class="hoofd" id="start">Start om 07:00</button></div>');
     $('start').onclick = function () { S.missie = true; bewaar(); sluit(); };
   }
   function fotoOk(u) { return typeof u === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u); }

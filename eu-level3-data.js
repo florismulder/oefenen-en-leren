@@ -1,6 +1,7 @@
 // Level 3: Een dag EU in mijn leven. Regels gecontroleerd op 14 december 2026.
 window.EU3 = {
-  MIN: 5,
+  MIN: 7,
+  MAX: 10,
   // eu: true = de EU regelt dit, false = Nederland regelt dit
   // bron: [betrouwbare bron, wat daar staat], fout: [twijfelachtige bron, wat daar staat]
   PLEKKEN: [
