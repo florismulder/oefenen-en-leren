@@ -1,0 +1,17 @@
+.mensen .praatknop{background:var(--geel)}
+.hoofd.nl{background:#c25a00}
+.twijfel{border-left-color:#c25a00}
+.polaroid{display:block;width:100%;max-width:320px;margin:0 auto 10px;border:8px solid #fff;border-bottom-width:24px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.rol{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.rol button{padding:6px;background:var(--zacht);color:var(--blauw);font-size:12px;border:3px solid transparent}
+.rol button[aria-pressed=true]{border-color:var(--magenta)}
+.rol button:disabled{opacity:.45}
+.rol img{display:block;width:100%;border-radius:4px;margin-bottom:4px}
+fieldset{border:2px solid #bccae6;border-radius:12px;margin:14px 0 0;padding:10px;min-width:0}
+legend{font-weight:700;color:var(--blauw);padding:0 6px}
+.carrousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.carrousel canvas{flex:0 0 78%;max-width:340px;height:auto;scroll-snap-align:center;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.posterknop.klaar{background:var(--magenta)}
+#flits{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flits.aan{animation:flits .5s ease-out}
+@keyframes flits{from{opacity:.95}to{opacity:0}}

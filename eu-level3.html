@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Een dag EU in mijn leven | Oefen en leren (proef)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/eu-wereld.css">
+<link rel="stylesheet" href="/eu-level2.css">
+<link rel="stylesheet" href="/eu-level3.css">
+</head>
+<body data-vak="politiek">
+<header class="bar"><span class="titel">Mijn dag</span><span class="rechts"><span class="voortgang" id="voortgang">Foto's 0/5</span><button id="werkknop" class="werkknop">Mijn werk</button><img class="logo" src="/logo-ma-wit.png" alt="Mediacollege Amsterdam"></span></header>
+<main id="wereld" aria-label="3D: jouw dag">
+  <canvas id="doek"></canvas>
+  <div class="mensen" id="mensen" aria-label="Voorwerpen en mensen op deze plek"></div>
+  <p class="melding" id="melding" role="status" hidden></p>
+  <div id="flits" aria-hidden="true"></div>
+  <noscript>Zet JavaScript aan om het spel te openen.</noscript>
+</main>
+<nav class="loop" aria-label="Spelmenu">
+  <button id="kaartknop">Mijn dag</button>
+  <button id="kamernaam" class="zaalnaam">07:00 Slaapkamer</button>
+  <button id="volgende">Verder &#8250;</button>
+  <button id="infoknop" class="posterknop">Carrousel <b id="aantalnoten">0</b></button>
+</nav>
+<section class="paneel" id="paneel" hidden aria-live="polite"></section>
+<script src="/three.min.js"></script>
+<script src="/jspdf.umd.min.js"></script>
+<script src="/eu-level3-data.js"></script>
+<script src="/eu-level3.js"></script>
+</body>
+</html>
