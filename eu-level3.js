@@ -168,7 +168,7 @@
 
   // ---- camera en tikken
   var kamer = 0, yaw = 0, vorigeX = null, startX = 0, startY = 0, kijk = null, praatTot = 0;
-  function naarKamer(i) { kamer = (i + D.PLEKKEN.length) % D.PLEKKEN.length; yaw = 0; sluit(); knoppen(); }
+  function naarKamer(i) { kamer = (i + D.PLEKKEN.length) % D.PLEKKEN.length; yaw = 0; sluit(); knoppen(); toonKamer(); }
   function knoppen() {
     var pl = D.PLEKKEN[kamer]; $('kamernaam').textContent = pl.tijd + ' ' + pl.naam;
     $('mensen').innerHTML = pl.dingen.map(function (d) { var r = S.ding[d.id]; return '<button data-d="' + d.id + '" class="' + (r && r.klaar ? 'gehad' : '') + '">' + (r && r.klaar ? '&#10003; ' : '') + esc(d.naam) + '</button>'; }).join('') + '<button data-m="1" class="praatknop">&#128172; ' + esc(pl.praat.wie) + '</button>';
@@ -186,10 +186,58 @@
     if (hit.object.userData.did) openDing(hit.object.userData.did); else openPraat();
   });
 
+  // ---- foto-kamers: een echte foto met tikpunten in plaats van 3D
+  var fk = $('fotokamer'), beeld = $('beeld'), kiekjes = {};
+  D.PLEKKEN.forEach(function (p) { p.dingen.forEach(function (d) { if (d.kiek) { kiekjes[d.id] = new Image(); kiekjes[d.id].src = d.kiek; } }); });
+  function isFoto() { return !!D.PLEKKEN[kamer].foto; }
+  function toonKamer() {
+    var pl = D.PLEKKEN[kamer];
+    fk.hidden = !pl.foto; canvas.hidden = !!pl.foto; $('veeg').hidden = true; wereld.classList.toggle('metfoto', !!pl.foto);
+    if (!pl.foto) { maat(); return; }
+    var img = $('kamerfoto');
+    img.alt = 'Foto van: ' + pl.naam;
+    if (img.getAttribute('src') !== pl.foto) { img.onload = function () { pas(true); }; img.src = pl.foto; }
+    $('punten').innerHTML = pl.dingen.map(function (d) {
+      var r = S.ding[d.id], klaar = r && r.klaar;
+      return '<button class="punt' + (klaar ? ' gehad' : '') + '" data-d="' + d.id + '" style="left:' + d.vlak[0] * 100 + '%;top:' + d.vlak[1] * 100 + '%;width:' + d.vlak[2] * 100 + '%;height:' + d.vlak[3] * 100 + '%"><span>' + (klaar ? '&#10003; ' : '') + esc(d.naam) + '</span></button>';
+    }).join('');
+    pas(true);
+  }
+  // de foto vult het hele vlak; op een smal scherm veeg je opzij
+  function pas(begin) {
+    var img = $('kamerfoto'), pl = D.PLEKKEN[kamer];
+    if (!pl.foto || !img.naturalWidth) return;
+    var w = wereld.clientWidth, h = wereld.clientHeight, v = img.naturalWidth / img.naturalHeight;
+    var bw = Math.max(w, h * v), bh = bw / v;
+    beeld.style.width = bw + 'px'; beeld.style.height = bh + 'px'; beeld.style.marginTop = Math.min(0, (h - bh) * 0.6) + 'px';
+    if (begin) { fk.scrollLeft = (bw - w) * pl.start; $('veeg').hidden = bw - w < 80; }
+  }
+  // inzoomen op het voorwerp, in het deel dat het paneel vrij laat
+  function zoom(d) {
+    if (!d) { beeld.style.transform = ''; fk.classList.remove('dicht'); return; }
+    var w = wereld.clientWidth, h = wereld.clientHeight, bw = beeld.offsetWidth, bh = beeld.offsetHeight, boven = parseFloat(beeld.style.marginTop) || 0;
+    var wr = wereld.getBoundingClientRect(), pr = paneel.getBoundingClientRect(), onder = pr.width > w * 0.8;
+    var vw = onder ? w : Math.max(120, pr.left - wr.left), vh = onder ? Math.max(120, pr.top - wr.top) : h;
+    var s = Math.max(1.15, Math.min(3, vh * 0.6 / (d.vlak[3] * bh), vw * 0.6 / (d.vlak[2] * bw)));
+    var x = fk.scrollLeft + vw / 2 - s * (d.vlak[0] + d.vlak[2] / 2) * bw, y = vh / 2 - boven - s * (d.vlak[1] + d.vlak[3] / 2) * bh;
+    x = Math.min(fk.scrollLeft, Math.max(fk.scrollLeft + w - s * bw, x));
+    y = Math.min(-boven, Math.max(vh - boven - s * bh, y));
+    fk.classList.add('dicht'); $('veeg').hidden = true;
+    beeld.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+  }
+  $('punten').onclick = function (e) { var b = e.target.closest('button'); if (b) openDing(b.dataset.d); };
+  ['pointerdown', 'touchstart', 'wheel'].forEach(function (s) { fk.addEventListener(s, function () { $('veeg').hidden = true; }, { passive: true }); });
+  // op een laptop kun je de foto ook verslepen
+  var sleep = null, gesleept = false;
+  fk.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; sleep = { x: e.clientX, l: fk.scrollLeft }; gesleept = false; });
+  window.addEventListener('pointermove', function (e) { if (!sleep || fk.classList.contains('dicht')) return; if (Math.abs(e.clientX - sleep.x) > 6) gesleept = true; if (gesleept) fk.scrollLeft = sleep.l - (e.clientX - sleep.x); });
+  window.addEventListener('pointerup', function () { sleep = null; });
+  fk.addEventListener('click', function (e) { if (gesleept) { e.stopPropagation(); e.preventDefault(); gesleept = false; } }, true);
+
   // ---- paneel
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function toon(h, breed) { kijk = null; paneel.onclick = null; paneel.oninput = null; paneel.onchange = null; paneel.innerHTML = h + (h.indexOf('data-geen-sluit') < 0 ? '<div class="rij"><button class="stil" id="sluit">Sluiten</button></div>' : ''); paneel.className = 'paneel' + (breed ? ' breed' : ''); paneel.hidden = false; paneel.scrollTop = 0; var s = $('sluit'); if (s) s.onclick = sluit; }
-  function sluit() { paneel.hidden = true; kijk = null; }
+  function toon(h, breed) { kijk = null; zoom(null); paneel.onclick = null; paneel.oninput = null; paneel.onchange = null; paneel.innerHTML = h + (h.indexOf('data-geen-sluit') < 0 ? '<div class="rij"><button class="stil" id="sluit">Sluiten</button></div>' : ''); paneel.className = 'paneel' + (breed ? ' breed' : ''); paneel.hidden = false; paneel.scrollTop = 0; var s = $('sluit'); if (s) s.onclick = sluit; }
+  function sluit() { paneel.hidden = true; kijk = null; zoom(null); }
   var meldTimer;
   function melding(t) { var e = $('melding'); e.textContent = t; e.hidden = false; clearTimeout(meldTimer); meldTimer = setTimeout(function () { e.hidden = true; }, 3500); }
   function fotos() { return Object.keys(DINGEN).filter(function (id) { return S.ding[id] && S.ding[id].klaar && DINGEN[id].eu; }); }
@@ -200,6 +248,7 @@
     $('infoknop').classList.toggle('klaar', n >= D.MIN);
     dingen.forEach(function (p) { var r = S.ding[p.userData.id]; p.userData.merk.material.color.set(r && r.klaar ? 0x35c46a : 0x4aa3ff); });
     knoppen();
+    if (isFoto()) Array.prototype.forEach.call($('punten').children, function (b) { var r = S.ding[b.dataset.d]; if (r && r.klaar && !b.classList.contains('gehad')) { b.classList.add('gehad'); b.firstChild.insertAdjacentHTML('afterbegin', '&#10003; '); } else if (!(r && r.klaar) && b.classList.contains('gehad')) toonKamer(); });
   }
 
   function openPraat() {
@@ -213,7 +262,7 @@
   function richt(id) { var p = dingen.filter(function (x) { return x.userData.id === id; })[0]; kijk = { x: p.userData.x, y: 1.2, z: p.userData.z, af: 1.9 }; paneel.classList.add('praat'); }
   function openDing(id) {
     var d = DINGEN[id], r = S.ding[id] || {};
-    var h = '<h2>' + esc(d.naam) + '</h2><p>' + esc(d.zie) + '</p>';
+    var h = '<h2>' + esc(d.naam) + '</h2>' + (d.kiek && !r.klaar ? '<img class="dichtbij" src="' + esc(d.kiek) + '" alt="' + esc(d.naam) + ' van dichtbij">' : '') + '<p>' + esc(d.zie) + '</p>';
     if (r.gok === undefined) {
       h += '<p><b>Wie regelt dit?</b></p><div class="rij" data-geen-sluit><button class="hoofd" data-gok="eu">De EU</button><button class="hoofd nl" data-gok="nl">Nederland</button></div><div class="rij" data-geen-sluit><button class="stil" id="sluit">Later</button></div>';
     } else if (!d.eu) {
@@ -229,7 +278,7 @@
         h += '<div class="rij" data-geen-sluit><button class="stil" id="sluit">Later</button>' + (r.open === 'bron' ? '<button class="hoofd" id="foto">&#128247; Maak de foto</button>' : '') + '</div>';
       } else h += '<p class="feit">' + esc(d.bron[1]) + '<br><em>Bron: ' + esc(d.bron[0]) + '</em></p><img class="polaroid" src="' + esc(r.foto) + '" alt="Jouw foto van ' + esc(d.naam) + '">';
     }
-    toon(h); richt(id);
+    toon(h); richt(id); if (isFoto()) zoom(d);
     paneel.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       r = S.ding[id] || (S.ding[id] = {});
@@ -245,6 +294,11 @@
   function flits() { if (rustig) return; var f = $('flits'); f.classList.remove('aan'); void f.offsetWidth; f.classList.add('aan'); }
   // foto van het voorwerp, los van het beeldscherm van de student
   function kiekje(id) {
+    var img = kiekjes[id];
+    if (img && img.complete && img.naturalWidth) {
+      var f = document.createElement('canvas'); f.width = 800; f.height = 600; f.getContext('2d').drawImage(img, 0, 0, 800, 600);
+      return f.toDataURL('image/jpeg', 0.82);
+    }
     var p = dingen.filter(function (x) { return x.userData.id === id; })[0], u = p.userData;
     var c = new T.PerspectiveCamera(38, 4 / 3, 0.1, 40); c.position.set(u.x + 0.22, 1.5, u.z + 2.15); c.lookAt(u.x, 1.2, u.z);
     var oud = new T.Vector2(); renderer.getSize(oud); var pr = renderer.getPixelRatio();
@@ -405,7 +459,7 @@
 
   $('kaartknop').onclick = openKaart; $('kamernaam').onclick = openKaart; $('volgende').onclick = function () { naarKamer(kamer + 1); }; $('infoknop').onclick = openCarrousel; $('werkknop').onclick = openWerk;
   function maat() { var w = wereld.clientWidth, h = wereld.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 52; cam.updateProjectionMatrix(); }
-  window.addEventListener('resize', maat);
+  window.addEventListener('resize', function () { maat(); pas(false); });
   var oog = new T.Vector3(), doel = new T.Vector3(), nuOog = new T.Vector3(), nuDoel = new T.Vector3(), vorigeKamer = -1;
   function loop(t) {
     var smal = cam.aspect < 1, kx = kamer * STAP;
@@ -426,7 +480,7 @@
       mensen.forEach(function (m, j) { var l = m.userData.lijf, s = t / 1000 + j * 1.7, praat = j === kamer && t < praatTot; l.romp.scale.y = 1 + Math.sin(s * 1.8) * 0.008; l.hoofd.rotation.y = Math.sin(s * 0.45) * 0.25; l.armen[1].rotation.x = praat ? -0.55 + Math.sin(s * 6) * 0.22 : 0; l.mond.scale.y = praat ? 1 + Math.abs(Math.sin(s * 11)) * 2.2 : 1; });
       dingen.forEach(function (p, j) { p.userData.merk.rotation.y = t / 620 + j; p.userData.merk.position.y = 1.12 + Math.sin(t / 340 + j) * 0.04; });
     }
-    renderer.render(scene, cam); requestAnimationFrame(loop);
+    if (!isFoto()) renderer.render(scene, cam); requestAnimationFrame(loop);
   }
-  maat(); update(); if (!S.missie) openMissie(); requestAnimationFrame(loop);
+  maat(); update(); toonKamer(); if (!S.missie) openMissie(); requestAnimationFrame(loop);
 })();
