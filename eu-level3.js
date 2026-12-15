@@ -219,6 +219,24 @@
       });
       var m = new T.Mesh(geo, mat); m.renderOrder = volgorde; m.frustumCulled = false; sc.add(m);
     }
+    // met dieptekaart: elk punt van de foto krijgt zijn eigen afstand
+    if (c.diepte) {
+      var im = new Image(); im.onload = function () {
+        var cv = document.createElement('canvas'), w = 258, h = 145; cv.width = w; cv.height = h; var g = cv.getContext('2d'); g.drawImage(im, 0, 0, w, h);
+        var px = g.getImageData(0, 0, w, h).data;
+        function z(i, j) { return c.dz[0] - (px[(Math.min(h - 1, j) * w + Math.min(w - 1, i)) * 4] - c.dz[2]) * (c.dz[0] - c.dz[1]) / (c.dz[3] - c.dz[2]); }
+        var pos = [], uvs = [], idx = [];
+        for (var j = 0; j <= h; j++) for (var i = 0; i <= w; i++) { var zz = z(i, j), u = c.b * i / w, v = c.h * j / h; pos.push((u - c.cx) / c.f * zz, -(v - c.cy) / c.f * zz, -zz); }
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var p = y * (w + 1) + x; idx.push(p, p + w + 1, p + 1, p + 1, p + w + 1, p + w + 2); }
+        var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+        var mat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, side: T.DoubleSide,
+          uniforms: { beeld: { value: voor }, f: { value: c.f }, c: { value: new T.Vector2(c.cx, c.cy) }, maat: { value: new T.Vector2(c.b, c.h) } },
+          vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: 'uniform sampler2D beeld; uniform float f; uniform vec2 c, maat; varying vec3 w; void main(){ vec2 p = c + f * vec2(w.x, -w.y) / -w.z; gl_FragColor = vec4(texture2D(beeld, vec2(p.x / maat.x, 1.0 - p.y / maat.y)).rgb, 1.0); }' });
+        var m = new T.Mesh(geo, mat); m.frustumCulled = false; sc.add(m);
+      }; im.src = c.diepte;
+      return sc;
+    }
     // muren, vloer en plafond
     laag(tex(c.achtergrond || r + '-achter.jpg'), null, null, function (u, v) {
       var z = c.achter;

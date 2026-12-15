@@ -100,7 +100,7 @@ window.EU3 = {
       ] },
     { id: 'avond', tijd: '20:00', naam: 'Thuis op de bank',
       foto: '/eu-l3-woonkamer.jpg',
-      d3: { b: 2576, h: 1449, f: 2022, cx: 1327, cy: 745, oog: 0.85, achter: 6.6, links: 2.2, rechts: 2.34, dak: 2.5, focus: 4.5, ruimte: 'woonkamer',
+      d3: { b: 2576, h: 1449, f: 2022, cx: 1327, cy: 745, oog: 0.85, achter: 6.6, links: 2.2, rechts: 2.34, dak: 2.5, focus: 4.5, ruimte: 'woonkamer', diepte: '/eu-l3-woonkamer-diepte.png', dz: [6.6, 3.5, 51, 179],
         lagen: [{ tex: 'midden', m: 0, k: 0, z: 5.3, deel: [0.33, 0.67] },
           { tex: 'midden', m: 0, k: 2, z: 4.6, deel: [0.69, 0.84] },
           { tex: 'voor', m: 1, k: 0, z: 3.5, deel: [0.36, 0.64] }] },
