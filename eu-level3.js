@@ -341,7 +341,7 @@
     blik.y = Math.max(-0.12, Math.min(0.18, sleep.by + dy / H * 0.5));
     doelBeeld();
   });
-  ['pointerup', 'pointercancel'].forEach(function (s) { window.addEventListener(s, function () { sleep = null; }); });
+  ['pointerup', 'pointercancel'].forEach(function (s) { window.addEventListener(s, function () { if (sleep && !ingezoomd) { pan = 0.5; blik.x = blik.y = 0; doelBeeld(); } sleep = null; }); });
   fk.addEventListener('click', function (e) { if (gesleept) { e.stopPropagation(); e.preventDefault(); gesleept = false; } }, true);
 
   // ---- paneel
