@@ -67,6 +67,8 @@
     kamer = i; sluit(); var id = D.KAMERS[kamer].id; if (!ruimtes[id]) ruimtes[id] = maakRuimte(id);
     pan = thuis(); blik.x = blik.y = 0; nu = null; toonMensen(); doelBeeld(); $('veeg').hidden = false;
   }
+  $('vorige').onclick = function () { naarKamer((kamer + D.KAMERS.length - 1) % D.KAMERS.length); };
+  $('volgende').onclick = function () { naarKamer((kamer + 1) % D.KAMERS.length); };
   function toonMensen() {
     var ka = D.KAMERS[kamer]; $('kamernaam').textContent = ka.naam;
     $('punten').innerHTML = dingen().map(function (d) {
