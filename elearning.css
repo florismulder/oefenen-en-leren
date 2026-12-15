@@ -1,8 +1,13 @@
 /* E-learning: huisstijl Mediacollege Amsterdam, leesbaar op een telefoon */
-body.el { background: #fff; }
-.el-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #FF00E7; color: #fff; margin: 0 -16px 20px; padding: 18px 16px; }
+body.el { background: #fff; overflow-x: hidden; }
+body.el .wrap { max-width: 1120px; }
+/* Kop over de volle breedte, tekst lijnt uit met de kolom */
+.el-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #FF00E7; color: #fff; margin: 0 calc(50% - 50vw) 20px; padding: 18px max(16px, calc(50vw - 50%)); }
 .el-kop h1 { margin: 0; font-size: 26px; text-transform: none; overflow-wrap: anywhere; }
-.el-kop p { margin: 4px 0 0; font-size: 15px; }
+.el-kop p { margin: 4px 0 0; font-size: 19px; font-weight: 700; }
+/* Witte tekst op magenta: groot en vet, zodat het goed leesbaar blijft */
+body.el .btn:not(.ghost):not(.danger) { color: #fff; font-size: 19px; }
+body.el .btn.small:not(.ghost):not(.danger) { font-size: 19px; }
 .el-kop img { width: 96px; flex: none; }
 .el-terug { display: inline-block; margin: 0 16px 14px 0; color: var(--ink); font-weight: 700; }
 .el-keuze { display: grid; gap: 12px; }
@@ -31,7 +36,7 @@ body.el { background: #fff; }
 .el-opties button.goed { border-color: var(--good); background: var(--good-bg); }
 .el-opties button.mis { border-color: var(--bad); background: var(--bad-bg); }
 .el-niveaus { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.el-niveaus button[aria-pressed="true"] { background: #FF00E7; border-color: #FF00E7; color: #fff; font-weight: 700; }
+.el-niveaus button[aria-pressed="true"] { background: #FF00E7; border-color: #FF00E7; color: #fff; font-weight: 700; font-size: 19px; }
 .el-fb { padding: 10px 12px; border-left: 4px solid; }
 .el-fb.goed { border-color: var(--good); background: var(--good-bg); }
 .el-fb.mis { border-color: var(--bad); background: var(--bad-bg); }
@@ -42,7 +47,7 @@ body.el { background: #fff; }
 .el-veld textarea, .el-veld input { display: block; width: 100%; font: inherit; font-weight: 400; margin-top: 6px; padding: 10px; border: 2px solid var(--line-strong); }
 .el-veld textarea { min-height: 80px; resize: vertical; }
 
-.el-oef { border-top: 2px solid var(--ink); padding: 16px 0 24px; }
+.el-oef { border-top: 2px solid var(--ink); padding: 16px 0 24px; scroll-margin-top: 150px; }
 .el-oef h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; text-transform: none; font-size: 21px; }
 .el-nr { font-size: 34px; line-height: 1; color: #FF00E7; }
 .el-oef ol { margin: 0 0 14px; padding-left: 22px; font-size: 18px; }
@@ -52,10 +57,28 @@ body.el { background: #fff; }
 .el-roep { font-size: 34px; line-height: 1.1; font-weight: 700; margin: 0 0 6px; }
 .el-oef[data-stand="roep"] .btn { background: #fff; color: #17181A; }
 .el-link { background: none; border: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; padding: 10px; }
-.el-oef[data-stand="roep"] .el-link { display: block; margin: 6px auto 0; }
+.el-oef[data-stand="roep"] .el-link { display: block; margin: 6px auto 0; font-size: 19px; font-weight: 700; }
 .el-oef[data-stand="gezien"] .el-inhoud { display: none; }
 .el-ok { display: inline-block; font-weight: 700; margin: 0; }
 .el-ok::before { content: "✓ "; color: #FF00E7; }
+.el-kan label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.el-kan input { width: 22px; height: 22px; accent-color: #FF00E7; }
+.el-doelen ul { margin: 0 0 16px; padding-left: 22px; }
+.el-doelen li { margin-bottom: 6px; }
+.el-open { display: none; }
+@media (max-width: 899px) {
+  .el-oef.dicht .el-inhoud, .el-oef.dicht .el-actie { display: none; }
+  .el-oef.dicht .el-open { display: inline-block; padding: 4px 0; }
+  .el-oef.dicht h2 { color: var(--muted); }
+}
+/* Laptop: ruimte benutten met twee kolommen */
+@media (min-width: 900px) {
+  .el-casus { font-size: 30px; }
+  #deel { min-height: 50vh; }
+  .el-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; align-items: start; }
+  .el-twee { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .el-twee .el-veld:first-child { margin-top: 0; }
+}
 
 .el-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
 .el-acties .btn { margin-top: 0; }

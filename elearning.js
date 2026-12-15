@@ -31,6 +31,13 @@ function kiesLes() {
 const niveau = () => les.niveaus.length === 1 ? les.niveaus[0] : les.niveaus.find(n => n.niveau === st.niveau);
 const oefKey = (n, o) => n.niveau + '|' + o.titel;
 const vKey = v => v.vraag;
+const doelen = () => (les.doelen && les.doelen.length) ? les.doelen : (les.doel ? [les.doel] : []);
+/* Zelfcheck per lesdoel. Heeft een les maar één doel, dan per oefening zonder bonus. */
+function checkItems(n) {
+  if (doelen().length > 1) return doelen().map(d => ({ key: 'doel|' + d, titel: d }));
+  const o = n.oefeningen.filter(x => !/^bonus\b/i.test(x.titel));
+  return (o.length ? o : n.oefeningen).map(x => ({ key: oefKey(n, x), titel: x.titel }));
+}
 const goedBeantwoord = v => {
   const a = st.antwoorden[vKey(v)];
   return v.soort === 'keuze' ? a !== undefined && !!(v.opties[a] || {}).goed : !!a && a.goed === true;
@@ -42,12 +49,14 @@ function stand() {
     [st.deel > 0 || st.gestart ? 1 : 0, 1],
     [vragen.filter(goedBeantwoord).length, vragen.length],
     [n ? oef.filter(o => st.oef[oefKey(n, o)] === 'gezien').length : 0, oef.length],
-    [(n ? oef.filter(o => st.kan[oefKey(n, o)]).length : 0) + REFLECTIE.filter(([k]) => (st.tekst[k] || '').trim()).length, oef.length + REFLECTIE.length]
+    [(n ? checkItems(n).filter(c => st.kan[c.key]).length : 0) + REFLECTIE.filter(([k]) => (st.tekst[k] || '').trim()).length, (n ? checkItems(n).length : 1) + REFLECTIE.length]
   ];
-  return { delen, klaar: delen.reduce((s, d) => s + d[0], 0), totaal: delen.reduce((s, d) => s + d[1], 0) };
+  /* Elk deel telt even zwaar mee */
+  const tel = delen.filter(d => d[1] > 0);
+  return { delen, pct: Math.round(100 * tel.reduce((s, d) => s + d[0] / d[1], 0) / tel.length) };
 }
 function tekenStand() {
-  const s = stand(), pct = Math.round(100 * s.klaar / s.totaal);
+  const s = stand(), pct = s.pct;
   $('.el-voortgang i').style.width = pct + '%';
   $('.el-voortgang b').textContent = pct + '% van de les';
   app.querySelectorAll('.el-stap').forEach((b, i) => b.classList.toggle('vol', s.delen[i][1] > 0 && s.delen[i][0] === s.delen[i][1]));
@@ -69,15 +78,16 @@ function ga(deel) {
 
 function deelStart(el) {
   el.innerHTML = `${les.casus ? `<p class="el-casus">${esc(les.casus)}</p>` : ''}
-    ${les.doel ? `<h2 class="el-h">Dit kun je straks</h2><p class="el-groot">${esc(les.doel)}</p>` : ''}
-    <p>Weet je al veel? Klik bovenaan direct naar het onderdeel dat je wilt.</p>`;
+    <div class="el-doelen">${doelen().length > 1 ? `<h2 class="el-h">Na deze les kun je</h2><ul class="el-groot">${doelen().map(d => `<li>${esc(d)}</li>`).join('')}</ul>`
+      : doelen().length ? `<h2 class="el-h">Dit kun je straks</h2><p class="el-groot">${esc(doelen()[0])}</p>` : ''}
+    <p>Weet je al veel? Klik bovenaan direct naar het onderdeel dat je wilt.</p></div>`;
 }
 
 function deelOntdekken(el) {
   const vragen = les.vragen || [];
   el.innerHTML = `${veilig(les.filmpje) ? `<p><a class="btn ghost" href="${esc(les.filmpje)}" target="_blank" rel="noopener">Bekijk het filmpje</a></p>` : ''}
     ${vragen.length ? '' : '<p>Bij deze les zijn geen vragen. Ga verder naar doen.</p>'}
-    ${vragen.map((v, i) => `<section class="el-oef" data-v="${i}"></section>`).join('')}`;
+    <div class="el-raster">${vragen.map((v, i) => `<section class="el-oef" data-v="${i}"></section>`).join('')}</div>`;
   el.querySelectorAll('[data-v]').forEach(sec => tekenVraag(sec, vragen[+sec.dataset.v], +sec.dataset.v));
 }
 function tekenVraag(sec, v, i) {
@@ -113,14 +123,18 @@ const koppelNiveau = el => el.querySelectorAll('[data-n]').forEach(b => b.onclic
 
 function deelDoen(el) {
   const n = niveau();
-  el.innerHTML = niveauKnoppen() + (!n ? '' : n.oefeningen.map((o, i) => `<section class="el-oef" data-i="${i}">
+  /* Op de telefoon staat alleen de eerste oefening open die nog niet klaar is */
+  const open = n ? n.oefeningen.findIndex(o => st.oef[oefKey(n, o)] !== 'gezien') : -1;
+  el.innerHTML = niveauKnoppen() + (!n ? '' : '<div class="el-raster">' + n.oefeningen.map((o, i) => `<section class="el-oef${i > open && open >= 0 ? ' dicht' : ''}" data-i="${i}">
     <h2><span class="el-nr">${i + 1}</span>${esc(o.titel)}</h2>
+    <button class="el-link el-open" type="button">Bekijk deze oefening</button>
     <div class="el-inhoud"><ol>${o.stappen.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       ${o.tip ? `<p class="el-tip"><b>Vast? Zoek zelf:</b> ${esc(o.tip)}</p>` : ''}
       ${veilig(o.link) ? `<p><a class="btn ghost" href="${esc(o.link)}" target="_blank" rel="noopener">Bekijk de uitleg</a></p>` : ''}</div>
-    <div class="el-actie"></div></section>`).join(''));
+    <div class="el-actie"></div></section>`).join('') + '</div>');
   koppelNiveau(el);
   if (!n) return;
+  el.querySelectorAll('.el-open').forEach(b => b.onclick = () => b.closest('.el-oef').classList.remove('dicht'));
   const teken = sec => {
     const k = oefKey(n, n.oefeningen[+sec.dataset.i]), s = st.oef[k] || '';
     sec.dataset.stand = s;
@@ -130,7 +144,11 @@ function deelDoen(el) {
       : '<button class="btn block" data-s="roep" type="button">Ik ben klaar</button>';
     a.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
       if (b.dataset.s) st.oef[k] = b.dataset.s; else delete st.oef[k];
-      bewaar(); teken(sec); tekenStand();
+      bewaar(); tekenStand();
+      if (b.dataset.s !== 'gezien') { teken(sec); return; }
+      deelDoen(el);
+      const volgende = el.querySelector('.el-oef[data-i="' + (+sec.dataset.i + 1) + '"]');
+      if (volgende && volgende.scrollIntoView) volgende.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   };
   el.querySelectorAll('.el-oef').forEach(teken);
@@ -139,25 +157,26 @@ function deelDoen(el) {
 function deelTerugkijken(el) {
   const n = niveau();
   if (!n) { el.innerHTML = niveauKnoppen(); koppelNiveau(el); return; }
-  el.innerHTML = `<h2 class="el-h">Kun je dit nu zelf?</h2>
-    ${n.oefeningen.map((o, i) => `<fieldset class="el-kan"><legend>${esc(o.titel)}</legend>${Object.keys(KAN).map(k => `<label><input type="radio" name="kan${i}" value="${k}" data-kan="${i}" ${st.kan[oefKey(n, o)] === k ? 'checked' : ''}> ${KAN[k]}</label>`).join('')}</fieldset>`).join('')}
-    <div id="advies" role="status"></div>
-    ${REFLECTIE.map(([k, v]) => `<label class="el-veld">${v}<textarea data-t="${k}" maxlength="800">${esc(st.tekst[k] || '')}</textarea></label>`).join('')}
-    <label class="el-veld">Je naam (komt alleen in je pdf)<input id="naam" maxlength="60" value="${esc(st.naam || '')}" autocomplete="name"></label>
+  const items = checkItems(n);
+  el.innerHTML = `<div class="el-twee"><div><h2 class="el-h">Kun je dit nu zelf?</h2>
+    ${items.map((c, i) => `<fieldset class="el-kan"><legend>${esc(c.titel)}</legend>${Object.keys(KAN).map(k => `<label><input type="radio" name="kan${i}" value="${k}" data-kan="${i}" ${st.kan[c.key] === k ? 'checked' : ''}> ${KAN[k]}</label>`).join('')}</fieldset>`).join('')}
+    <div id="advies" role="status"></div></div>
+    <div>${REFLECTIE.map(([k, v]) => `<label class="el-veld">${v}<textarea data-t="${k}" maxlength="800">${esc(st.tekst[k] || '')}</textarea></label>`).join('')}
+    <label class="el-veld">Je naam (komt alleen in je pdf)<input id="naam" maxlength="60" value="${esc(st.naam || '')}" autocomplete="name"></label></div></div>
     <p class="el-fb mis" id="mis" role="alert" hidden></p>
     <button class="btn block" id="pdf" type="button">Download als pdf</button>
     <p id="klaarpdf" role="status"></p>`;
   const advies = () => {
-    const nog = n.oefeningen.filter(o => ['bijna', 'nee'].includes(st.kan[oefKey(n, o)]));
-    $('#advies').innerHTML = nog.length ? `<p class="el-tip"><b>Oefen dit nog een keer:</b> ${esc(nog.map(o => o.titel).join(', '))}</p>` : '';
+    const nog = items.filter(c => ['bijna', 'nee'].includes(st.kan[c.key]));
+    $('#advies').innerHTML = nog.length ? `<p class="el-tip"><b>Oefen dit nog een keer:</b> ${esc(nog.map(c => c.titel).join(', '))}</p>` : '';
   };
-  el.querySelectorAll('[data-kan]').forEach(r => r.onchange = () => { st.kan[oefKey(n, n.oefeningen[+r.dataset.kan])] = r.value; bewaar(); advies(); tekenStand(); });
+  el.querySelectorAll('[data-kan]').forEach(r => r.onchange = () => { st.kan[items[+r.dataset.kan].key] = r.value; bewaar(); advies(); tekenStand(); });
   el.querySelectorAll('[data-t]').forEach(t => t.oninput = () => { st.tekst[t.dataset.t] = t.value; bewaar(); tekenStand(); });
   $('#naam').oninput = e => { st.naam = e.target.value; bewaar(); };
   $('#pdf').onclick = () => {
     const mis = [];
     if (!(st.naam || '').trim()) mis.push('je naam');
-    if (n.oefeningen.some(o => !st.kan[oefKey(n, o)])) mis.push('de zelfcheck');
+    if (items.some(c => !st.kan[c.key])) mis.push('de zelfcheck');
     if (REFLECTIE.some(([k]) => !(st.tekst[k] || '').trim())) mis.push('de drie vragen');
     $('#mis').hidden = !mis.length;
     if (mis.length) { $('#mis').textContent = 'Vul nog in: ' + mis.join(', ') + '.'; return; }
@@ -166,7 +185,9 @@ function deelTerugkijken(el) {
       { tekst: serie.naam + (n.niveau ? ', niveau ' + NIVEAUS[n.niveau] : ''), voor: 4 },
       { tekst: 'Naam: ' + st.naam.trim() + '\nDatum: ' + new Date().toLocaleDateString('nl-NL') }, { lijn: true, voor: 10 },
       kopje('Zelfcheck'),
-      ...n.oefeningen.map(o => ({ tekst: o.titel + ': ' + KAN[st.kan[oefKey(n, o)]] + (st.oef[oefKey(n, o)] === 'gezien' ? ' (door docent gezien)' : ''), voor: 2 })),
+      ...items.map(c => ({ tekst: c.titel + ': ' + KAN[st.kan[c.key]], voor: 2 })),
+      kopje('Oefeningen'),
+      ...n.oefeningen.map(o => ({ tekst: o.titel + ': ' + (st.oef[oefKey(n, o)] === 'gezien' ? 'klaar, door docent gezien' : 'niet afgerond'), voor: 2 })),
       ...REFLECTIE.flatMap(([k, v]) => [kopje(v), { tekst: st.tekst[k].trim() }])];
     const naam = ('terugkijken ' + les.titel + ' ' + st.naam).replace(/[^A-Za-z0-9]+/g, '-') + '.pdf';
     const url = SimplePdf.downloadPdf(blokken, naam, 'Oefenen en leren');

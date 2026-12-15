@@ -13,7 +13,7 @@ const PROMPT = `Maak een e-learning voor [ONDERWERP] voor MBO-studenten niveau 4
 
 Elke les heeft:
 - een casus uit de beroepspraktijk van een mediaredactiemedewerker (2 zinnen)
-- een leerdoel dat begint met: Na deze les kun je
+- 3 of 4 lesdoelen. Elk doel is één regel Doel: die past achter de woorden "Na deze les kun je".
 - 2 meerkeuzevragen (de eerste is een keuze in de casus, met het gevolg als uitleg) en 1 volgordevraag
 - per niveau 3 oefeningen en 1 bonusoefening van 5 tot 10 minuten
 
@@ -23,7 +23,9 @@ Schrijf alles precies in dit formaat. Geen opmaak, geen nummering en geen extra 
 
 Les: titel van de les
 Casus: ...
-Doel: Na deze les kun je ...
+Doel: een foto uitsnijden en rechtzetten
+Doel: ...
+Doel: ...
 Filmpje: https://...
 Vraag: ...
 Goed: antwoord | uitleg
@@ -120,11 +122,11 @@ function parseSerie(tekst) {
     const sleutel = k[1].toLowerCase(), w = k[2].trim();
     laatste = null;
     if (!w) { if (!['filmpje', 'tip', 'link'].includes(sleutel)) fout('achter ' + k[1] + ': staat niets'); return; }
-    if (sleutel === 'les') { les = { titel: w, casus: '', doel: '', filmpje: '', vragen: [], niveaus: [] }; lessen.push(les); niv = oef = vraag = null; return; }
+    if (sleutel === 'les') { les = { titel: w, casus: '', doel: '', doelen: [], filmpje: '', vragen: [], niveaus: [] }; lessen.push(les); niv = oef = vraag = null; return; }
     if (!les) return fout('begin eerst met Les:');
     const https = /^https:\/\/\S+$/i.test(w);
     if (sleutel === 'casus') { les.casus = w; laatste = sleutel; }
-    else if (sleutel === 'doel') les.doel = w;
+    else if (sleutel === 'doel') { les.doelen.push(w); if (!les.doel) les.doel = w; }
     else if (sleutel === 'filmpje') { if (https) les.filmpje = w; else fout('een filmpje begint met https://'); }
     else if (sleutel === 'vraag') { vraag = { soort: 'keuze', vraag: w, opties: [] }; les.vragen.push(vraag); }
     else if (sleutel === 'volgorde') { vraag = { soort: 'volgorde', vraag: w, items: [], uitleg: '' }; les.vragen.push(vraag); }
@@ -174,7 +176,7 @@ function parseSerie(tekst) {
 }
 function naarTekst(lessen) {
   const r = (k, w) => w ? k + ': ' + w + '\n' : '';
-  return lessen.map(l => r('Les', l.titel) + r('Casus', l.casus) + r('Doel', l.doel) + r('Filmpje', l.filmpje) +
+  return lessen.map(l => r('Les', l.titel) + r('Casus', l.casus) + ((l.doelen && l.doelen.length) ? l.doelen : [l.doel]).map(d => r('Doel', d)).join('') + r('Filmpje', l.filmpje) +
     (l.vragen || []).map(v => '\n' + (v.soort === 'keuze'
       ? r('Vraag', v.vraag) + v.opties.map(o => r(o.goed ? 'Goed' : 'Fout', o.tekst + ' | ' + o.uitleg)).join('')
       : r('Volgorde', v.vraag) + v.items.map(i => r('Item', i)).join('') + r('Uitleg', v.uitleg))).join('') +
