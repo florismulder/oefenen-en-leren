@@ -86,7 +86,7 @@
     function klem(x, a, b) { return a > b ? (a + b) / 2 : Math.max(a, Math.min(b, x)); }
     if (!ingezoomd) {
       var speel = c.b * 0.93 - bw, u = c.b / 2 + (pan - 0.5) * speel;
-      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: ((pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x) * c.achter / 4.4, ey: blik.y * c.achter / 4.4, ez: 0 };
+      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: ((pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x) * Math.min(c.achter / 4.4, 1.3), ey: blik.y * Math.min(c.achter / 4.4, 1.3), ez: 0 };
       return;
     }
     var d = ingezoomd, wr = wereld.getBoundingClientRect(), pr = paneel.getBoundingClientRect(), onder = pr.width > W * 0.8;
@@ -109,7 +109,7 @@
     if (!naar) return;
     if (!nu || rustig) nu = Object.assign({}, naar);
     else Object.keys(naar).forEach(function (k) { nu[k] += (naar[k] - nu[k]) * 0.08; });
-    var ps = c.achter / 4.4, ex = nu.ex + (rustig || ingezoomd ? 0 : Math.sin(t / 2600) * 0.05 * ps), ey = nu.ey + (rustig || ingezoomd ? 0 : Math.sin(t / 3700) * 0.025 * ps);
+    var ex = nu.ex, ey = nu.ey;
     var bh = nu.bw * H / W, x0 = (nu.u - nu.bw / 2 - c.cx) / c.f * nu.z, x1 = (nu.u + nu.bw / 2 - c.cx) / c.f * nu.z;
     var y0 = -(nu.v - bh / 2 - c.cy) / c.f * nu.z, y1 = -(nu.v + bh / 2 - c.cy) / c.f * nu.z, n = 0.05 / (nu.z + nu.ez);
     fcam.position.set(ex, ey, nu.ez); fcam.updateMatrixWorld();
