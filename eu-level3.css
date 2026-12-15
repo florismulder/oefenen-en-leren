@@ -16,13 +16,9 @@ legend{font-weight:700;color:var(--blauw);padding:0 6px}
 #flits.aan{animation:flits .5s ease-out}
 @keyframes flits{from{opacity:.95}to{opacity:0}}
 /* foto-kamers */
-#doek[hidden]{display:none}
-.fotokamer{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;background:#171a20;scrollbar-width:none;touch-action:pan-x;cursor:grab}
-.fotokamer::-webkit-scrollbar{display:none}
-.fotokamer.dicht{overflow:hidden;cursor:default}
-.beeld{position:relative;transform-origin:0 0;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
-.beeld img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-.punt{position:absolute;min-height:0;min-width:0;padding:0;margin:0;background:none;border:0;border-radius:10px;box-shadow:none;cursor:pointer}
+.fotokamer{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.fotokamer.dicht{cursor:default}
+.punt{position:absolute;left:0;top:0;min-height:0;min-width:0;padding:0;margin:0;background:none;border:0;border-radius:10px;box-shadow:none;cursor:pointer}
 .punt::before{content:"";position:absolute;left:50%;top:100%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.45);animation:klop 1.8s ease-out infinite}
 .punt::after{content:"";position:absolute;left:50%;top:100%;width:44px;height:44px;margin:-22px}
 .punt.gehad::before{background:#35c46a;animation:none}
@@ -37,5 +33,5 @@ legend{font-weight:700;color:var(--blauw);padding:0 6px}
 /* bij een foto: glas in plaats van effen knoppen */
 #wereld.metfoto .mensen button{background:rgba(17,20,28,.68);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #wereld.metfoto .mensen button.praatknop{background:rgba(255,255,255,.88);color:#14223f}
-@media (prefers-reduced-motion:reduce){.beeld{transition:none}.punt::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.punt::before{animation:none}}
 #wereld.metfoto .mensen button.gehad{background:rgba(24,105,62,.88)}

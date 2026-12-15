@@ -3,7 +3,7 @@
   var T = THREE, D = window.EU3;
   function $(id) { return document.getElementById(id); }
   var canvas = $('doek'), wereld = $('wereld'), paneel = $('paneel');
-  var KEY = 'eu-level3-proef-v1';
+  var KEY = 'eu-level3-proef-v2';
   function leeg() { return { ding: {}, praat: {}, dia: [], naam: '', klas: '', missie: false }; }
   var S = leeg();
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -186,52 +186,135 @@
     if (hit.object.userData.did) openDing(hit.object.userData.did); else openPraat();
   });
 
-  // ---- foto-kamers: een echte foto met tikpunten in plaats van 3D
-  var fk = $('fotokamer'), beeld = $('beeld'), kiekjes = {};
+  // ---- foto-kamers: de foto als 3D-ruimte. Muren, vloer en meubels staan op hun eigen diepte en de foto
+  // wordt er vanuit het oorspronkelijke camerapunt op geprojecteerd.
+  var fk = $('fotokamer'), kiekjes = {}, ruimtes = {};
   D.PLEKKEN.forEach(function (p) { p.dingen.forEach(function (d) { if (d.kiek) { kiekjes[d.id] = new Image(); kiekjes[d.id].src = d.kiek; } }); });
   function isFoto() { return !!D.PLEKKEN[kamer].foto; }
+  var fcam = new T.PerspectiveCamera(50, 1, 0.05, 40);
+  var nu = null, naar = null, blik = { x: 0, y: 0 }, pan = 0.5, ingezoomd = null;
+
+  function maakRuimte(pl) {
+    var c = pl.d3, sc = new T.Scene(), lader = new T.TextureLoader();
+    function tex(u) { var t = lader.load(u); t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; }
+    var masker = tex(c.masker), voor = tex(pl.foto);
+    // rooster over de foto, elk punt op zijn diepte
+    function laag(plaatje, kanaal, diepte, deel, volgorde) {
+      var nx = 200, ny = 120, pos = [], idx = [];
+      for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) {
+        var u = c.b * (deel ? deel[0] + (deel[1] - deel[0]) * i / nx : -0.2 + 1.4 * i / nx), v = c.h * (deel ? j / ny : -0.1 + 1.25 * j / ny), z = diepte(u, v);
+        pos.push((u - c.cx) / c.f * z, -(v - c.cy) / c.f * z, -z);
+      }
+      for (var y = 0; y < ny; y++) for (var x = 0; x < nx; x++) { var p = y * (nx + 1) + x; idx.push(p, p + nx + 1, p + 1, p + 1, p + nx + 1, p + nx + 2); }
+      var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+      var mat = new T.ShaderMaterial({
+        transparent: kanaal !== null, depthTest: false, depthWrite: false, side: T.DoubleSide,
+        uniforms: { beeld: { value: plaatje }, masker: { value: masker }, kanaal: { value: kanaal || new T.Vector3() }, heel: { value: kanaal ? 0 : 1 },
+          f: { value: c.f }, c: { value: new T.Vector2(c.cx, c.cy) }, maat: { value: new T.Vector2(c.b, c.h) } },
+        vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform sampler2D beeld, masker; uniform vec3 kanaal; uniform float heel, f; uniform vec2 c, maat; varying vec3 w;' +
+          'void main(){ vec2 p = c + f * vec2(w.x, -w.y) / -w.z; vec2 uv = vec2(p.x / maat.x, 1.0 - p.y / maat.y);' +
+          'float a = heel > 0.5 ? 1.0 : dot(texture2D(masker, uv).rgb, kanaal); if (a < 0.02) discard; gl_FragColor = vec4(texture2D(beeld, uv).rgb, a); }'
+      });
+      var m = new T.Mesh(geo, mat); m.renderOrder = volgorde; m.frustumCulled = false; sc.add(m);
+    }
+    function klem(x, a, b) { return Math.max(a, Math.min(b, x)); }
+    // muren en vloer
+    laag(tex(c.achtergrond), null, function (u, v) {
+      var z = c.achter;
+      if (v > c.cy) z = Math.min(z, c.f * c.oog / (v - c.cy));
+      if (u < c.cx) z = Math.min(z, c.links * c.f / (c.cx - u));
+      if (u > c.cx) z = Math.min(z, c.rechts * c.f / (u - c.cx));
+      return z;
+    }, null, 0);
+    // bureau met spullen, bed, rugzak, stoel met jas
+    laag(tex(c.midden), new T.Vector3(1, 0, 0), function (u, v) { return v > c.cy ? klem(890 / (v - c.cy), 3.43, 3.85) : 3.85; }, [0.25, 0.69], 1);
+    laag(voor, new T.Vector3(0, 0, 1), function (u, v) { return v > c.cy ? klem(c.f * 0.62 / (v - c.cy), 2.3, 4.35) : 4.35; }, [0.63, 1], 2);
+    laag(voor, new T.Vector3(0, 1, 0), function () { return 3.17; }, [0.56, 0.72], 3);
+    laag(voor, new T.Vector3(0, 1, 0), function () { return 3.12; }, [0.34, 0.56], 4);
+    return sc;
+  }
+
   function toonKamer() {
     var pl = D.PLEKKEN[kamer];
-    fk.hidden = !pl.foto; canvas.hidden = !!pl.foto; $('veeg').hidden = true; wereld.classList.toggle('metfoto', !!pl.foto);
-    if (!pl.foto) { maat(); return; }
-    var img = $('kamerfoto');
-    img.alt = 'Foto van: ' + pl.naam;
-    if (img.getAttribute('src') !== pl.foto) { img.onload = function () { pas(true); }; img.src = pl.foto; }
+    fk.hidden = !pl.foto; $('veeg').hidden = true; wereld.classList.toggle('metfoto', !!pl.foto);
+    fk.classList.remove('dicht'); ingezoomd = null;
+    if (!pl.foto) return;
+    if (!ruimtes[pl.id]) ruimtes[pl.id] = maakRuimte(pl);
+    fk.setAttribute('aria-label', 'Ruimte: ' + pl.naam);
     $('punten').innerHTML = pl.dingen.map(function (d) {
       var r = S.ding[d.id], klaar = r && r.klaar;
-      return '<button class="punt' + (klaar ? ' gehad' : '') + '" data-d="' + d.id + '" style="left:' + d.vlak[0] * 100 + '%;top:' + d.vlak[1] * 100 + '%;width:' + d.vlak[2] * 100 + '%;height:' + d.vlak[3] * 100 + '%"><span>' + (klaar ? '&#10003; ' : '') + esc(d.naam) + '</span></button>';
+      return '<button class="punt' + (klaar ? ' gehad' : '') + '" data-d="' + d.id + '"><span>' + (klaar ? '&#10003; ' : '') + esc(d.naam) + '</span></button>';
     }).join('');
-    pas(true);
+    pan = 0.5; blik.x = blik.y = 0; nu = null; doelBeeld();
+    $('veeg').hidden = false;
   }
-  // de foto vult het hele vlak; op een smal scherm veeg je opzij
-  function pas(begin) {
-    var img = $('kamerfoto'), pl = D.PLEKKEN[kamer];
-    if (!pl.foto || !img.naturalWidth) return;
-    var w = wereld.clientWidth, h = wereld.clientHeight, v = img.naturalWidth / img.naturalHeight;
-    var bw = Math.max(w, h * v), bh = bw / v;
-    beeld.style.width = bw + 'px'; beeld.style.height = bh + 'px'; beeld.style.marginTop = Math.min(0, (h - bh) * 0.6) + 'px';
-    if (begin) { fk.scrollLeft = (bw - w) * pl.start; $('veeg').hidden = bw - w < 80; }
+  // welk stuk van de foto is in beeld: midden (u, v), breedte, afstand van dat vlak en waar het oog staat
+  function doelBeeld() {
+    var pl = D.PLEKKEN[kamer], c = pl.d3, W = wereld.clientWidth, H = wereld.clientHeight, verh = W / H;
+    var bw = Math.min(c.b * 0.93, c.h * 0.93 * verh), bh = bw / verh;
+    function klem(x, a, b) { return a > b ? (a + b) / 2 : Math.max(a, Math.min(b, x)); }
+    if (!ingezoomd) {
+      var speel = c.b * 0.93 - bw, u = c.b / 2 + (pan - 0.5) * speel;
+      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: (pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x, ey: blik.y, ez: 0 };
+      return;
+    }
+    var d = ingezoomd, wr = wereld.getBoundingClientRect(), pr = paneel.getBoundingClientRect(), onder = pr.width > W * 0.8;
+    var vw = onder ? W : Math.max(120, pr.left - wr.left), vh = onder ? Math.max(120, pr.top - wr.top) : H;
+    var ow = d.vlak[2] * c.b, oh = d.vlak[3] * c.h;
+    var s = Math.max(1.15, Math.min(3, vh * 0.6 / (oh * W / bw), vw * 0.6 / (ow * W / bw))), zw = bw / s, zh = zw / verh;
+    var ou = (d.vlak[0] + d.vlak[2] / 2) * c.b, ov = (d.vlak[1] + d.vlak[3] / 2) * c.h;
+    naar = { u: klem(ou + (W / 2 - vw / 2) * zw / W, zw / 2, c.b - zw / 2), v: klem(ov + (H / 2 - vh / 2) * zw / W, zh / 2, c.h - zh / 2 + (H - vh) / H * zh),
+      bw: zw, z: d.diep, ex: (ou - c.cx) / c.f * d.diep * 0.3, ey: 0, ez: -0.45 };
   }
   // inzoomen op het voorwerp, in het deel dat het paneel vrij laat
   function zoom(d) {
-    if (!d) { beeld.style.transform = ''; fk.classList.remove('dicht'); return; }
-    var w = wereld.clientWidth, h = wereld.clientHeight, bw = beeld.offsetWidth, bh = beeld.offsetHeight, boven = parseFloat(beeld.style.marginTop) || 0;
-    var wr = wereld.getBoundingClientRect(), pr = paneel.getBoundingClientRect(), onder = pr.width > w * 0.8;
-    var vw = onder ? w : Math.max(120, pr.left - wr.left), vh = onder ? Math.max(120, pr.top - wr.top) : h;
-    var s = Math.max(1.15, Math.min(3, vh * 0.6 / (d.vlak[3] * bh), vw * 0.6 / (d.vlak[2] * bw)));
-    var x = fk.scrollLeft + vw / 2 - s * (d.vlak[0] + d.vlak[2] / 2) * bw, y = vh / 2 - boven - s * (d.vlak[1] + d.vlak[3] / 2) * bh;
-    x = Math.min(fk.scrollLeft, Math.max(fk.scrollLeft + w - s * bw, x));
-    y = Math.min(-boven, Math.max(vh - boven - s * bh, y));
-    fk.classList.add('dicht'); $('veeg').hidden = true;
-    beeld.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    var was = ingezoomd; ingezoomd = d || null;
+    if (!isFoto()) return;
+    fk.classList.toggle('dicht', !!d);
+    if (d) $('veeg').hidden = true;
+    if (d || was) doelBeeld();
+  }
+  var punt = new T.Vector3();
+  function tekenFoto(t) {
+    var pl = D.PLEKKEN[kamer], c = pl.d3, W = wereld.clientWidth, H = wereld.clientHeight;
+    if (!naar) return;
+    if (!nu || rustig) nu = Object.assign({}, naar);
+    else Object.keys(naar).forEach(function (k) { nu[k] += (naar[k] - nu[k]) * 0.08; });
+    // heel zacht meebewegen, zodat je de diepte ziet
+    var ex = nu.ex + (rustig || ingezoomd ? 0 : Math.sin(t / 2600) * 0.05), ey = nu.ey + (rustig || ingezoomd ? 0 : Math.sin(t / 3700) * 0.025);
+    var bh = nu.bw * H / W, x0 = (nu.u - nu.bw / 2 - c.cx) / c.f * nu.z, x1 = (nu.u + nu.bw / 2 - c.cx) / c.f * nu.z;
+    var y0 = -(nu.v - bh / 2 - c.cy) / c.f * nu.z, y1 = -(nu.v + bh / 2 - c.cy) / c.f * nu.z, n = 0.05 / (nu.z + nu.ez);
+    fcam.position.set(ex, ey, nu.ez); fcam.updateMatrixWorld();
+    fcam.projectionMatrix.makePerspective((x0 - ex) * n, (x1 - ex) * n, (y0 - ey) * n, (y1 - ey) * n, 0.05, 40);
+    fcam.projectionMatrixInverse.copy(fcam.projectionMatrix).invert();
+    renderer.render(ruimtes[pl.id], fcam);
+    // de tikpunten volgen de voorwerpen
+    var knop = $('punten').children;
+    pl.dingen.forEach(function (d, i) {
+      var z = d.diep, u = (d.vlak[0] + d.vlak[2] / 2) * c.b, v = (d.vlak[1] + d.vlak[3] / 2) * c.h, b = knop[i];
+      punt.set((u - c.cx) / c.f * z, -(v - c.cy) / c.f * z, -z).project(fcam);
+      var kw = d.vlak[2] * c.b * W / nu.bw, kh = d.vlak[3] * c.h * W / nu.bw;
+      b.style.width = kw + 'px'; b.style.height = kh + 'px';
+      b.style.transform = 'translate(' + ((punt.x + 1) / 2 * W - kw / 2) + 'px,' + ((1 - punt.y) / 2 * H - kh / 2) + 'px)';
+    });
   }
   $('punten').onclick = function (e) { var b = e.target.closest('button'); if (b) openDing(b.dataset.d); };
-  ['pointerdown', 'touchstart', 'wheel'].forEach(function (s) { fk.addEventListener(s, function () { $('veeg').hidden = true; }, { passive: true }); });
-  // op een laptop kun je de foto ook verslepen
+  // slepen: rondkijken
   var sleep = null, gesleept = false;
-  fk.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; sleep = { x: e.clientX, l: fk.scrollLeft }; gesleept = false; });
-  window.addEventListener('pointermove', function (e) { if (!sleep || fk.classList.contains('dicht')) return; if (Math.abs(e.clientX - sleep.x) > 6) gesleept = true; if (gesleept) fk.scrollLeft = sleep.l - (e.clientX - sleep.x); });
-  window.addEventListener('pointerup', function () { sleep = null; });
+  fk.addEventListener('pointerdown', function (e) { if (e.button || ingezoomd) return; sleep = { x: e.clientX, y: e.clientY, pan: pan, bx: blik.x, by: blik.y }; gesleept = false; $('veeg').hidden = true; });
+  window.addEventListener('pointermove', function (e) {
+    if (!sleep || ingezoomd) return;
+    var dx = e.clientX - sleep.x, dy = e.clientY - sleep.y;
+    if (Math.hypot(dx, dy) > 8) gesleept = true;
+    if (!gesleept) return;
+    var c = D.PLEKKEN[kamer].d3, W = wereld.clientWidth, H = wereld.clientHeight, speel = c.b * 0.93 - Math.min(c.b * 0.93, c.h * 0.93 * W / H);
+    if (speel > 60) pan = Math.max(0, Math.min(1, sleep.pan - dx * (c.h * 0.93 / H) / speel));
+    else blik.x = Math.max(-0.35, Math.min(0.35, sleep.bx - dx / W * 0.9));
+    blik.y = Math.max(-0.12, Math.min(0.18, sleep.by + dy / H * 0.5));
+    doelBeeld();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (s) { window.addEventListener(s, function () { sleep = null; }); });
   fk.addEventListener('click', function (e) { if (gesleept) { e.stopPropagation(); e.preventDefault(); gesleept = false; } }, true);
 
   // ---- paneel
@@ -459,7 +542,7 @@
 
   $('kaartknop').onclick = openKaart; $('kamernaam').onclick = openKaart; $('volgende').onclick = function () { naarKamer(kamer + 1); }; $('infoknop').onclick = openCarrousel; $('werkknop').onclick = openWerk;
   function maat() { var w = wereld.clientWidth, h = wereld.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 52; cam.updateProjectionMatrix(); }
-  window.addEventListener('resize', function () { maat(); pas(false); });
+  window.addEventListener('resize', function () { maat(); if (isFoto()) doelBeeld(); });
   var oog = new T.Vector3(), doel = new T.Vector3(), nuOog = new T.Vector3(), nuDoel = new T.Vector3(), vorigeKamer = -1;
   function loop(t) {
     var smal = cam.aspect < 1, kx = kamer * STAP;
@@ -480,7 +563,7 @@
       mensen.forEach(function (m, j) { var l = m.userData.lijf, s = t / 1000 + j * 1.7, praat = j === kamer && t < praatTot; l.romp.scale.y = 1 + Math.sin(s * 1.8) * 0.008; l.hoofd.rotation.y = Math.sin(s * 0.45) * 0.25; l.armen[1].rotation.x = praat ? -0.55 + Math.sin(s * 6) * 0.22 : 0; l.mond.scale.y = praat ? 1 + Math.abs(Math.sin(s * 11)) * 2.2 : 1; });
       dingen.forEach(function (p, j) { p.userData.merk.rotation.y = t / 620 + j; p.userData.merk.position.y = 1.12 + Math.sin(t / 340 + j) * 0.04; });
     }
-    if (!isFoto()) renderer.render(scene, cam); requestAnimationFrame(loop);
+    if (isFoto()) tekenFoto(t); else renderer.render(scene, cam); requestAnimationFrame(loop);
   }
   maat(); update(); toonKamer(); if (!S.missie) openMissie(); requestAnimationFrame(loop);
 })();

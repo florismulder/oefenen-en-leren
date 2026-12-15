@@ -6,17 +6,20 @@ window.EU3 = {
   // bron: [betrouwbare bron, wat daar staat], fout: [twijfelachtige bron, wat daar staat]
   PLEKKEN: [
     { id: 'slaapkamer', tijd: '07:00', naam: 'Slaapkamer',
-      // foto-kamer: vlak = [links, boven, breedte, hoogte] als deel van de foto, start = waar een telefoon begint
-      foto: '/eu-l3-slaapkamer.jpg', start: 0.5,
+      // 3D-kamer uit een foto. vlak = [links, boven, breedte, hoogte] als deel van de foto, diep = afstand in meters
+      foto: '/eu-l3-slaapkamer.jpg',
+      // camera van de foto (brandpunt, midden, horizon), hoogte, kamermaten en de losse meubels
+      d3: { b: 2576, h: 1449, f: 2022, cx: 1290, cy: 520, oog: 1.19, achter: 4.4, links: 1.45, rechts: 2.07, focus: 3.85,
+        achtergrond: '/eu-l3-3d-achter.jpg', midden: '/eu-l3-3d-midden.jpg', masker: '/eu-l3-3d-masker.png' },
       praat: { wie: 'Noor, je huisgenoot', zegt: 'Die cookiemelding weer. Dat is gewoon iets van de website zelf.', vraag: 'Weet je dat zeker?', antwoord: 'Eh, nee. Ik denk het. Zoek het zelf maar op.' },
       dingen: [
-        { id: 'cookie', naam: 'Cookiemelding', prop: 'telefoon', vlak: [0.421, 0.430, 0.027, 0.090], kiek: '/eu-l3-k-cookie.jpg', zie: 'Je opent een site. Eerst moet je kiezen: cookies accepteren of weigeren.', eu: true,
+        { id: 'cookie', naam: 'Cookiemelding', prop: 'telefoon', diep: 3.85, vlak: [0.421, 0.430, 0.027, 0.090], kiek: '/eu-l3-k-cookie.jpg', zie: 'Je opent een site. Eerst moet je kiezen: cookies accepteren of weigeren.', eu: true,
           bron: ['europa.eu, de site van de EU', 'Een website mag niet zomaar volgcookies op je telefoon zetten. Eerst moet jij ja zeggen.'],
           fout: ['Een reactie onder een video', 'Elke site verzint die melding zelf. Je moet altijd op accepteren drukken.'] },
-        { id: 'shampoo', naam: 'Shampoo', prop: 'fles', vlak: [0.575, 0.404, 0.025, 0.104], kiek: '/eu-l3-k-shampoo.jpg', zie: 'Op het flesje staat een konijntje. Is dit op dieren getest?', eu: true,
+        { id: 'shampoo', naam: 'Shampoo', prop: 'fles', diep: 3.85, vlak: [0.575, 0.404, 0.025, 0.104], kiek: '/eu-l3-k-shampoo.jpg', zie: 'Op het flesje staat een konijntje. Is dit op dieren getest?', eu: true,
           bron: ['De site van de Europese Commissie', 'Sinds 11 maart 2013 mag je in de EU geen make-up of shampoo verkopen die daarvoor op dieren is getest.'],
           fout: ['Een reclame van een merk', 'Alleen ons merk test niet op dieren. Andere merken mogen dat gewoon.'] },
-        { id: 'vakantie', naam: 'Vakantiekalender', prop: 'kalender', vlak: [0.441, 0.182, 0.120, 0.175], zie: 'Aan de muur hangt de kalender. Nog een paar weken tot de schoolvakantie.', eu: false,
+        { id: 'vakantie', naam: 'Vakantiekalender', prop: 'kalender', diep: 4.4, vlak: [0.441, 0.182, 0.120, 0.175], zie: 'Aan de muur hangt de kalender. Nog een paar weken tot de schoolvakantie.', eu: false,
           uitleg: 'Schoolvakanties regelt Nederland zelf. Elk EU-land doet dat anders.' }
       ] },
     { id: 'keuken', tijd: '07:30', naam: 'Keuken',
