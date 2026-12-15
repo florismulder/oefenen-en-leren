@@ -15,156 +15,151 @@
   function dicht(m) { return m.lock && !S.open[m.id]; }
   function wachtend() { var n = aantal(); return D.BERICHTEN.filter(function (b) { return n >= b.na && S.post[b.id] === undefined; }); }
 
-  // ---- scene
+  // ---- foto-kamers: elke ruimte is een foto met een dieptekaart. De foto wordt een 3D-vlak, zodat je met slepen rondkijkt.
   var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  var scene = new T.Scene();
-  scene.background = new T.Color(0x151b2b);
-  scene.fog = new T.Fog(0x151b2b, 13, 26);
-  var cam = new T.PerspectiveCamera(60, 1, 0.1, 60);
-  scene.add(new T.HemisphereLight(0xfdf4e4, 0x4a4a5a, 0.68));
-  var zon = new T.DirectionalLight(0xfff0d8, 0.62);
-  zon.castShadow = true; zon.shadow.mapSize.set(1024, 1024); zon.shadow.bias = -0.0008; zon.shadow.radius = 4;
-  Object.assign(zon.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 });
-  scene.add(zon); scene.add(zon.target);
-  var MATS = {};
-  function mat(c) { return MATS[c] || (MATS[c] = new T.MeshLambertMaterial({ color: c })); }
-  function vorm(geo, c, x, y, z, g) { var m = new T.Mesh(geo, typeof c === 'number' ? mat(c) : c); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
-  function doos(w, h, d, c, x, y, z, g) { return vorm(new T.BoxGeometry(w, h, d), c, x, y, z, g); }
-  function cil(r, h, c, x, y, z, g, r2) { return vorm(new T.CylinderGeometry(r, r2 === undefined ? r : r2, h, 20), c, x, y, z, g); }
-  function bol(r, c, x, y, z, g) { return vorm(new T.SphereGeometry(r, 18, 14), c, x, y, z, g); }
-  function doekje(w, h, teken) { var c = document.createElement('canvas'); c.width = w; c.height = h; teken(c.getContext('2d'), w, h); var t = new T.CanvasTexture(c); t.anisotropy = 4; return t; }
-  function herhaal(t, x, y) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(x, y); return t; }
-  function vlak(w, h, tex, x, y, z, g, licht) { var m = new T.Mesh(new T.PlaneGeometry(w, h), licht ? new T.MeshLambertMaterial({ map: tex }) : new T.MeshBasicMaterial({ map: tex })); m.position.set(x, y, z); m.receiveShadow = !!licht; g.add(m); return m; }
-  var toeval = 7; function rnd() { toeval = (toeval * 16807) % 2147483647; return toeval / 2147483647; }
-
-  // ---- materialen uit code (geen downloads)
-  function ruis(k, w, h, n, a) { for (var i = 0; i < n; i++) { k.fillStyle = 'rgba(' + (rnd() > 0.5 ? '255,255,255,' : '0,0,0,') + rnd() * a + ')'; k.fillRect(rnd() * w, rnd() * h, 2, 2); } }
-  var VLOER = {
-    parket: doekje(512, 512, function (k) { for (var y = 0; y < 512; y += 32) for (var x = -(y * 3 % 128); x < 512; x += 128) { k.fillStyle = 'hsl(30,' + (38 + rnd() * 10) + '%,' + (38 + rnd() * 12) + '%)'; k.fillRect(x, y, 127, 31); } ruis(k, 512, 512, 5000, 0.12); }),
-    tapijt: function (kleur) { return doekje(256, 256, function (k) { k.fillStyle = kleur; k.fillRect(0, 0, 256, 256); ruis(k, 256, 256, 6000, 0.14); }); },
-    steen: doekje(512, 512, function (k) { k.fillStyle = '#6d6a66'; k.fillRect(0, 0, 512, 512); for (var y = 0; y < 512; y += 32) for (var x = (y / 32 % 2) * -24; x < 512; x += 48) { k.fillStyle = 'hsl(30,6%,' + (48 + rnd() * 18) + '%)'; k.beginPath(); k.roundRect(x + 2, y + 2, 43, 27, 7); k.fill(); } ruis(k, 512, 512, 4000, 0.15); }),
-    marmer: doekje(512, 512, function (k) { for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) { k.fillStyle = (x + y) % 2 ? '#d9d4ca' : '#b9b2a6'; k.fillRect(x * 128, y * 128, 128, 128); } k.strokeStyle = 'rgba(90,80,70,.22)'; for (var i = 0; i < 40; i++) { var a = rnd() * 512, b = rnd() * 512; k.beginPath(); k.moveTo(a, b); k.bezierCurveTo(a + 40, b + rnd() * 40, a + 30, b + 60, a + 90, b + 70); k.stroke(); } })
+  var fk = $('fotokamer'), fcam = new T.PerspectiveCamera(50, 1, 0.05, 40), ruimtes = {};
+  var rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function F(achter, valFar, valNear, mensen) { return { b: 2576, h: 1449, f: 2022, cx: 1288, cy: 700, oog: 1.5, achter: achter, focus: achter * 0.55, dz: [achter, 4, valFar, valNear], mensen: mensen, diep: {}, start: 0.5 }; }
+  // vlak = [x, y, breedte, hoogte] als deel van de foto
+  var FOTO = {
+    pers: F(7, 31, 236, { woordvoerder: [0.43, 0.3, 0.14, 0.36], archief: [0.0, 0.3, 0.25, 0.26] }),
+    commissie: F(6, 29, 245, { ambtenaar: [0.42, 0.3, 0.14, 0.36] }),
+    parlement: Object.assign(F(9, 28, 243, { hongaar: [0.1, 0.38, 0.12, 0.24], mepvoor: [0.21, 0.38, 0.12, 0.4], meptegen: [0.67, 0.38, 0.12, 0.37], meproaming: [0.76, 0.38, 0.12, 0.27] }), { start: 0.27 }),
+    raad: F(8, 36, 240, { nlambtenaar: [0.43, 0.28, 0.14, 0.36] }),
+    europeseraad: F(10, 32, 246, { leiders: [0.43, 0.28, 0.14, 0.36] }),
+    cafe: F(7, 16, 244, { lobbygroot: [0.22, 0.3, 0.14, 0.5], consument: [0.43, 0.3, 0.14, 0.5], lobbyklein: [0.64, 0.3, 0.14, 0.5] }),
+    plein: Object.assign(F(14, 6, 249, { boer: [0.15, 0.3, 0.14, 0.5], vlogger: [0.33, 0.3, 0.14, 0.5], reparateur: [0.53, 0.3, 0.14, 0.5], milieu: [0.73, 0.3, 0.14, 0.5] }), { start: 0.4 }),
+    hof: F(10, 42, 248, { rechter: [0.43, 0.31, 0.14, 0.34] })
   };
-  function muurTex(basis, lambris) { return doekje(512, 512, function (k) { k.fillStyle = basis; k.fillRect(0, 0, 512, 512); ruis(k, 512, 512, 3500, 0.05); if (lambris) { k.fillStyle = lambris; k.fillRect(0, 400, 512, 112); k.strokeStyle = 'rgba(0,0,0,.25)'; k.lineWidth = 3; for (var x = 8; x < 512; x += 64) k.strokeRect(x, 414, 48, 82); k.fillStyle = 'rgba(255,255,255,.35)'; k.fillRect(0, 398, 512, 5); } }); }
-  var stad = doekje(512, 360, function (k) {
-    var g = k.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, '#7fb0e8'); g.addColorStop(1, '#e8eef6'); k.fillStyle = g; k.fillRect(0, 0, 512, 360);
-    k.fillStyle = 'rgba(255,255,255,.8)'; [[90, 60], [320, 40], [440, 90]].forEach(function (p) { [0, 30, 60].forEach(function (d) { k.beginPath(); k.arc(p[0] + d, p[1] + (d === 30 ? -12 : 0), 24, 0, 7); k.fill(); }); });
-    [[0, 190, 70, '#8a6f62'], [68, 150, 50, '#b59a80'], [118, 210, 60, '#9b5f50'], [178, 100, 70, '#6f8397'], [250, 180, 46, '#c3ab8b'], [296, 130, 80, '#54708c'], [378, 200, 60, '#a0705c'], [438, 165, 74, '#8b8f99']].forEach(function (h) {
-      k.fillStyle = h[3]; k.fillRect(h[0], h[1], h[2], 360 - h[1]); k.fillStyle = 'rgba(255,255,255,.55)';
-      for (var y = h[1] + 10; y < 350; y += 20) for (var x = h[0] + 7; x < h[0] + h[2] - 10; x += 15) k.fillRect(x, y, 8, 11);
-    });
-  });
-  var euVlag = doekje(300, 200, function (k) { k.fillStyle = '#003399'; k.fillRect(0, 0, 300, 200); k.fillStyle = '#ffcc00'; k.font = '26px Arial'; k.textAlign = 'center'; k.textBaseline = 'middle'; for (var i = 0; i < 12; i++) k.fillText('★', 150 + Math.sin(i * Math.PI / 6) * 66, 100 - Math.cos(i * Math.PI / 6) * 66); });
-  function vlag(x, z, g) { cil(0.025, 2.2, 0xc9ccd4, x, 1.1, z, g); bol(0.05, 0xc8a24a, x, 2.22, z, g); var f = vlak(0.75, 0.5, euVlag, x + 0.39, 1.9, z, g, true); f.rotation.y = -0.15; }
-  function raam(x, y, b, h, g) { vlak(b, h, stad, x, y, -3.38, g); var c = 0x3a3f4a; [[0, h / 2, b + 0.12, 0.08], [0, -h / 2, b + 0.2, 0.12], [-b / 2, 0, 0.08, h], [b / 2, 0, 0.08, h], [0, 0, 0.05, h]].forEach(function (r) { doos(r[2], r[3], 0.1, c, x + r[0], y + r[1], -3.36, g); }); }
-  function plant(x, z, g) { cil(0.2, 0.42, 0x8c4a35, x, 0.21, z, g, 0.14); for (var i = 0; i < 9; i++) { var b = bol(0.17, i % 2 ? 0x2f6b43 : 0x3d8a52, x + (rnd() - 0.5) * 0.35, 0.6 + rnd() * 0.6, z + (rnd() - 0.5) * 0.3, g); b.scale.set(0.8, 1.3, 0.8); } }
-  function lamp(x, y, z, g) { cil(0.008, 2, 0x222222, x, y + 1.1, z, g); cil(0.09, 0.22, 0x2b2f3a, x, y, z, g, 0.3); var l = new T.Mesh(new T.CircleGeometry(0.27, 20), new T.MeshBasicMaterial({ color: 0xfff1c4 })); l.rotation.x = Math.PI / 2; l.position.set(x, y - 0.112, z); g.add(l); }
-  function bord(k1, k2, g) {
-    var t = doekje(768, 172, function (k) { k.fillStyle = '#14305f'; k.fillRect(0, 0, 768, 172); k.strokeStyle = '#c8a24a'; k.lineWidth = 6; k.strokeRect(8, 8, 752, 156); k.fillStyle = '#fff'; k.textAlign = 'center'; var s = 64; do { k.font = 'bold ' + s + 'px Arial'; s -= 2; } while (k.measureText(k1).width > 700); k.fillText(k1, 384, 86); k.font = 'bold 32px Arial'; k.fillStyle = '#c9d4ee'; k.fillText(k2, 384, 138); });
-    vlak(3.4, 0.76, t, 0, 3.05, -3.33, g);
-  }
-  function stoel(x, z, rot, c, g) { var s = new T.Group(); s.position.set(x, 0, z); s.rotation.y = rot; g.add(s); doos(0.38, 0.08, 0.38, c, 0, 0.46, 0, s); doos(0.36, 0.42, 0.06, c, 0, 0.76, 0.17, s); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) { cil(0.018, 0.44, 0x2a2d35, p[0] * 0.15, 0.22, p[1] * 0.15, s); }); }
-  function tafelblad(b, d, x, z, g) { var hout = new T.MeshLambertMaterial({ map: VLOER.parket }); doos(b, 0.08, d, hout, x, 0.76, z, g); doos(b - 0.3, 0.68, 0.08, 0x4a2f1a, x, 0.38, z + d / 2 - 0.12, g); for (var i = -1; i <= 1; i++) { var px = x + i * b / 3; cil(0.008, 0.22, 0x222222, px, 0.9, z, g); bol(0.035, 0x222222, px, 1.02, z, g); doos(0.26, 0.012, 0.19, 0xf6f3e8, px + 0.3, 0.807, z, g); cil(0.04, 0.12, 0xbfe0f0, px - 0.28, 0.86, z, g); } }
-  var DECOR = {
-    pers: function (g) { raam(-2.8, 2.1, 1.5, 1.7, g); raam(2.8, 2.1, 1.5, 1.7, g); for (var r = 0; r < 2; r++) for (var i = 0; i < 6; i++) stoel(-2.5 + i, 1.3 + r * 0.9, 0, 0x2f3f63, g); tafelblad(2.6, 0.6, 0, -2, g); vlag(-1.9, -3, g); vlag(1.2, -3, g); },
-    commissie: function (g) { raam(-2.6, 1.9, 1.7, 2, g); raam(2.6, 1.9, 1.7, 2, g); tafelblad(4.6, 1, 0, -1.8, g); for (var i = 0; i < 8; i++) stoel(-2.1 + i * 0.6, -2.55, Math.PI, 0x1f3a63, g); for (var v = 0; v < 3; v++) vlag(-1.5 + v * 1.2, -3.1, g); plant(-4, -2.8, g); plant(4, -2.8, g); },
-    parlement: function (g) { [2, 2.7, 3.4].forEach(function (r, rij) { for (var i = 0, n = 9 + rij * 3; i < n; i++) { var a = 0.15 + i * (Math.PI - 0.3) / (n - 1), x = Math.cos(a) * r, z = 0.3 - Math.sin(a) * r, rot = Math.atan2(-Math.cos(a), Math.sin(a)); stoel(x, z, rot, 0x1f4a96, g); var t = doos(0.42, 0.06, 0.2, 0x8a5a2b, x - Math.cos(a) * 0.33, 0.66, z + Math.sin(a) * 0.33, g); t.rotation.y = rot; } }); for (var v = 0; v < 8; v++) vlag(-3.9 + v * 1.05, -3.15, g); },
-    raad: function (g) { raam(-3, 2, 1.4, 1.8, g); raam(3, 2, 1.4, 1.8, g); var t = cil(1.6, 0.09, new T.MeshLambertMaterial({ map: VLOER.parket }), 0, 0.76, -1.7, g); t.scale.z = 0.6; cil(0.3, 0.72, 0x4a2f1a, 0, 0.36, -1.7, g); for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2; stoel(Math.cos(a) * 2, -1.7 + Math.sin(a) * 1.3, Math.atan2(Math.cos(a) * 2, Math.sin(a) * 1.3), 0x2f6b43, g); doos(0.22, 0.1, 0.02, 0xf6f3e8, Math.cos(a) * 1.25, 0.86, -1.7 + Math.sin(a) * 0.72, g); } for (var v = 0; v < 5; v++) vlag(-2.2 + v * 1.05, -3.1, g); },
-    europeseraad: function (g) { raam(-2.9, 2, 1.5, 1.9, g); raam(2.9, 2, 1.5, 1.9, g); cil(2.3, 0.02, new T.MeshLambertMaterial({ map: VLOER.tapijt('#8c2f39') }), 0, 0.015, -1.2, g); cil(1.1, 0.08, 0xeee8d8, 0, 0.76, -1.8, g); cil(0.2, 0.72, 0x5b4630, 0, 0.36, -1.8, g); for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2 + 0.5; stoel(Math.cos(a) * 1.45, -1.8 + Math.sin(a) * 1.2, Math.atan2(Math.cos(a), Math.sin(a)), 0x5b4630, g); } for (var v = 0; v < 7; v++) { cil(0.022, 1.9, 0xc9ccd4, -1.8 + v * 0.6, 0.95, -3.15, g); doos(0.36, 0.24, 0.02, [0xae1c28, 0x1f4a96, 0xffd23f, 0x3d7a4a][v % 4], -1.6 + v * 0.6, 1.75, -3.15, g); } },
-    cafe: function (g) { raam(-3, 2.1, 1.3, 1.5, g); raam(3, 2.1, 1.3, 1.5, g); doos(4, 1, 0.55, new T.MeshLambertMaterial({ map: VLOER.parket }), 0, 0.5, -2.5, g); doos(4.2, 0.07, 0.75, 0x2b1d14, 0, 1.04, -2.45, g); [1.5, 2].forEach(function (y) { doos(3.8, 0.05, 0.25, 0x3a2717, 0, y, -3.25, g); for (var i = 0; i < 16; i++) { var x = -1.75 + i * 0.233, c = [0x3d7a4a, 0x8c2f39, 0xc8a24a, 0x6aa0c0][(i + (y > 1.7)) % 4]; cil(0.055, 0.22, c, x, y + 0.14, -3.22, g); cil(0.018, 0.12, c, x, y + 0.3, -3.22, g); } }); [-1.2, 0, 1.2].forEach(function (x) { lamp(x, 2.5, -2.2, g); }); [-2.9, 2.9].forEach(function (x) { cil(0.45, 0.05, 0x2b2b3a, x, 0.75, -0.6, g); cil(0.035, 0.75, 0x2b2b3a, x, 0.37, -0.6, g); cil(0.06, 0.11, 0xffffff, x + 0.1, 0.84, -0.6, g); stoel(x, -1.2, Math.PI, 0x6b4a2f, g); }); },
-    plein: function (g) { vlak(9, 4.2, stad, 0, 2.1, -3.38, g); [-3.7, 3.7].forEach(function (x) { cil(0.1, 1.3, 0x5b3a1c, x, 0.65, -2.4, g, 0.16); for (var i = 0; i < 12; i++) bol(0.36, i % 2 ? 0x2f6b43 : 0x45955a, x + (rnd() - 0.5) * 0.9, 1.5 + rnd() * 0.8, -2.4 + (rnd() - 0.5) * 0.6, g); }); cil(1.1, 0.3, 0xb8bcc6, 0, 0.15, -2.3, g); cil(1, 0.06, 0x6ab4e0, 0, 0.3, -2.3, g); cil(0.12, 0.9, 0xb8bcc6, 0, 0.6, -2.3, g); cil(0.4, 0.08, 0xb8bcc6, 0, 1.05, -2.3, g); bol(0.12, 0x6ab4e0, 0, 1.2, -2.3, g); for (var v = 0; v < 2; v++) vlag(-2.2 + v * 3.8, -3.1, g); [-2.4, 2.4].forEach(function (x) { doos(1.1, 0.07, 0.35, 0x8a5a2b, x, 0.45, -1.4, g); doos(1.1, 0.3, 0.05, 0x8a5a2b, x, 0.75, -1.58, g); }); },
-    hof: function (g) { tafelblad(3.8, 0.7, 0, -2, g); for (var i = -1; i <= 1; i++) stoel(i * 1.2, -2.7, Math.PI, 0x6b1f2b, g); [-3.4, -2.2, 2.2, 3.4].forEach(function (x) { cil(0.19, 3.4, 0xece7da, x, 1.7, -3, g, 0.23); doos(0.6, 0.14, 0.5, 0xece7da, x, 3.45, -3, g); doos(0.6, 0.14, 0.5, 0xece7da, x, 0.07, -3, g); }); cil(0.03, 0.8, 0xc8a24a, 1.4, 1.2, -1.9, g); doos(0.9, 0.035, 0.035, 0xc8a24a, 1.4, 1.6, -1.9, g); [-0.42, 0.42].forEach(function (d) { cil(0.006, 0.25, 0xc8a24a, 1.4 + d, 1.47, -1.9, g); cil(0.15, 0.025, 0xc8a24a, 1.4 + d, 1.34, -1.9, g); }); }
-  };
-
-  // ---- mensen
-  var HUID = [0xf1c7a6, 0xc88f66, 0x8d5a3b, 0xe4b08c], HAAR = [0x3a2a1a, 0x191512, 0xc9a45c, 0x8d8f96, 0x7a3b22];
-  function ledemaat(r, len, c, x, y, z, g) { var p = new T.Group(); p.position.set(x, y, z); g.add(p); cil(r, len, c, 0, -len / 2, 0, p, r * 0.8); bol(r, c, 0, 0, 0, p); return p; }
-  function persoon(nr, jas, g) {
-    var huid = HUID[nr % 4], haar = HAAR[(nr * 3) % 5], broek = [0x23262f, 0x34404f, 0x4a4038][nr % 3], stijl = nr % 4;
-    [-0.1, 0.1].forEach(function (x) { ledemaat(0.078, 0.58, broek, x, 0.64, 0, g); var s = bol(0.085, 0x14100e, x, 0.05, 0.05, g); s.scale.set(0.95, 0.6, 1.5); });
-    var romp = vorm(new T.LatheGeometry([[0.001, 0], [0.19, 0], [0.17, 0.16], [0.225, 0.42], [0.2, 0.5], [0.08, 0.57], [0.001, 0.58]].map(function (p) { return new T.Vector2(p[0], p[1]); }), 20), jas, 0, 0.58, 0, g); romp.scale.z = 0.68;
-    doos(0.09, 0.2, 0.02, 0xf4f4f2, 0, 1.03, 0.142, g); if (stijl < 2) doos(0.035, 0.18, 0.012, [0x8c2f39, 0x1f4a96][stijl], 0, 1.02, 0.156, g);
-    doos(0.09, 0.11, 0.015, 0xffffff, 0.09, 0.86, 0.148, g); doos(0.07, 0.025, 0.005, 0x1f4a96, 0.09, 0.89, 0.158, g);
-    var armen = [-1, 1].map(function (k) { var a = ledemaat(0.062, 0.46, jas, k * 0.235, 1.06, 0, g); a.rotation.z = k * 0.11; bol(0.055, huid, 0, -0.5, 0, a); return a; });
-    cil(0.055, 0.09, huid, 0, 1.19, 0, g);
-    var hoofd = new T.Group(); hoofd.position.set(0, 1.36, 0); g.add(hoofd);
-    bol(0.16, huid, 0, 0, 0, hoofd).scale.set(0.95, 1.1, 0.96);
-    var ogen = [-0.055, 0.055].map(function (x) { var w = bol(0.026, 0xffffff, x, 0.022, 0.138, hoofd); w.scale.set(1, 0.7, 0.55); var p = bol(0.012, 0x1b120c, x, 0.022, 0.155, hoofd); doos(0.058, 0.012, 0.012, haar, x, 0.066, 0.149, hoofd); return [w, p]; });
-    bol(0.022, huid, 0, -0.022, 0.155, hoofd).scale.set(0.8, 1.2, 0.9);
-    var mond = doos(0.062, 0.014, 0.01, 0x8c3f3f, 0, -0.075, 0.143, hoofd);
-    [-0.152, 0.152].forEach(function (x) { bol(0.028, huid, x, 0, 0, hoofd).scale.set(0.5, 1, 0.8); });
-    var kap = vorm(new T.SphereGeometry(0.17, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), haar, 0, 0.022, -0.008, hoofd); kap.scale.set(0.97, 1.1, 1); kap.rotation.x = -0.22;
-    var achter = bol(0.15, haar, 0, 0.02, -0.04, hoofd); achter.scale.set(1.02, 1.02, 0.95);
-    if (stijl === 1) { var lang = cil(0.14, 0.26, haar, 0, -0.08, -0.07, hoofd, 0.17); lang.scale.z = 0.6; }
-    if (stijl === 3) bol(0.075, haar, 0, 0.13, -0.13, hoofd);
-    if (nr % 3 === 2) { [-0.055, 0.055].forEach(function (x) { var r = vorm(new T.TorusGeometry(0.038, 0.006, 8, 20), 0x222222, x, 0.022, 0.163, hoofd); r.castShadow = false; }); doos(0.04, 0.007, 0.007, 0x222222, 0, 0.028, 0.165, hoofd); }
-    return { hoofd: hoofd, armen: armen, romp: romp, mond: mond, ogen: ogen };
+  function maakRuimte(id) {
+    var c = FOTO[id], sc = new T.Scene(), t = new T.TextureLoader().load('/eu-l2-' + id + '.jpg');
+    t.generateMipmaps = false; t.minFilter = T.LinearFilter;
+    var im = new Image(); im.onload = function () {
+      var cv = document.createElement('canvas'), w = 258, h = 145; cv.width = w; cv.height = h; var g = cv.getContext('2d'); g.drawImage(im, 0, 0, w, h);
+      var px = g.getImageData(0, 0, w, h).data;
+      function zv(v) { return Math.max(0.6, Math.min(c.achter * 1.25, c.dz[0] - (v - c.dz[2]) * (c.dz[0] - c.dz[1]) / (c.dz[3] - c.dz[2]))); }
+      function z(i, j) { return zv(px[(Math.min(h - 1, j) * w + Math.min(w - 1, i)) * 4]); }
+      var pos = [], idx = [];
+      for (var j = 0; j <= h; j++) for (var i = 0; i <= w; i++) { var zz = z(i, j), u = c.b * i / w, v = c.h * j / h; pos.push((u - c.cx) / c.f * zz, -(v - c.cy) / c.f * zz, -zz); }
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var p = y * (w + 1) + x; idx.push(p, p + w + 1, p + 1, p + 1, p + w + 1, p + w + 2); }
+      var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+      var mat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, side: T.DoubleSide,
+        uniforms: { beeld: { value: t }, f: { value: c.f }, c: { value: new T.Vector2(c.cx, c.cy) }, maat: { value: new T.Vector2(c.b, c.h) } },
+        vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform sampler2D beeld; uniform float f; uniform vec2 c, maat; varying vec3 w; void main(){ vec2 p = c + f * vec2(w.x, -w.y) / -w.z; gl_FragColor = vec4(texture2D(beeld, vec2(p.x / maat.x, 1.0 - p.y / maat.y)).rgb, 1.0); }' });
+      var m = new T.Mesh(geo, mat); m.frustumCulled = false; sc.add(m);
+      // afstand van elke persoon: uit de dieptekaart, ter hoogte van de borst
+      Object.keys(c.mensen).forEach(function (k) {
+        var v = c.mensen[k], i = Math.round((v[0] + v[2] / 2) * (w - 1)), j = Math.round((v[1] + v[3] * 0.35) * (h - 1));
+        c.diep[k] = Math.max(1.2, z(i, j));
+      });
+      c.klaar = true;
+    }; im.src = '/eu-l2-' + id + '-diepte.png';
+    return sc;
   }
 
-  var STAP = 16, poppen = [];
-  D.KAMERS.forEach(function (ka, i) {
-    var g = new T.Group(); g.position.x = i * STAP; scene.add(g);
-    var buiten = ka.id === 'plein';
-    var vloer = { pers: VLOER.tapijt('#46597c'), commissie: VLOER.parket, parlement: VLOER.tapijt('#7d2f3c'), raad: VLOER.tapijt('#5a6b58'), europeseraad: VLOER.parket, cafe: VLOER.parket, plein: VLOER.steen, hof: VLOER.marmer }[ka.id];
-    vlak(9.4, 8, herhaal(vloer.clone(), 2.5, 2), 0, 0, 0.4, g, true).rotation.x = -Math.PI / 2;
-    var wand = { pers: ['#dfe3ea', '#32466e'], commissie: ['#e8e1d0', '#6b4a2f'], parlement: ['#cfd6e4', '#22365f'], raad: ['#e4e6da', '#4f3b28'], europeseraad: ['#e9dfd0', '#5a2a30'], cafe: ['#a96f4e', '#3a2717'], plein: ['#a9c8ea'], hof: ['#e6e1d5', '#8d8272'] }[ka.id];
-    var muur = muurTex(wand[0], wand[1]);
-    vlak(9, 4.2, muur, 0, 2.1, -3.4, g, true);
-    vlak(9, 4, muurTex(buiten ? '#a9c8ea' : wand[0]), 0, 6.2, -3.4, g, true);
-    [-4.5, 4.5].forEach(function (x) { var z = vlak(7, 4.2, muur, x, 2.1, 0.1, g, true); z.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; var b = vlak(7, 4, muurTex(wand[0]), x, 6.2, 0.1, g, true); b.rotation.y = z.rotation.y; });
-    if (!buiten) { doos(9, 0.14, 0.14, 0xf2eee4, 0, 4.2, -3.34, g); [-4.44, 4.44].forEach(function (x) { doos(0.14, 0.14, 7, 0xf2eee4, x, 4.2, 0.1, g); }); [-2.2, 2.2].forEach(function (x) { if (ka.id !== 'cafe') lamp(x, 3.5, -1.4, g); }); }
-    bord(ka.naam, ka.plaats, g);
-    DECOR[ka.id](g);
-    var hier = D.MENSEN.filter(function (m) { return m.kamer === ka.id; });
-    hier.forEach(function (m, j) {
-      var breed = hier.length > 1 ? 4.2 : 0, x = hier.length > 1 ? -breed / 2 + j * breed / (hier.length - 1) : 0, z = j % 2 ? 0.55 : -0.25;
-      var p = new T.Group(); p.position.set(x, 0, z); g.add(p); p.scale.setScalar(1.14 + (poppen.length % 3) * 0.035);
-      var lijf = persoon(poppen.length, m.jas, p);
-      var merk = new T.Mesh(new T.OctahedronGeometry(0.085), new T.MeshBasicMaterial({ color: 0x4aa3ff })); merk.position.set(0, 1.74, 0); p.add(merk);
-      p.userData = { id: m.id, merk: merk, lijf: lijf, x: i * STAP + x, z: z, kijk: -x * 0.12 };
-      p.rotation.y = p.userData.kijk;
-      p.traverse(function (o) { o.userData.pid = m.id; });
-      poppen.push(p);
-    });
-  });
-
-  // ---- camera en tikken
-  var gesprekMet = null, praatTot = 0, kamer = 0, yaw = 0, vorigeX = null, startX = 0, startY = 0;
-  function naarKamer(i) { kamer = i; yaw = 0; sluit(); toonMensen(); }
+  var kamer = 0, nu = null, naar = null, blik = { x: 0, y: 0 }, pan = 0.5, ingezoomd = null;
+  function thuis() { var c = huidig(), W = wereld.clientWidth, H = wereld.clientHeight, speel = c.b * 0.93 - Math.min(c.b * 0.93, c.h * 0.93 * W / H); return speel > 60 ? Math.max(0, Math.min(1, 0.5 + (c.start * c.b - c.b / 2) / speel)) : 0.5; }
+  function huidig() { return FOTO[D.KAMERS[kamer].id]; }
+  function dingen() { var c = huidig(), id = D.KAMERS[kamer].id; return Object.keys(c.mensen).map(function (k) { return { id: k, vlak: c.mensen[k], diep: c.diep[k] || c.focus }; }); }
+  function naarKamer(i) {
+    kamer = i; sluit(); var id = D.KAMERS[kamer].id; if (!ruimtes[id]) ruimtes[id] = maakRuimte(id);
+    pan = thuis(); blik.x = blik.y = 0; nu = null; toonMensen(); doelBeeld(); $('veeg').hidden = false;
+  }
   function toonMensen() {
     var ka = D.KAMERS[kamer]; $('kamernaam').textContent = ka.naam;
-    var h = D.MENSEN.filter(function (m) { return m.kamer === ka.id; }).map(function (m) {
-      return '<button data-p="' + m.id + '" class="' + (klaarMet(m.id) ? 'gehad' : '') + '">' + (dicht(m) ? '&#128274; ' : klaarMet(m.id) ? '&#10003; ' : '') + esc(m.kort) + '</button>';
+    $('punten').innerHTML = dingen().map(function (d) {
+      if (d.id === 'archief') return '<button class="punt" data-archief="1"><span>Archief</span></button>';
+      var m = mens(d.id), kl = klaarMet(d.id), sl = dicht(m);
+      return '<button class="punt' + (kl ? ' gehad' : '') + (sl ? ' slot' : '') + '" data-p="' + d.id + '"><span>' + (sl ? '&#128274; ' : kl ? '&#10003; ' : '') + esc(m.kort) + '</span></button>';
     }).join('');
-    if (ka.id === 'pers') h += '<button data-archief="1">Archief (feiten checken)</button>';
-    $('mensen').innerHTML = h;
   }
-  $('mensen').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.archief) openArchief(); else openMens(b.dataset.p); };
-  canvas.addEventListener('pointerdown', function (e) { canvas.setPointerCapture(e.pointerId); vorigeX = startX = e.clientX; startY = e.clientY; });
-  canvas.addEventListener('pointermove', function (e) { if (vorigeX === null) return; yaw = Math.max(-0.6, Math.min(0.6, yaw - (e.clientX - vorigeX) * 0.005)); vorigeX = e.clientX; });
-  canvas.addEventListener('pointercancel', function () { vorigeX = null; });
-  canvas.addEventListener('pointerup', function (e) {
-    vorigeX = null; if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) return;
-    var r = canvas.getBoundingClientRect(), ray = new T.Raycaster();
-    ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
-    var hit = ray.intersectObjects(poppen, true)[0];
-    if (hit) openMens(hit.object.userData.pid);
+  $('punten').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.archief) openArchief(); else openMens(b.dataset.p); };
+
+  // welk stuk van de foto is in beeld, en waar het oog staat
+  function doelBeeld() {
+    var c = huidig(), W = wereld.clientWidth, H = wereld.clientHeight, verh = W / H;
+    var bw = Math.min(c.b * 0.93, c.h * 0.93 * verh), bh = bw / verh;
+    function klem(x, a, b) { return a > b ? (a + b) / 2 : Math.max(a, Math.min(b, x)); }
+    if (!ingezoomd) {
+      var speel = c.b * 0.93 - bw, u = c.b / 2 + (pan - 0.5) * speel;
+      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: ((pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x) * c.achter / 4.4, ey: blik.y * c.achter / 4.4, ez: 0 };
+      return;
+    }
+    var d = ingezoomd, wr = wereld.getBoundingClientRect(), pr = paneel.getBoundingClientRect(), onder = pr.width > W * 0.8;
+    var vw = onder ? W : Math.max(120, pr.left - wr.left), vh = onder ? Math.max(120, pr.top - wr.top) : H;
+    var ow = d.vlak[2] * c.b, oh = d.vlak[3] * c.h;
+    var s = Math.max(1.15, Math.min(2.6, vh * 0.7 / (oh * W / bw), vw * 0.6 / (ow * W / bw))), zw = bw / s, zh = zw / verh;
+    var ou = (d.vlak[0] + d.vlak[2] / 2) * c.b, ov = (d.vlak[1] + d.vlak[3] * 0.4) * c.h;
+    naar = { u: klem(ou + (W / 2 - vw / 2) * zw / W, zw / 2, c.b - zw / 2), v: klem(ov + (H / 2 - vh / 2) * zw / W, zh / 2, c.h - zh / 2 + (H - vh) / H * zh),
+      bw: zw, z: d.diep, ex: 0, ey: 0, ez: 0 };
+  }
+  function zoom(d) {
+    var was = ingezoomd; ingezoomd = d || null;
+    fk.classList.toggle('dicht', !!d);
+    if (d) $('veeg').hidden = true;
+    if (d || was) doelBeeld();
+  }
+  var punt = new T.Vector3();
+  function tekenFoto(t) {
+    var c = huidig(), id = D.KAMERS[kamer].id, W = wereld.clientWidth, H = wereld.clientHeight;
+    if (!naar) return;
+    if (!nu || rustig) nu = Object.assign({}, naar);
+    else Object.keys(naar).forEach(function (k) { nu[k] += (naar[k] - nu[k]) * 0.08; });
+    var ps = c.achter / 4.4, ex = nu.ex + (rustig || ingezoomd ? 0 : Math.sin(t / 2600) * 0.05 * ps), ey = nu.ey + (rustig || ingezoomd ? 0 : Math.sin(t / 3700) * 0.025 * ps);
+    var bh = nu.bw * H / W, x0 = (nu.u - nu.bw / 2 - c.cx) / c.f * nu.z, x1 = (nu.u + nu.bw / 2 - c.cx) / c.f * nu.z;
+    var y0 = -(nu.v - bh / 2 - c.cy) / c.f * nu.z, y1 = -(nu.v + bh / 2 - c.cy) / c.f * nu.z, n = 0.05 / (nu.z + nu.ez);
+    fcam.position.set(ex, ey, nu.ez); fcam.updateMatrixWorld();
+    fcam.projectionMatrix.makePerspective((x0 - ex) * n, (x1 - ex) * n, (y0 - ey) * n, (y1 - ey) * n, 0.05, 40);
+    fcam.projectionMatrixInverse.copy(fcam.projectionMatrix).invert();
+    renderer.render(ruimtes[id], fcam);
+    var knop = $('punten').children, lijst = dingen();
+    lijst.forEach(function (d, i) {
+      var b = knop[i]; if (!b) return;
+      b.style.visibility = c.klaar ? '' : 'hidden';
+      var z = d.diep, u = (d.vlak[0] + d.vlak[2] / 2) * c.b, v = (d.vlak[1] + d.vlak[3]) * c.h;
+      punt.set((u - c.cx) / c.f * z, -(v - c.cy) / c.f * z, -z).project(fcam);
+      var kw = d.vlak[2] * c.b * W / nu.bw, kh = d.vlak[3] * c.h * W / nu.bw;
+      b.style.width = kw + 'px'; b.style.height = kh + 'px';
+      b.style.transform = 'translate(' + ((punt.x + 1) / 2 * W - kw / 2) + 'px,' + ((1 - punt.y) / 2 * H - kh) + 'px)';
+      b._cx = (punt.x + 1) / 2 * W; b._ty = (1 - punt.y) / 2 * H + 18;
+    });
+    var rij = Array.prototype.slice.call(knop).filter(function (b) { return b._cx !== undefined; }).sort(function (a, b) { return a._cx - b._cx; }), gezet = [];
+    rij.forEach(function (b) {
+      var s = b.firstChild, w = s.offsetWidth, h = s.offsetHeight + 3, y = b._ty, bots = true;
+      while (bots) { bots = false; for (var q = 0; q < gezet.length; q++) if (Math.abs(gezet[q].x - b._cx) < (gezet[q].w + w) / 2 + 4 && Math.abs(gezet[q].y - y) < h) { y = gezet[q].y + h + 0.5; bots = true; } }
+      gezet.push({ x: b._cx, w: w, y: y }); s.style.transform = y > b._ty + 0.5 ? 'translate(-50%,' + Math.round(y - b._ty) + 'px)' : '';
+    });
+  }
+  // slepen: rondkijken, loslaten brengt de kamer terug naar het midden
+  var sleep = null, gesleept = false;
+  fk.addEventListener('pointerdown', function (e) { if (e.button || ingezoomd) return; sleep = { x: e.clientX, y: e.clientY, pan: pan, bx: blik.x, by: blik.y }; gesleept = false; $('veeg').hidden = true; });
+  window.addEventListener('pointermove', function (e) {
+    if (!sleep || ingezoomd) return;
+    var dx = e.clientX - sleep.x, dy = e.clientY - sleep.y;
+    if (Math.hypot(dx, dy) > 8) gesleept = true;
+    if (!gesleept) return;
+    var c = huidig(), W = wereld.clientWidth, H = wereld.clientHeight, speel = c.b * 0.93 - Math.min(c.b * 0.93, c.h * 0.93 * W / H);
+    if (speel > 60) pan = Math.max(0, Math.min(1, sleep.pan - dx * (c.h * 0.93 / H) / speel));
+    else blik.x = Math.max(-0.35, Math.min(0.35, sleep.bx - dx / W * 0.9));
+    blik.y = Math.max(-0.12, Math.min(0.18, sleep.by + dy / H * 0.5));
+    doelBeeld();
   });
+  ['pointerup', 'pointercancel'].forEach(function (s) { window.addEventListener(s, function () { if (sleep && !ingezoomd) { pan = thuis(); blik.x = blik.y = 0; doelBeeld(); } sleep = null; }); });
+  fk.addEventListener('click', function (e) { if (gesleept) { e.stopPropagation(); e.preventDefault(); gesleept = false; } }, true);
 
   // ---- paneel
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function toon(h, breed) { gesprekMet = null; paneel.onclick = null; paneel.innerHTML = h + (h.indexOf('id="sluit"') < 0 && h.indexOf('data-geen-sluit') < 0 ? '<div class="rij"><button class="stil" id="sluit">Sluiten</button></div>' : ''); paneel.className = 'paneel' + (breed ? ' breed' : ''); paneel.hidden = false; paneel.scrollTop = 0; var s = $('sluit'); if (s) s.onclick = sluit; }
-  function sluit() { paneel.hidden = true; gesprekMet = null; }
+  function toon(h, breed) { zoom(null); paneel.onclick = null; paneel.innerHTML = h + (h.indexOf('id="sluit"') < 0 && h.indexOf('data-geen-sluit') < 0 ? '<div class="rij"><button class="stil" id="sluit">Sluiten</button></div>' : ''); paneel.className = 'paneel' + (breed ? ' breed' : ''); paneel.hidden = false; paneel.scrollTop = 0; var s = $('sluit'); if (s) s.onclick = sluit; }
+  function sluit() { paneel.hidden = true; zoom(null); }
   // camera dichtbij de persoon, die praat terwijl jij leest
-  function dichtbij(id) { gesprekMet = poppen.filter(function (p) { return p.userData.id === id; })[0]; praatTot = performance.now() + 2600; paneel.classList.add('praat'); }
+  function dichtbij(id) { var d = dingen().filter(function (x) { return x.id === id; })[0]; paneel.classList.add('praat'); if (d) zoom(d); }
   function update() {
     $('voortgang').textContent = 'Gesprekken ' + aantal() + '/' + D.MAX;
     $('aantalnoten').textContent = S.noten.length;
     var w = wachtend().length; $('aantalpost').textContent = w; $('aantalpost').hidden = !w;
     $('telefoon').classList.toggle('tril', !!w);
-    poppen.forEach(function (p) { var m = mens(p.userData.id); p.userData.merk.material.color.set(klaarMet(m.id) ? 0x35c46a : dicht(m) ? 0x8a8f9c : 0x4aa3ff); });
     toonMensen();
   }
 
@@ -369,38 +364,8 @@
   }
 
   $('kaartknop').onclick = openKaart; $('kamernaam').onclick = openKaart; $('notenknop').onclick = openNoten; $('telefoon').onclick = openTelefoon; $('infoknop').onclick = openInfo; $('werkknop').onclick = openWerk;
-  function maat() { var w = wereld.clientWidth, h = wereld.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 52; cam.updateProjectionMatrix(); }
+  function maat() { var w = wereld.clientWidth, h = wereld.clientHeight; renderer.setSize(w, h, false); doelBeeld(); }
   window.addEventListener('resize', maat);
-  var rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var oog = new T.Vector3(), doel = new T.Vector3(), nuOog = new T.Vector3(), nuDoel = new T.Vector3(), vorigeKamer = -1;
-  function loop(t) {
-    var smal = cam.aspect < 1, kx = kamer * STAP;
-    if (gesprekMet) {
-      var u = gesprekMet.userData, hoog = 1.36 * gesprekMet.scale.y;
-      // op een telefoon staat het gesprek onderin, op een laptop rechts: zet de persoon in het vrije deel
-      var af = smal ? 2.5 : 2.3, schuifX = smal ? 0 : 0.75, zak = smal ? 1.05 : 0.12;
-      oog.set(u.x + schuifX, hoog + 0.05, u.z + af); doel.set(u.x + schuifX, hoog - zak, u.z);
-    } else {
-      var a = smal ? 7 : 5.9, p = 0.27;
-      oog.set(kx + a * Math.sin(yaw) * Math.cos(p), 1.15 + a * Math.sin(p), a * Math.cos(yaw) * Math.cos(p));
-      doel.set(kx, 1.15, -0.5);
-    }
-    if (rustig || vorigeKamer !== kamer) { nuOog.copy(oog); nuDoel.copy(doel); vorigeKamer = kamer; }
-    else { nuOog.lerp(oog, 0.09); nuDoel.lerp(doel, 0.09); }
-    cam.position.copy(nuOog); cam.lookAt(nuDoel);
-    zon.position.set(nuDoel.x + 3, 7.5, 5); zon.target.position.set(nuDoel.x, 0, -0.8);
-    if (!rustig) poppen.forEach(function (pop, j) {
-      var u = pop.userData, l = u.lijf, s = t / 1000 + j * 1.7, met = pop === gesprekMet, praat = met && t < praatTot;
-      l.romp.scale.y = 1 + Math.sin(s * 1.8) * 0.008;
-      l.hoofd.rotation.y = met ? 0 : Math.sin(s * 0.45) * 0.3;
-      l.hoofd.rotation.x = praat ? Math.sin(s * 5) * 0.04 : 0;
-      pop.rotation.y += ((met ? 0 : u.kijk) - pop.rotation.y) * 0.1;
-      l.armen[1].rotation.x = praat ? -0.55 + Math.sin(s * 6) * 0.22 : Math.sin(s * 0.9) * 0.03;
-      l.mond.scale.y = praat ? 1 + Math.abs(Math.sin(s * 11)) * 2.2 : 1;
-      var knip = (s % 4) < 0.12 ? 0.15 : 1; l.ogen.forEach(function (o) { o[0].scale.y = 0.7 * knip; o[1].scale.y = knip; });
-      u.merk.visible = !met; u.merk.rotation.y = s * 1.6; u.merk.position.y = 1.74 + Math.sin(s * 3) * 0.04;
-    });
-    renderer.render(scene, cam); requestAnimationFrame(loop);
-  }
-  maat(); update(); if (!S.missie) openMissie(); requestAnimationFrame(loop);
+  function loop(t) { tekenFoto(t); requestAnimationFrame(loop); }
+  naarKamer(0); maat(); update(); if (!S.missie) openMissie(); requestAnimationFrame(loop);
 })();

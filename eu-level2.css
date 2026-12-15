@@ -39,3 +39,20 @@ details{margin:-2px 0 10px}summary{cursor:pointer;color:var(--blauw2);font-weigh
 .route i{font-style:normal;font-weight:700;color:var(--blauw2);font-size:18px}
 @media(max-width:480px){.logo{display:none}.loop{gap:4px;padding:6px 4px}.loop button{font-size:12px;padding:6px 7px}.loop .zaalnaam{font-size:12px}}
 @media(max-width:799px){.paneel.praat{max-height:54%}}
+
+/* foto-kamers */
+.fotokamer{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.fotokamer.dicht{cursor:default}
+.punt{position:absolute;left:0;top:0;min-height:0;min-width:0;padding:0;margin:0;background:none;border:0;border-radius:10px;box-shadow:none;cursor:pointer}
+.punt::before{content:"";position:absolute;left:50%;top:100%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.45);animation:klop 1.8s ease-out infinite}
+.punt::after{content:"";position:absolute;left:50%;top:100%;width:44px;height:44px;margin:-22px}
+.punt.gehad::before{background:#35c46a;animation:none}
+.punt span{position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(17,20,28,.72);color:#fff;font:600 13px Arial,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.punt:hover,.punt:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fotokamer.dicht .punt{opacity:0;pointer-events:none}
+@keyframes klop{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75),0 2px 8px rgba(0,0,0,.45)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0),0 2px 8px rgba(0,0,0,.45)}}
+.veeg{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;white-space:nowrap;padding:7px 14px;border-radius:999px;background:rgba(17,20,28,.72);color:#fff;font-size:13px;pointer-events:none}
+.veeg[hidden]{display:none}
+.dichtbij{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:0 0 10px}
+.punt.slot::before{background:#8a8f9c;animation:none}
+@media (prefers-reduced-motion:reduce){.punt::before{animation:none}}
