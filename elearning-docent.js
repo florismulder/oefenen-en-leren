@@ -47,7 +47,7 @@ try { pw = sessionStorage.getItem('woii_docent'); } catch (e) {}
 let model = null;
 
 function draw(html) { app.innerHTML = html; window.scrollTo(0, 0); }
-const header = () => `<header class="el-kop"><div><h1>E-learning beheren</h1><p>Plak de oefeningen en deel de link</p></div><img src="/logo-ma-wit.png" alt="Mediacollege Amsterdam"></header>`;
+const header = () => `<div class="el-balk"><div class="el-balk-in"><span class="el-merk"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#FF00E7"/><path d="M6 11l8-4 8 4-8 4-8-4Z" fill="#fff"/><path d="M10 14v4c0 1.2 1.8 2.5 4 2.5s4-1.3 4-2.5v-4l-4 2-4-2Z" fill="#fff"/></svg>E-learning</span><img src="/logo-ma.jpg" alt="Mediacollege Amsterdam"></div></div><header class="el-kop"><p class="el-vak">Docent</p><h1>E-learning beheren</h1><p class="el-sub">Plak de oefeningen en deel de link</p></header>`;
 function logout() {
   pw = null;
   try { sessionStorage.removeItem('woii_docent'); } catch (e) {}
