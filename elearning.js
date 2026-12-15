@@ -9,7 +9,7 @@ const slug = q.get('s') || '';
 let serie, les, l, st, sleutel;
 
 const $ = s => app.querySelector(s);
-const kop = (titel, sub) => `<header class="el-kop"><div><h1>${esc(titel)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div><img src="/logo-ma-wit.png" alt="Mediacollege Amsterdam"></header>`;
+const kop = (titel, sub) => `<div class="el-balk"><div class="el-balk-in"><span class="el-merk"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#FF00E7"/><path d="M6 11l8-4 8 4-8 4-8-4Z" fill="#fff"/><path d="M10 14v4c0 1.2 1.8 2.5 4 2.5s4-1.3 4-2.5v-4l-4 2-4-2Z" fill="#fff"/></svg>E-learning</span><img src="/logo-ma.jpg" alt="Mediacollege Amsterdam"></div></div><header class="el-kop">${sub ? `<p class="el-vak">${esc(sub)}</p>` : ''}<h1>${esc(titel)}</h1></header>`;
 const veilig = u => u && /^https:\/\//i.test(u);
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 /* Vaste husseling: na herladen staat alles op dezelfde plek, en nooit in de goede volgorde */
@@ -64,7 +64,7 @@ function tekenStand() {
 
 function toonLes() {
   app.innerHTML = kop(les.titel, serie.naam) + `<main>
-    <div class="el-voortgang" role="status"><nav aria-label="Onderdelen van de les">${DELEN.map((d, i) => `<button type="button" class="el-stap" data-deel="${i}" ${st.deel === i ? 'aria-current="step"' : ''}>${d}</button>`).join('')}</nav><span><i></i></span><b></b></div>
+    <div class="el-voortgang" role="status"><nav aria-label="Onderdelen van de les">${DELEN.map((d, i) => `<button type="button" class="el-stap" data-deel="${i}" ${st.deel === i ? 'aria-current="step"' : ''}><span class="el-bol">${i + 1}</span>${d}</button>`).join('')}</nav><span><i></i></span><b></b></div>
     <div id="deel"></div>
     <div class="el-blader">${st.deel > 0 ? '<button class="btn ghost" type="button" data-naar="' + (st.deel - 1) + '">Terug</button>' : '<span></span>'}${st.deel < 3 ? '<button class="btn" type="button" data-naar="' + (st.deel + 1) + '">Verder naar ' + DELEN[st.deel + 1].toLowerCase() + '</button>' : ''}</div>
     ${serie.lessen.length > 1 ? `<a class="el-terug" href="/elearning?s=${encodeURIComponent(slug)}">Andere les</a>` : ''}</main>`;
@@ -87,7 +87,7 @@ function deelOntdekken(el) {
   const vragen = les.vragen || [];
   el.innerHTML = `${veilig(les.filmpje) ? `<p><a class="btn ghost" href="${esc(les.filmpje)}" target="_blank" rel="noopener">Bekijk het filmpje</a></p>` : ''}
     ${vragen.length ? '' : '<p>Bij deze les zijn geen vragen. Ga verder naar doen.</p>'}
-    <div class="el-raster">${vragen.map((v, i) => `<section class="el-oef" data-v="${i}"></section>`).join('')}</div>`;
+    <div class="el-raster el-vragen">${vragen.map((v, i) => `<section class="el-oef" data-v="${i}"></section>`).join('')}</div>`;
   el.querySelectorAll('[data-v]').forEach(sec => tekenVraag(sec, vragen[+sec.dataset.v], +sec.dataset.v));
 }
 function tekenVraag(sec, v, i) {
@@ -95,7 +95,7 @@ function tekenVraag(sec, v, i) {
   const herteken = () => { bewaar(); tekenVraag(sec, v, i); tekenStand(); };
   if (v.soort === 'keuze') {
     const a = st.antwoorden[vKey(v)], gekozen = v.opties[a];
-    sec.innerHTML = titel + `<div class="el-opties">${hussel(v.opties.length, v.vraag).map(j => `<button type="button" data-o="${j}" class="${a === j ? (v.opties[j].goed ? 'goed' : 'mis') : ''}" aria-pressed="${a === j}">${esc(v.opties[j].tekst)}</button>`).join('')}</div>
+    sec.innerHTML = titel + `<div class="el-opties">${hussel(v.opties.length, v.vraag).map((j, pos) => `<button type="button" data-o="${j}" class="${a === j ? (v.opties[j].goed ? 'goed' : 'mis') : ''}" aria-pressed="${a === j}"><span class="el-let" aria-hidden="true">${'ABCDEF'[pos]}</span><span>${esc(v.opties[j].tekst)}</span></button>`).join('')}</div>
       <div role="status">${gekozen ? `<p class="el-fb ${gekozen.goed ? 'goed' : 'mis'}"><b>${gekozen.goed ? 'Goed.' : 'Nog niet. Probeer een ander antwoord.'}</b> ${esc(gekozen.uitleg)}</p>` : ''}</div>`;
     sec.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { st.antwoorden[vKey(v)] = +b.dataset.o; herteken(); });
     return;
@@ -105,7 +105,7 @@ function tekenVraag(sec, v, i) {
   const begin = a.rij.findIndex((x, k) => x !== k);
   sec.innerHTML = titel + `<p>Tik de stappen aan in de goede volgorde.</p>
     <ol class="el-rijtje">${a.rij.map(j => `<li>${esc(v.items[j])}</li>`).join('')}</ol>
-    <div class="el-opties">${hussel(v.items.length, v.vraag).filter(j => !a.rij.includes(j)).map(j => `<button type="button" data-o="${j}">${esc(v.items[j])}</button>`).join('')}</div>
+    <div class="el-opties">${hussel(v.items.length, v.vraag).filter(j => !a.rij.includes(j)).map(j => `<button type="button" data-o="${j}"><span class="el-let rond" aria-hidden="true"></span><span>${esc(v.items[j])}</span></button>`).join('')}</div>
     <div role="status">${a.goed === true ? `<p class="el-fb goed"><b>Goed.</b> ${esc(v.uitleg)}</p>`
       : a.goed === false ? `<p class="el-fb mis"><b>Nog niet.</b> ${begin === 0 ? 'Kijk nog eens naar de eerste stap.' : 'De eerste ' + (begin === 1 ? 'stap staat' : begin + ' stappen staan') + ' goed.'} Wis en probeer opnieuw.</p>` : ''}</div>
     <div class="el-acties">${vol && a.goed === null ? '<button class="btn" type="button" data-check>Controleer</button>' : ''}${a.rij.length ? '<button class="el-link" type="button" data-wis>Wis de volgorde</button>' : ''}</div>`;

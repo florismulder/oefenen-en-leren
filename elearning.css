@@ -1,14 +1,18 @@
 /* E-learning: huisstijl Mediacollege Amsterdam, leesbaar op een telefoon */
 body.el { background: #fff; overflow-x: hidden; }
 body.el .wrap { max-width: 1120px; }
-/* Kop over de volle breedte, tekst lijnt uit met de kolom */
-.el-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #FF00E7; color: #fff; margin: 0 calc(50% - 50vw) 20px; padding: 18px max(16px, calc(50vw - 50%)); }
-.el-kop h1 { margin: 0; font-size: 26px; text-transform: none; overflow-wrap: anywhere; }
-.el-kop p { margin: 4px 0 0; font-size: 19px; font-weight: 700; }
+/* Balk met merk E-learning en lesvlak eronder, over de volle breedte */
+.el-balk { margin: 0 calc(50% - 50vw); border-bottom: 1px solid var(--ink); padding: 0 max(16px, calc(50vw - 50%)); }
+.el-balk-in { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.el-merk { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.el-balk img { height: 34px; width: auto; display: block; }
+.el-kop { margin: 0 calc(50% - 50vw) 20px; padding: 28px max(16px, calc(50vw - 50%)) 26px; background: #FFF2FD; border-bottom: 1px solid var(--ink); color: var(--ink); }
+.el-kop h1 { margin: 6px 0 0; font-size: 36px; line-height: 1.1; text-transform: none; overflow-wrap: anywhere; }
+.el-vak { margin: 0; font-size: 13px; font-weight: 700; color: #8A0079; letter-spacing: 1px; text-transform: uppercase; }
+.el-sub { margin: 8px 0 0; font-size: 17px; }
 /* Witte tekst op magenta: groot en vet, zodat het goed leesbaar blijft */
 body.el .btn:not(.ghost):not(.danger) { color: #fff; font-size: 19px; }
 body.el .btn.small:not(.ghost):not(.danger) { font-size: 19px; }
-.el-kop img { width: 96px; flex: none; }
 .el-terug { display: inline-block; margin: 0 16px 14px 0; color: var(--ink); font-weight: 700; }
 .el-keuze { display: grid; gap: 12px; }
 .el-keuze a { display: block; border: 2px solid #FF00E7; padding: 20px; color: var(--ink); text-decoration: none; }
@@ -19,10 +23,13 @@ body.el .btn.small:not(.ghost):not(.danger) { font-size: 19px; }
 
 .el-voortgang { position: sticky; top: 45px; z-index: 5; background: #fff; padding: 0 0 10px; margin-bottom: 18px; }
 .el-voortgang nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.el-stap { font: inherit; font-size: 14px; font-weight: 700; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; cursor: pointer; color: var(--ink); }
+.el-stap { font: inherit; font-size: 14px; font-weight: 700; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .el-stap[aria-current] { border-bottom-color: var(--ink); }
-.el-stap::before { content: "✓"; display: block; line-height: 1; color: #FF00E7; visibility: hidden; }
-.el-stap.vol::before { visibility: visible; }
+.el-bol { width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; border: 2px solid #9a9a9a; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.el-stap[aria-current] .el-bol { background: #FF00E7; border-color: var(--ink); color: #fff; }
+.el-stap.vol .el-bol { background: var(--ink); border-color: var(--ink); color: #fff; font-size: 0; }
+.el-stap.vol .el-bol::before { content: "\2713"; font-size: 15px; }
+@media (min-width: 600px) { .el-stap { flex-direction: row; justify-content: center; gap: 10px; font-size: 15px; } }
 .el-voortgang > span { display: block; height: 8px; background: #eee; margin: 8px 0 4px; }
 .el-voortgang i { display: block; height: 100%; background: #FF00E7; transition: width .2s ease; }
 .el-voortgang > b { font-size: 13px; }
@@ -31,10 +38,14 @@ body.el .btn.small:not(.ghost):not(.danger) { font-size: 19px; }
 .el-groot { font-size: 18px; }
 .el-blader { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 20px; }
 .el-opties { display: grid; gap: 8px; margin-bottom: 12px; }
-.el-opties button, .el-niveaus button { font: inherit; font-size: 17px; text-align: left; background: #fff; color: var(--ink); border: 2px solid var(--line-strong); padding: 14px; cursor: pointer; }
-.el-opties button:hover, .el-niveaus button:hover { border-color: var(--ink); }
-.el-opties button.goed { border-color: var(--good); background: var(--good-bg); }
-.el-opties button.mis { border-color: var(--bad); background: var(--bad-bg); }
+.el-opties button, .el-niveaus button { font: inherit; font-size: 17px; text-align: left; background: #fff; color: var(--ink); border: 1px solid var(--ink); padding: 12px 16px; cursor: pointer; }
+.el-opties button { display: flex; align-items: center; gap: 14px; min-height: 60px; width: 100%; box-sizing: border-box; }
+.el-let { flex: none; width: 30px; height: 30px; box-sizing: border-box; border: 1px solid var(--ink); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+.el-let.rond { border-radius: 50%; }
+.el-opties button.goed .el-let, .el-opties button.mis .el-let { background: var(--ink); color: #fff; }
+.el-opties button:hover, .el-niveaus button:hover { background: #FFF2FD; }
+.el-opties button.goed { border: 2px solid var(--good); background: var(--good-bg); }
+.el-opties button.mis { border: 2px solid var(--bad); background: var(--bad-bg); }
 .el-niveaus { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .el-niveaus button[aria-pressed="true"] { background: #FF00E7; border-color: #FF00E7; color: #fff; font-weight: 700; font-size: 19px; }
 .el-fb { padding: 10px 12px; border-left: 4px solid; }
@@ -70,6 +81,14 @@ body.el .btn.small:not(.ghost):not(.danger) { font-size: 19px; }
   .el-oef.dicht .el-inhoud, .el-oef.dicht .el-actie { display: none; }
   .el-oef.dicht .el-open { display: inline-block; padding: 4px 0; }
   .el-oef.dicht h2 { color: var(--muted); }
+}
+/* Vragen: elke vraag een kaart */
+.el-vragen .el-oef { border: 1px solid var(--ink); padding: 22px 20px; margin-bottom: 20px; }
+@media (min-width: 900px) {
+  .el-raster.el-vragen { display: block; }
+  .el-vragen .el-oef { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; padding: 28px 28px 16px; margin-bottom: 24px; align-content: start; }
+  .el-vragen .el-oef > h2 { grid-column: 1; grid-row: 1 / span 6; font-size: 22px; }
+  .el-vragen .el-oef > :not(h2) { grid-column: 2; margin-top: 0; margin-bottom: 12px; }
 }
 /* Laptop: ruimte benutten met twee kolommen */
 @media (min-width: 900px) {
