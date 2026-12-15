@@ -195,11 +195,12 @@
   var nu = null, naar = null, blik = { x: 0, y: 0 }, pan = 0.5, ingezoomd = null;
 
   function maakRuimte(pl) {
-    var c = pl.d3, sc = new T.Scene(), lader = new T.TextureLoader();
+    var c = pl.d3, sc = new T.Scene(), lader = new T.TextureLoader(), r = '/eu-l3-' + c.ruimte;
     function tex(u) { var t = lader.load(u); t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; }
-    var masker = tex(c.masker), voor = tex(pl.foto);
+    var masken = [tex(c.masker || r + '-masker.png')], voor = tex(pl.foto), midden = tex(c.midden || r + '-midden.jpg');
+    var kan = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)];
     // rooster over de foto, elk punt op zijn diepte
-    function laag(plaatje, kanaal, diepte, deel, volgorde) {
+    function laag(plaatje, masker, kanaal, diepte, deel, volgorde) {
       var nx = 200, ny = 120, pos = [], idx = [];
       for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) {
         var u = c.b * (deel ? deel[0] + (deel[1] - deel[0]) * i / nx : -0.2 + 1.4 * i / nx), v = c.h * (deel ? j / ny : -0.1 + 1.25 * j / ny), z = diepte(u, v);
@@ -218,20 +219,20 @@
       });
       var m = new T.Mesh(geo, mat); m.renderOrder = volgorde; m.frustumCulled = false; sc.add(m);
     }
-    function klem(x, a, b) { return Math.max(a, Math.min(b, x)); }
-    // muren en vloer
-    laag(tex(c.achtergrond), null, function (u, v) {
+    // muren, vloer en plafond
+    laag(tex(c.achtergrond || r + '-achter.jpg'), null, null, function (u, v) {
       var z = c.achter;
       if (v > c.cy) z = Math.min(z, c.f * c.oog / (v - c.cy));
+      else if (c.dak && v < c.cy) z = Math.min(z, c.f * (c.dak - c.oog) / (c.cy - v));
       if (u < c.cx) z = Math.min(z, c.links * c.f / (c.cx - u));
       if (u > c.cx) z = Math.min(z, c.rechts * c.f / (u - c.cx));
       return z;
     }, null, 0);
-    // bureau met spullen, bed, rugzak, stoel met jas
-    laag(tex(c.midden), new T.Vector3(1, 0, 0), function (u, v) { return v > c.cy ? klem(890 / (v - c.cy), 3.43, 3.85) : 3.85; }, [0.25, 0.69], 1);
-    laag(voor, new T.Vector3(0, 0, 1), function (u, v) { return v > c.cy ? klem(c.f * 0.62 / (v - c.cy), 2.3, 4.35) : 4.35; }, [0.63, 1], 2);
-    laag(voor, new T.Vector3(0, 1, 0), function () { return 3.17; }, [0.56, 0.72], 3);
-    laag(voor, new T.Vector3(0, 1, 0), function () { return 3.12; }, [0.34, 0.56], 4);
+    // losse meubels, van ver naar dichtbij
+    c.lagen.forEach(function (l, i) {
+      if (l.m && !masken[1]) masken[1] = tex(c.masker2 || r + '-masker2.png');
+      laag(l.tex === 'midden' ? midden : voor, masken[l.m || 0], kan[l.k], typeof l.z === 'function' ? l.z : function () { return l.z; }, l.deel, i + 1);
+    });
     return sc;
   }
 
@@ -256,7 +257,7 @@
     function klem(x, a, b) { return a > b ? (a + b) / 2 : Math.max(a, Math.min(b, x)); }
     if (!ingezoomd) {
       var speel = c.b * 0.93 - bw, u = c.b / 2 + (pan - 0.5) * speel;
-      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: (pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x, ey: blik.y, ez: 0 };
+      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: ((pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x) * c.achter / 4.4, ey: blik.y * c.achter / 4.4, ez: 0 };
       return;
     }
     var d = ingezoomd, wr = wereld.getBoundingClientRect(), pr = paneel.getBoundingClientRect(), onder = pr.width > W * 0.8;
@@ -265,7 +266,7 @@
     var s = Math.max(1.15, Math.min(3, vh * 0.6 / (oh * W / bw), vw * 0.6 / (ow * W / bw))), zw = bw / s, zh = zw / verh;
     var ou = (d.vlak[0] + d.vlak[2] / 2) * c.b, ov = (d.vlak[1] + d.vlak[3] / 2) * c.h;
     naar = { u: klem(ou + (W / 2 - vw / 2) * zw / W, zw / 2, c.b - zw / 2), v: klem(ov + (H / 2 - vh / 2) * zw / W, zh / 2, c.h - zh / 2 + (H - vh) / H * zh),
-      bw: zw, z: d.diep, ex: (ou - c.cx) / c.f * d.diep * 0.3, ey: 0, ez: -0.45 };
+      bw: zw, z: d.diep, ex: (ou - c.cx) / c.f * d.diep * 0.3, ey: 0, ez: -0.45 * c.achter / 4.4 };
   }
   // inzoomen op het voorwerp, in het deel dat het paneel vrij laat
   function zoom(d) {
@@ -282,7 +283,7 @@
     if (!nu || rustig) nu = Object.assign({}, naar);
     else Object.keys(naar).forEach(function (k) { nu[k] += (naar[k] - nu[k]) * 0.08; });
     // heel zacht meebewegen, zodat je de diepte ziet
-    var ex = nu.ex + (rustig || ingezoomd ? 0 : Math.sin(t / 2600) * 0.05), ey = nu.ey + (rustig || ingezoomd ? 0 : Math.sin(t / 3700) * 0.025);
+    var ps = c.achter / 4.4, ex = nu.ex + (rustig || ingezoomd ? 0 : Math.sin(t / 2600) * 0.05 * ps), ey = nu.ey + (rustig || ingezoomd ? 0 : Math.sin(t / 3700) * 0.025 * ps);
     var bh = nu.bw * H / W, x0 = (nu.u - nu.bw / 2 - c.cx) / c.f * nu.z, x1 = (nu.u + nu.bw / 2 - c.cx) / c.f * nu.z;
     var y0 = -(nu.v - bh / 2 - c.cy) / c.f * nu.z, y1 = -(nu.v + bh / 2 - c.cy) / c.f * nu.z, n = 0.05 / (nu.z + nu.ez);
     fcam.position.set(ex, ey, nu.ez); fcam.updateMatrixWorld();
@@ -297,6 +298,14 @@
       var kw = d.vlak[2] * c.b * W / nu.bw, kh = d.vlak[3] * c.h * W / nu.bw;
       b.style.width = kw + 'px'; b.style.height = kh + 'px';
       b.style.transform = 'translate(' + ((punt.x + 1) / 2 * W - kw / 2) + 'px,' + ((1 - punt.y) / 2 * H - kh / 2) + 'px)';
+      b._cx = (punt.x + 1) / 2 * W; b._ty = (1 - punt.y) / 2 * H + kh / 2 + 18;
+    });
+    // labels die over elkaar vallen schuiven naar beneden
+    var rij = Array.prototype.slice.call(knop).filter(function (b) { return b._cx !== undefined; }).sort(function (a, b) { return a._cx - b._cx; }), gezet = [];
+    rij.forEach(function (b) {
+      var s = b.firstChild, w = s.offsetWidth, h = s.offsetHeight + 3, y = b._ty, bots = true;
+      while (bots) { bots = false; for (var q = 0; q < gezet.length; q++) if (Math.abs(gezet[q].x - b._cx) < (gezet[q].w + w) / 2 + 4 && Math.abs(gezet[q].y - y) < h) { y = gezet[q].y + h + 0.5; bots = true; } }
+      gezet.push({ x: b._cx, w: w, y: y }); s.style.transform = y > b._ty + 0.5 ? 'translate(-50%,' + Math.round(y - b._ty) + 'px)' : '';
     });
   }
   $('punten').onclick = function (e) { var b = e.target.closest('button'); if (b) openDing(b.dataset.d); };

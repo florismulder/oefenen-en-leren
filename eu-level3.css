@@ -35,3 +35,6 @@ legend{font-weight:700;color:var(--blauw);padding:0 6px}
 #wereld.metfoto .mensen button.praatknop{background:rgba(255,255,255,.88);color:#14223f}
 @media (prefers-reduced-motion:reduce){.punt::before{animation:none}}
 #wereld.metfoto .mensen button.gehad{background:rgba(24,105,62,.88)}
+
+/* in een fotokamer pakt de ruimte zelf de voorwerpen, alleen het gesprek blijft als knop */
+#wereld.metfoto .mensen button[data-d]{display:none}
