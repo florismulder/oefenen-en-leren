@@ -86,7 +86,7 @@
     function klem(x, a, b) { return a > b ? (a + b) / 2 : Math.max(a, Math.min(b, x)); }
     if (!ingezoomd) {
       var speel = c.b * 0.93 - bw, u = c.b / 2 + (pan - 0.5) * speel;
-      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: ((pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x) * Math.min(c.achter / 4.4, 1.3), ey: blik.y * Math.min(c.achter / 4.4, 1.3), ez: 0 };
+      naar = { u: u, v: bh / 2 + (c.h - bh) * 0.6, bw: bw, z: c.focus, ex: ((pan - 0.5) * Math.min(1, speel / c.b * 2) * 0.5 + blik.x) * 0.45, ey: blik.y * 0.45, ez: 0 };
       return;
     }
     var d = ingezoomd, wr = wereld.getBoundingClientRect(), pr = paneel.getBoundingClientRect(), onder = pr.width > W * 0.8;
