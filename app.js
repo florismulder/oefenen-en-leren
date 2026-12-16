@@ -20,10 +20,10 @@ const GAMES = [
   { id: 'gemeente-escape', onderwerp: 'Gemeente', soort: 'les', href: 'gemeente/escape', icon: 'SPEURTOCHT', titel: 'Escape room Gemeentehuis', vak: 'Politiek', tekst: 'Les 4. Werk in een team en open zes deuren. Je hebt een code van je docent nodig.', archief: true },
   { id: 'gemeente-simulator', onderwerp: 'Gemeente', soort: 'les', href: 'gemeente/simulator', icon: 'SIMULATOR', titel: 'Simulator Gemeenteraad', vak: 'Politiek', tekst: 'Je bent wethouder. Zoek steun in de raad, praat met fracties en schrijf het nieuws. Alleen op een computer.', archief: true },
   { id: 'gemeente-speurtocht', onderwerp: 'Gemeente', href: 'gemeente/speurtocht', icon: 'SPEURTOCHT', titel: 'Speurtocht Gemeente', vak: 'Politiek', tekst: 'Vind vijf sleutels, leer wat een gemeente doet en bouw je opdracht. Open voor iedereen.', archief: true },
-  { id: 'gemeente-oefenen', href: 'gemeente/oefenen', icon: 'OEFENEN', titel: 'Oefenvragen Gemeentepolitiek', vak: 'Politiek', tekst: '152 vragen met uitleg. Kies een hoofdstuk en oefen. Open voor iedereen.' },
-  { id: 'gemeente', href: 'gemeente/reader', icon: 'LEZEN', titel: 'Reader Gemeentepolitiek', vak: 'Politiek', tekst: 'Lees de kaarten over de gemeente en maak de oefenvragen. Open voor iedereen.' },
-  { id: 'reader', href: 'koude-oorlog/reader', icon: 'LEZEN', titel: 'Reader Koude Oorlog', vak: 'Geschiedenis', tekst: 'Lees de stof van les 1 tot en met 4, met foto\'s en de spanningslijn.' },
-  { id: 'oefenen-ko', href: 'koude-oorlog/oefenen', icon: 'OEFENEN', titel: 'Oefenvragen Koude Oorlog', vak: 'Geschiedenis', tekst: '122 vragen met uitleg. Kies een les en oefen. Open voor iedereen.' },
+  { id: 'gemeente-oefenen', onderwerp: 'Gemeente', archief: true, href: 'gemeente/oefenen', icon: 'OEFENEN', titel: 'Oefenvragen Gemeentepolitiek', vak: 'Politiek', tekst: '152 vragen met uitleg. Kies een hoofdstuk en oefen. Open voor iedereen.' },
+  { id: 'gemeente', onderwerp: 'Gemeente', archief: true, href: 'gemeente/reader', icon: 'LEZEN', titel: 'Reader Gemeentepolitiek', vak: 'Politiek', tekst: 'Lees de kaarten over de gemeente en maak de oefenvragen. Open voor iedereen.' },
+  { id: 'reader', onderwerp: 'Koude Oorlog', archief: true, href: 'koude-oorlog/reader', icon: 'LEZEN', titel: 'Reader Koude Oorlog', vak: 'Geschiedenis', tekst: 'Lees de stof van les 1 tot en met 4, met foto\'s en de spanningslijn.' },
+  { id: 'oefenen-ko', onderwerp: 'Koude Oorlog', archief: true, href: 'koude-oorlog/oefenen', icon: 'OEFENEN', titel: 'Oefenvragen Koude Oorlog', vak: 'Geschiedenis', tekst: '122 vragen met uitleg. Kies een les en oefen. Open voor iedereen.' },
   { id: 'tijdlijn', onderwerp: 'Koude Oorlog', soort: 'les', href: 'koude-oorlog/tijdlijn', icon: 'BOUWEN', titel: 'Tijdlijn bouwen', vak: 'Geschiedenis', tekst: 'Les 2. Kies zeven momenten, voeg foto en zin toe en teken de spanningslijn. Download als pdf.', archief: true },
   { id: 'kaart', onderwerp: 'Koude Oorlog', soort: 'les', href: 'koude-oorlog/kaart', icon: 'KAART', titel: 'Kaart van de Koude Oorlog', vak: 'Geschiedenis', tekst: 'Les 3. Zet acht punten op de wereldkaart: plaats, jaartal, gebeurtenis, waarom en gevolg. Sneller is meer punten. Alleen op een laptop.', archief: true },
   { id: 'toetsvraag', onderwerp: 'Koude Oorlog', soort: 'les', href: 'koude-oorlog/toetsvraag', icon: 'SCHRIJVEN', titel: 'Toetsvraag Koude Oorlog', vak: 'Geschiedenis', tekst: 'Voor elke les. Bedenk een meerkeuzevraag, vul het formulier in en download het als pdf.', archief: true },
@@ -76,7 +76,7 @@ function logout() {
 const ONDERWERPEN = ['Tweede Wereldoorlog', 'Koude Oorlog', 'Kamer en Kabinet', 'Gemeente'];
 const VAKKEN = {
   geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [] },
-  politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [] },
+  politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [{ soort: 'les', icon: 'LES 1', titel: 'EU - les 1 - historische voice over', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 2', titel: 'EU - les 2 - verslaggever in Brussel', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 3', titel: 'EU - Les 3 - In jouw leven', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 4', titel: 'EU - les 4 - finale opdracht', tekst: 'Komt later.' }] },
   fotografie: { naam: 'Fotografie', icon: '03', tekst: 'KD Fotografie Basis', soon: [] },
   techniek: { naam: 'Techniek MR3', icon: '04', tekst: 'Premiere, Photoshop en Audition', soon: [] }
 };
@@ -108,11 +108,13 @@ function viewMenu(kies) {
     const t = oud.filter(g => g.onderwerp === o).map(tile).join('');
     return t ? `<h3 class="onderwerp-kop">${esc(o)}</h3><div class="games archief">${t}</div>` : '';
   }).join('') + (oud.some(g => !g.onderwerp) ? `<div class="games archief">${oud.filter(g => !g.onderwerp).map(tile).join('')}</div>` : '');
-  const soon = v.soon.map(x => `<div class="game soon" aria-hidden="true"><span class="gi">${x.icon}</span><span class="gt"><b>${esc(x.titel)}</b><span class="gx">${esc(x.tekst)}</span></span></div>`).join('');
+  const soonT = x => `<div class="game soon" aria-hidden="true"><span class="gi">${x.icon}</span><span class="gt"><b>${esc(x.titel)}</b><span class="gx">${esc(x.tekst)}</span></span></div>`;
+  const soonLes = v.soon.filter(x => x.soort === 'les').map(soonT).join('');
+  const soon = v.soon.filter(x => x.soort !== 'les').map(soonT).join('');
   render(header() + `<main class="vak-${menuVak}"><p class="small-note"><button class="btn ghost small" id="ander" type="button">← Ander vak</button></p>
     <h1>${esc(v.naam)}</h1>
     <p>Kies waarmee je wilt leren of oefenen.</p>
-    ${groep('Voor een les', 'Hoort bij één les. Je doet dit in de les.', eigen.filter(g => !g.archief && g.soort === 'les').map(tile).join(''))}
+    ${groep('Voor een les', 'Hoort bij één les. Je doet dit in de les.', eigen.filter(g => !g.archief && g.soort === 'les').map(tile).join('') + soonLes)}
     ${groep('Voor het onderwerp', 'Hoort bij de hele stof. Gebruik dit om te lezen en te leren.', eigen.filter(g => !g.archief && g.soort !== 'les').map(tile).join('') + soon)}
     ${arch ? `<details class="archief-box"><summary class="archief-kop">Archief</summary><p class="small-note">Deze spellen zijn afgerond. Je kunt ze nog openen. Spellen met een code open je met je eigen code.</p>${arch}</details>` : ''}</main>`);
   $('#ander').onclick = () => { if (vakUitAdres()) location.href = '/'; else viewMenu(null); };
