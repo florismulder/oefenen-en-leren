@@ -276,7 +276,7 @@
   }
   function openInfo() {
     var i = S.info;
-    var h = '<h2>Jouw infographic voor de online krant</h2><p>Gebruik alleen wat klopt. Twijfel je? Check het archief in de persruimte.</p>';
+    var h = '<h2>Jouw infographic voor de online krant</h2><p>Gebruik alleen wat klopt. Twijfel je? Check het archief in de persruimte.</p><button class="stil" data-uitleg="1">Hoe word ik beoordeeld?</button>';
     function veld(id, label, max, rows) { return '<label for="i-' + id + '">' + label + '</label>' + (rows ? '<textarea id="i-' + id + '" data-i="' + id + '" rows="' + rows + '" maxlength="' + max + '">' + esc(i[id]) + '</textarea>' : '<input id="i-' + id + '" data-i="' + id + '" maxlength="' + max + '" value="' + esc(i[id]) + '">'); }
     h += veld('kop', 'Kop', 60) + veld('intro', 'Waarom is USB-C ingevoerd? Leg uit in je eigen woorden', 300, 4) + '<div class="vakken">';
     VAKKEN.forEach(function (v) {
@@ -293,7 +293,7 @@
     paneel.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       var y = paneel.scrollTop;
-      if (b.dataset.r) S.route.push(b.dataset.r); else if (b.dataset.wis) S.route = [];
+      if (b.dataset.uitleg) { openUitleg(); return; } if (b.dataset.r) S.route.push(b.dataset.r); else if (b.dataset.wis) S.route = [];
       else if (b.id === 'klaar') { var f = infoFout(); if (f) $('infomelding').textContent = f; else openWerk(); return; }
       else return;
       bewaar(); openInfo(); paneel.scrollTop = y;
@@ -302,7 +302,7 @@
 
   // ---- missie, opslaan, pdf
   function openUitleg() {
-    toon('<h2>Zo werkt het spel</h2><ol class="uitleg"><li><b>Loop door Brussel.</b> Gebruik de pijlen links en rechts, of sleep om rond te kijken.</li><li><b>Tik op een persoon.</b> Je hebt tijd voor ' + D.MAX + ' gesprekken. Kies zelf met wie.</li><li><b>Kies je vragen.</b> Daarna schrijf je maximaal twee dingen op in je notitieboekje.</li><li><b>Pas op.</b> Niet iedereen vertelt de waarheid. Twijfel je? Check het archief in de persruimte. Dat kost geen gesprek.</li><li><b>Kijk op je telefoon.</b> Daar komen berichten binnen. Antwoord erop.</li><li><b>Na minstens ' + D.MIN + ' gesprekken</b> maak je de infographic. Kies je notities, teken de route van de wet en schrijf wat de lezer ervan merkt.</li><li><b>Inleveren.</b> Klik op Mijn werk. Vul je naam en klas in, download de pdf en lever hem in via Teams.</li></ol><p class="teller">Tussendoor stoppen? Klik op Mijn werk en sla je werk op.</p>');
+    toon('<h2>Zo werkt het spel</h2><ol class="uitleg"><li><b>Loop door Brussel.</b> Gebruik de pijlen links en rechts, of sleep om rond te kijken.</li><li><b>Tik op een persoon.</b> Je hebt tijd voor ' + D.MAX + ' gesprekken. Kies zelf met wie.</li><li><b>Kies je vragen.</b> Daarna schrijf je maximaal twee dingen op in je notitieboekje.</li><li><b>Pas op.</b> Niet iedereen vertelt de waarheid. Twijfel je? Check het archief in de persruimte. Dat kost geen gesprek.</li><li><b>Kijk op je telefoon.</b> Daar komen berichten binnen. Antwoord erop.</li><li><b>Na minstens ' + D.MIN + ' gesprekken</b> maak je de infographic. Kies je notities, teken de route van de wet en schrijf wat de lezer ervan merkt.</li><li><b>Inleveren.</b> Klik op Mijn werk. Vul je naam en klas in, download de pdf en lever hem in via Teams.</li></ol><p class="teller">Tussendoor stoppen? Klik op Mijn werk en sla je werk op.</p><h3>Zo word je beoordeeld</h3><p>Je krijgt 5 onderdelen. Elk onderdeel is 0, 1 of 2 punten. Samen is dat maximaal 10 punten.</p><ol class="uitleg"><li><b>Feiten.</b> Alles op je infographic klopt. Je gebruikt geen foute notitie en schrijft zelf geen fouten.</li><li><b>Uitleg.</b> Je legt in je eigen woorden uit waarom de wet er kwam. Minstens twee goede redenen.</li><li><b>Keuzes.</b> Je redenen en je grote cijfer zijn feiten. De stem vóór en de kritische stem gaan echt over deze wet.</li><li><b>Route.</b> Je zet de instellingen in de goede volgorde. Alleen de instellingen die erbij horen.</li><li><b>Journalistiek.</b> Je blijft bij je verhaal, plaatst niets zonder check en antwoordt eerlijk op berichten.</li></ol><p>Cijfer = 1 + 0,9 x je punten. Met 10 punten krijg je een 10. Je docent kijkt je pdf na.</p>');
   }
   function openMissie() {
     toon('<h2>Bericht van je hoofdredacteur</h2><p>"Een lezer mailt: waarom moet mijn telefoon ineens USB-C hebben? Ik wil het antwoord in een grote infographic voor onze online krant."</p><p>Je bent in Brussel. Je praat met mensen, kiest je vragen en houdt een notitieboekje bij. Je hebt tijd voor ' + D.MAX + ' gesprekken. Niet iedereen vertelt de waarheid. Niet iedereen praat over jouw onderwerp.</p><p class="teller">Alle personen in dit spel zijn verzonnen.</p><div class="rij" data-geen-sluit><button class="hoofd" id="start">Op onderzoek</button></div>');
