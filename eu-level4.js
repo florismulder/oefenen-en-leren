@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var D = window.EU4, KEY = 'eu-level4-proef-v1';
+  var D = window.EU4, KEY = 'eu-level4-proef-v2';
   function $(id) { return document.getElementById(id); }
   function leeg() { return { stap: 1, vlag: [], chk: {}, kop: D.KOP, tekst: '', bron: '', ergste: '', wie: '', n1: '', n2: '', klas: '', intro: false }; }
   var S = leeg(), open = {};
@@ -10,7 +10,7 @@
   function zin(id) { return D.ZINNEN.filter(function (z) { return z.id === id; })[0]; }
   function bron(id) { return D.BRONNEN.filter(function (b) { return b.id === id; })[0]; }
   function gedaan(id) { return !!(S.chk[id] && S.chk[id].ok !== undefined); }
-  function origineel() { var r = ['', '', '']; D.ZINNEN.forEach(function (z) { r[z.al] += (r[z.al] ? ' ' : '') + z.t; }); return r.join('\n\n'); }
+  function origineel() { var r = ['', '', '', '', '']; D.ZINNEN.forEach(function (z) { r[z.al] += (r[z.al] ? ' ' : '') + z.t; }); return r.join('\n\n'); }
   function gevonden() { return D.ZINNEN.filter(function (z) { return !z.k && S.chk[z.id] && S.chk[z.id].ok; }).length; }
   function onterecht() { return D.ZINNEN.filter(function (z) { return z.k && S.chk[z.id] && S.chk[z.id].v === 'fout'; }).length; }
   function aantalGedaan() { return D.ZINNEN.filter(function (z) { return gedaan(z.id); }).length; }
@@ -44,7 +44,7 @@
     }
     h += '<p><b>Tik op zinnen waar je aan twijfelt.</b> Markeer er maximaal ' + D.MAXVLAG + ' en check ze in de bronnen. Niet elke zin is fout. Een goede zin als fout aanmerken kost je punten.</p>';
     h += '<article class="krant"><div class="kkop">DE NIEUWSDESK</div><div class="kdatum">Online editie, nog niet gepubliceerd</div><hr><div class="ktitel">' + esc(S.kop === undefined ? D.KOP : D.KOP) + '</div>';
-    var al = ['', '', ''];
+    var al = ['', '', '', '', ''];
     D.ZINNEN.forEach(function (z) {
       var v = S.vlag.indexOf(z.id) > -1, g = gedaan(z.id);
       var kl = g ? ' gedaan ' + (S.chk[z.id].ok ? 'ok' : 'nee') : '';
