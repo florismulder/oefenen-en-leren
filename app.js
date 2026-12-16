@@ -75,7 +75,7 @@ function logout() {
 /* Volgorde van de onderwerpen in het archief */
 const ONDERWERPEN = ['Tweede Wereldoorlog', 'Koude Oorlog', 'Kamer en Kabinet', 'Gemeente'];
 const VAKKEN = {
-  geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [] },
+  geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [{ soort: 'les', icon: 'SERIE', titel: 'De Nieuwe Wereldorde', tekst: 'Binnenkort.' }] },
   politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [{ soort: 'les', icon: 'LES 1', titel: 'EU - les 1 - historische voice over', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 2', titel: 'EU - les 2 - verslaggever in Brussel', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 3', titel: 'EU - Les 3 - In jouw leven', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 4', titel: 'EU - les 4 - finale opdracht', tekst: 'Komt later.' }] },
   fotografie: { naam: 'Fotografie', icon: '03', tekst: 'KD Fotografie Basis', soon: [] },
   techniek: { naam: 'Techniek MR3', icon: '04', tekst: 'Premiere, Photoshop en Audition', soon: [] }
