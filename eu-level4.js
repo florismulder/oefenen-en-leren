@@ -29,6 +29,14 @@
   $('stappen').onclick = function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; ga(+b.dataset.s); };
   function ga(s) { S.stap = s; bewaar(); render(); window.scrollTo(0, 0); }
 
+  function openUitleg() {
+    var o = document.getElementById('uitlegvlak'); if (o) { o.remove(); return; }
+    o = document.createElement('div'); o.id = 'uitlegvlak'; o.className = 'uitlegvlak';
+    o.innerHTML = '<div class="uitlegkaart" role="dialog" aria-label="Uitleg"><h2>Zo werkt het</h2><ol class="uitleg"><li><b>Lees.</b> Lees het bericht. Tik op zinnen waar je aan twijfelt. Je mag er maximaal ' + D.MAXVLAG + ' markeren.</li><li><b>Check.</b> Open de bronnen. Zegt de bron dat de zin klopt? Kies dan klopt of klopt niet. Klopt het niet, kies dan de goede versie.</li><li><b>Schrijf.</b> Schrijf het bericht opnieuw met de goede feiten. Schrijf ook je bronnen op, wie wat deed bij deze wet en welke fout het ergst was.</li><li><b>Inleveren.</b> Vul jullie namen en klas in. Download de pdf en lever hem in via Teams.</li></ol><p>Niet elke zin is fout. Een goede zin als fout aanmerken kost je punten.</p><div class="knoppen"><button class="hoofd" id="uitlegdicht">Sluiten</button></div></div>';
+    document.body.appendChild(o); document.getElementById('uitlegdicht').onclick = function () { o.remove(); };
+  }
+  document.getElementById('uitlegknop').onclick = openUitleg;
+
   function render() {
     var y = window.scrollY;
     if (S.stap === 1) stap1(); else if (S.stap === 2) stap2(); else if (S.stap === 3) stap3(); else stap4();

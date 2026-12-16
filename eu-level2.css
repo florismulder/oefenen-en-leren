@@ -58,3 +58,5 @@ details{margin:-2px 0 10px}summary{cursor:pointer;color:var(--blauw2);font-weigh
 @media (prefers-reduced-motion:reduce){.punt::before{animation:none}}
 .pijl{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;min-height:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:14px;background:rgba(17,20,28,.6);color:#fff;font-size:34px;line-height:1;z-index:3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .pijl.vorige{left:8px}.pijl.volgende{right:8px}
+
+.uitleg{padding-left:18px}.uitleg li{margin:0 0 10px}

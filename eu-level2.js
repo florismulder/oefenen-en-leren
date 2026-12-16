@@ -301,6 +301,9 @@
   }
 
   // ---- missie, opslaan, pdf
+  function openUitleg() {
+    toon('<h2>Zo werkt het spel</h2><ol class="uitleg"><li><b>Loop door Brussel.</b> Gebruik de pijlen links en rechts, of sleep om rond te kijken.</li><li><b>Tik op een persoon.</b> Je hebt tijd voor ' + D.MAX + ' gesprekken. Kies zelf met wie.</li><li><b>Kies je vragen.</b> Daarna schrijf je maximaal twee dingen op in je notitieboekje.</li><li><b>Pas op.</b> Niet iedereen vertelt de waarheid. Twijfel je? Check het archief in de persruimte. Dat kost geen gesprek.</li><li><b>Kijk op je telefoon.</b> Daar komen berichten binnen. Antwoord erop.</li><li><b>Na minstens ' + D.MIN + ' gesprekken</b> maak je de infographic. Kies je notities, teken de route van de wet en schrijf wat de lezer ervan merkt.</li><li><b>Inleveren.</b> Klik op Mijn werk. Vul je naam en klas in, download de pdf en lever hem in via Teams.</li></ol><p class="teller">Tussendoor stoppen? Klik op Mijn werk en sla je werk op.</p>');
+  }
   function openMissie() {
     toon('<h2>Bericht van je hoofdredacteur</h2><p>"Een lezer mailt: waarom moet mijn telefoon ineens USB-C hebben? Ik wil het antwoord in een grote infographic voor onze online krant."</p><p>Je bent in Brussel. Je praat met mensen, kiest je vragen en houdt een notitieboekje bij. Je hebt tijd voor ' + D.MAX + ' gesprekken. Niet iedereen vertelt de waarheid. Niet iedereen praat over jouw onderwerp.</p><p class="teller">Alle personen in dit spel zijn verzonnen.</p><div class="rij" data-geen-sluit><button class="hoofd" id="start">Op onderzoek</button></div>');
     $('start').onclick = function () { S.missie = true; bewaar(); sluit(); };
@@ -365,7 +368,7 @@
     d.save('EU-les2-infographic-' + (S.klas + '-' + S.naam).replace(/[^A-Za-z0-9À-ÿ _-]/g, '').replace(/\s+/g, '-') + '.pdf');
   }
 
-  $('kaartknop').onclick = openKaart; $('kamernaam').onclick = openKaart; $('notenknop').onclick = openNoten; $('telefoon').onclick = openTelefoon; $('infoknop').onclick = openInfo; $('werkknop').onclick = openWerk;
+  $('kaartknop').onclick = openKaart; $('kamernaam').onclick = openKaart; $('notenknop').onclick = openNoten; $('telefoon').onclick = openTelefoon; $('infoknop').onclick = openInfo; $('werkknop').onclick = openWerk; $('uitlegknop').onclick = openUitleg;
   function maat() { var w = wereld.clientWidth, h = wereld.clientHeight; renderer.setSize(w, h, false); doelBeeld(); }
   window.addEventListener('resize', maat);
   function loop(t) { tekenFoto(t); requestAnimationFrame(loop); }

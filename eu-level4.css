@@ -41,3 +41,8 @@ html,body{height:auto;min-height:100%}
 .cijfers b{display:block;font-size:26px;color:var(--blauw)}
 .foutmeld{color:#b3263c;font-weight:700;min-height:1.4em}
 @media(max-width:480px){.logo{display:none}.krant .ktitel{font-size:22px}.zin{font-size:16px}}
+
+.werkknop{background:#fff;color:var(--blauw);min-height:32px;padding:4px 12px;font-size:13px}
+.uitlegvlak{position:fixed;inset:0;z-index:20;background:rgba(20,34,63,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.uitlegkaart{background:#fff;border-radius:16px;border-top:4px solid var(--magenta);padding:18px;max-width:520px;max-height:88vh;overflow:auto}
+.uitleg{padding-left:18px}.uitleg li{margin:0 0 10px}

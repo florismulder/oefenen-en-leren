@@ -541,6 +541,9 @@
     toon(h + '</div>', true);
     Array.prototype.forEach.call(paneel.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { naarKamer(+b.dataset.k); }; });
   }
+  function openUitleg() {
+    toon('<h2>Zo werkt het spel</h2><ol class="uitleg"><li><b>Loop door je dag.</b> Tik op Verder of op Mijn dag om naar een andere plek te gaan.</li><li><b>Tik op een voorwerp of persoon.</b></li><li><b>Beslis: EU of Nederland?</b> Zoek de regel op bij een goede bron.</li><li><b>Maak een foto</b> voor je carrousel. Je maakt ' + D.MIN + ' tot ' + D.MAX + ' foto\'s.</li><li><b>Pas op.</b> Niet alles komt van de EU. Niet iedereen die je spreekt, heeft gelijk.</li><li><b>Carrousel.</b> Klik op Carrousel om je foto\'s te ordenen en teksten te schrijven.</li><li><b>Inleveren.</b> Klik op Mijn werk, vul je naam en klas in en download de pdf. Lever hem in via Teams.</li></ol>');
+  }
   function openMissie() {
     toon('<h2>Een dag EU in mijn leven</h2><p>Je maakt een carrousel voor sociale media: ' + D.MIN + ' tot ' + D.MAX + ' momenten uit een gewone dag waarin de EU meedoet.</p><p><b>Zo werkt het.</b> Loop door je dag. Tik op een voorwerp. Beslis: EU of Nederland? Zoek de regel op bij een goede bron. Maak een foto.</p><p>Pas op: niet alles komt van de EU. Niet iedereen die je spreekt, heeft gelijk.</p><p class="teller">Alle personen in dit spel zijn verzonnen.</p><div class="rij" data-geen-sluit><button class="hoofd" id="start">Start om 07:00</button></div>');
     $('start').onclick = function () { S.missie = true; bewaar(); sluit(); };
@@ -567,7 +570,7 @@
     };
   }
 
-  $('kaartknop').onclick = openKaart; $('kamernaam').onclick = openKaart; $('volgende').onclick = function () { naarKamer(kamer + 1); }; $('infoknop').onclick = openCarrousel; $('werkknop').onclick = openWerk;
+  $('kaartknop').onclick = openKaart; $('kamernaam').onclick = openKaart; $('volgende').onclick = function () { naarKamer(kamer + 1); }; $('infoknop').onclick = openCarrousel; $('werkknop').onclick = openWerk; $('uitlegknop').onclick = openUitleg;
   function maat() { var w = wereld.clientWidth, h = wereld.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 52; cam.updateProjectionMatrix(); }
   window.addEventListener('resize', function () { maat(); if (isFoto()) doelBeeld(); });
   var oog = new T.Vector3(), doel = new T.Vector3(), nuOog = new T.Vector3(), nuDoel = new T.Vector3(), vorigeKamer = -1;
