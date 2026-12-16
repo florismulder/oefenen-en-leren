@@ -1,0 +1,43 @@
+.logo{height:24px;width:auto}
+html,body{height:auto;min-height:100%}
+#inhoud{display:block;max-width:760px;margin:0 auto;padding:60px 14px 96px}
+#inhoud h1{font-size:22px;color:var(--blauw);margin:6px 0 8px}
+#inhoud h2{font-size:18px;color:var(--blauw);margin:18px 0 6px}
+#inhoud p{line-height:1.5;margin:0 0 10px}
+.opdracht{background:#fff;border-left:5px solid var(--magenta);border-radius:10px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 6px rgba(20,48,95,.12)}
+.krant{padding:18px 16px}
+.krant .ktitel{font-size:26px}
+.zin{display:inline;font:inherit;font-size:17px;line-height:1.7;font-weight:400;font-family:Georgia,'Times New Roman',serif;color:#222;background:none;text-align:left;padding:2px 1px;margin:0;min-height:0;border-radius:4px;border-bottom:2px dotted #8a7f5c;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.zin:hover{background:#fff5b8}
+.zin[aria-pressed=true]{background:#ffd23f;border-bottom:2px solid #c25a00}
+.zin.gedaan{cursor:default;border-bottom:2px solid transparent}
+.zin.gedaan.ok{background:#c8ead5}.zin.gedaan.nee{background:#f6c9cf}
+.alinea{margin:0 0 12px}
+.kaartje{background:#fff;border-radius:12px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 6px rgba(20,48,95,.14);border-top:4px solid var(--blauw2)}
+.kaartje.klaar{border-top-color:#35c46a}
+.kaartje blockquote{margin:0 0 10px;padding:8px 10px;background:#fffdf0;border-left:4px solid #ffd23f;font-family:Georgia,serif;font-size:16px;line-height:1.5}
+.bronnen{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bronnen button{font-size:13px;background:#fff;color:var(--blauw);border:2px solid #bccae6;padding:8px 10px;min-height:40px}
+.bronnen button[aria-pressed=true]{border-color:var(--blauw2);background:var(--zacht)}
+.bronblok{background:var(--zacht);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+.bronblok ul{margin:4px 0 0;padding-left:18px}.bronblok li{margin:3px 0}
+.bronblok .adres{font-size:12px;color:#52617f}
+.keuze{display:flex;gap:8px;margin:8px 0}
+.keuze button{flex:1}
+.uitleg{background:#f3f6fb;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+#inhoud label{display:block;font-weight:700;margin:14px 0 4px;font-size:14px}
+#inhoud input,#inhoud textarea{width:100%;font:inherit;padding:10px;border:2px solid #bccae6;border-radius:8px;background:#fff}
+#inhoud input:focus,#inhoud textarea:focus{outline:3px solid var(--blauw2);border-color:var(--blauw2)}
+#inhoud textarea.lang{min-height:300px;font-family:Georgia,serif;font-size:16px;line-height:1.5}
+.knoppen{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.knoppen button{flex:1;min-width:140px}
+.klein{font-size:13px;color:#52617f}
+.stappen{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;gap:6px;padding:8px;background:#fff;border-top:1px solid #d6deee;z-index:6}
+.stappen button{flex:1;background:var(--zacht);color:var(--blauw);font-size:14px;padding:6px 8px}
+.stappen button[aria-current=step]{background:var(--blauw2);color:#fff}
+.stappen button:disabled{opacity:.45}
+.cijfers{display:flex;gap:8px;margin:8px 0 14px}
+.cijfers div{flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;box-shadow:0 1px 6px rgba(20,48,95,.14)}
+.cijfers b{display:block;font-size:26px;color:var(--blauw)}
+.foutmeld{color:#b3263c;font-weight:700;min-height:1.4em}
+@media(max-width:480px){.logo{display:none}.krant .ktitel{font-size:22px}.zin{font-size:16px}}
