@@ -437,7 +437,7 @@
   function openCarrousel() {
     var n = fotos();
     if (n.length < D.MIN) return toon('<h2>Je carrousel</h2><p>Je hebt ' + n.length + ' van de ' + D.MIN + " foto's van EU-regels. Zoek verder in je dag.</p>");
-    var h = '<h2>Een dag EU in mijn leven</h2><p>Kies ' + D.MIN + ' tot ' + D.MAX + ' foto\'s. Je hebt er nu ' + S.dia.length + ' gekozen. De volgorde waarin je tikt, is de volgorde van je carrousel.</p><div class="rol">';
+    var h = '<h2>Een dag EU in mijn leven</h2><p>Kies ' + D.MIN + ' tot ' + D.MAX + ' foto\'s. Je hebt er nu ' + S.dia.length + ' gekozen. De volgorde waarin je tikt, is de volgorde van je carrousel.</p><button class="stil" data-uitleg="1">Hoe word ik beoordeeld?</button><div class="rol">';
     n.forEach(function (id) { var nr = S.dia.map(function (x) { return x.id; }).indexOf(id); h += '<button data-kies="' + id + '" aria-pressed="' + (nr > -1) + '"' + (nr < 0 && S.dia.length >= D.MAX ? ' disabled' : '') + '><img src="' + esc(S.ding[id].foto) + '" alt=""><span>' + (nr > -1 ? (nr + 1) + '. ' : '') + esc(DINGEN[id].naam) + '</span></button>'; });
     h += '</div>';
     S.dia.forEach(function (x, i) {
@@ -466,6 +466,7 @@
     };
     paneel.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.uitleg) return openUitleg();
       if (b.dataset.kies) {
         var id = b.dataset.kies, y = paneel.scrollTop;
         if (dia(id)) S.dia = S.dia.filter(function (x) { return x.id !== id; }); else if (S.dia.length < D.MAX) S.dia.push({ id: id });
@@ -542,7 +543,7 @@
     Array.prototype.forEach.call(paneel.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { naarKamer(+b.dataset.k); }; });
   }
   function openUitleg() {
-    toon('<h2>Zo werkt het spel</h2><ol class="uitleg"><li><b>Loop door je dag.</b> Tik op Verder of op Mijn dag om naar een andere plek te gaan.</li><li><b>Tik op een voorwerp of persoon.</b></li><li><b>Beslis: EU of Nederland?</b> Zoek de regel op bij een goede bron.</li><li><b>Maak een foto</b> voor je carrousel. Je maakt ' + D.MIN + ' tot ' + D.MAX + ' foto\'s.</li><li><b>Pas op.</b> Niet alles komt van de EU. Niet iedereen die je spreekt, heeft gelijk.</li><li><b>Carrousel.</b> Klik op Carrousel om je foto\'s te ordenen en teksten te schrijven.</li><li><b>Inleveren.</b> Klik op Mijn werk, vul je naam en klas in en download de pdf. Lever hem in via Teams.</li></ol>');
+    toon('<h2>Zo werkt het spel</h2><ol class="uitleg"><li><b>Loop door je dag.</b> Tik op Verder of op Mijn dag om naar een andere plek te gaan.</li><li><b>Tik op een voorwerp of persoon.</b></li><li><b>Beslis: EU of Nederland?</b> Zoek de regel op bij een goede bron.</li><li><b>Maak een foto</b> voor je carrousel. Je maakt ' + D.MIN + ' tot ' + D.MAX + ' foto\'s.</li><li><b>Pas op.</b> Niet alles komt van de EU. Niet iedereen die je spreekt, heeft gelijk.</li><li><b>Carrousel.</b> Klik op Carrousel om je foto\'s te ordenen en teksten te schrijven.</li><li><b>Inleveren.</b> Klik op Mijn werk, vul je naam en klas in en download de pdf. Lever hem in via Teams.</li></ol><h3>Zo word je beoordeeld</h3><p>Je krijgt 0, 1 of 2 punten voor elk onderdeel. Samen maximaal 10 punten.</p><ol class="uitleg"><li><b>Echt EU.</b> De regel komt echt van de EU.</li><li><b>Uitleg.</b> Je legt de regel in één zin uit, in je eigen woorden.</li><li><b>Bron.</b> Je kiest een betrouwbare bron.</li><li><b>Titel en beeld.</b> Ze passen bij de regel en bij elkaar.</li><li><b>Eigen dag.</b> Minstens vijf voorbeelden komen echt uit jouw dag.</li></ol><p>Cijfer = 1 + 0,9 x je punten. Met 10 punten krijg je een 10. Meer dan 7 dia\'s geeft geen extra punten. Kies je eerst EU of Nederland verkeerd? Of open je eerst een twijfelachtige bron? Dat kost geen punten. Je docent kijkt je pdf na.</p>');
   }
   function openMissie() {
     toon('<h2>Een dag EU in mijn leven</h2><p>Je maakt een carrousel voor sociale media: ' + D.MIN + ' tot ' + D.MAX + ' momenten uit een gewone dag waarin de EU meedoet.</p><p><b>Zo werkt het.</b> Loop door je dag. Tik op een voorwerp. Beslis: EU of Nederland? Zoek de regel op bij een goede bron. Maak een foto.</p><p>Pas op: niet alles komt van de EU. Niet iedereen die je spreekt, heeft gelijk.</p><p class="teller">Alle personen in dit spel zijn verzonnen.</p><div class="rij" data-geen-sluit><button class="hoofd" id="start">Start om 07:00</button></div>');
