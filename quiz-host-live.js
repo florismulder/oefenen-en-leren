@@ -6,12 +6,12 @@ let lvCtx = null;
 
 const LV_SITE = 'oefenenisleuk.nl';
 function lvUrl(g) { return LV_SITE + '/' + g.soort; }
-/* QR-code die direct naar de peiling gaat, met de pincode al ingevuld */
+/* QR-code die direct naar de activiteit gaat, met de pincode al ingevuld */
 function lvQr(g) {
   const qr = qrcode(0, 'M');
   qr.addData('https://' + lvUrl(g) + '?pin=' + g.pin);
   qr.make();
-  return `<div class="lv-qr" role="img" aria-label="QR-code naar de peiling">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>`;
+  return `<div class="lv-qr" role="img" aria-label="QR-code naar de ${g.soort === 'peiling' ? 'peiling' : 'woordwolk'}">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>`;
 }
 function lvQ(t) {
   const n = String(t || '').length;
@@ -89,9 +89,9 @@ function lvLobby() {
   const naam = peil ? 'Peiling' : 'Woordwolk';
   lvStage(`${lvKop(naam, '', true)}
     <div class="lv-body lv-lobby">
-      <div class="lv-pinkaart${peil ? ' lv-metqr' : ''}">
-        ${peil ? lvQr(g) : ''}
-        <div class="lv-pint">${peil ? 'Scan de QR-code. Of ga naar' : 'Typ je woord op je telefoon. Ga naar'} ${esc(lvUrl(g))} en vul deze pincode in.</div>
+      <div class="lv-pinkaart lv-metqr">
+        ${lvQr(g)}
+        <div class="lv-pint">Scan de QR-code. Of ga naar ${esc(lvUrl(g))} en vul deze pincode in.</div>
         <div class="lv-pin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div>
         <div class="lv-pins">${peil ? 'Je stem is anoniem. Je hoeft geen bijnaam te kiezen.' : 'Je doet anoniem mee. Je hoeft geen bijnaam te kiezen.'}</div>
       </div>

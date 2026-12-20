@@ -459,3 +459,8 @@ body.kq-h .kqh-start-overlay { background: #ffffff; }
 .kqd-pq label { display: block; margin-bottom: 10px; font-weight: 700; }
 .kqd-pq label textarea, .kqd-pq label input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font-weight: 400; }
 .kqd-pq label textarea { min-height: 72px; font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong, #c9c9d6); border-radius: 12px; resize: vertical; }
+
+/* QR-code in de wachtkamer van de quiz */
+.kqh-qr { width: clamp(150px, 17vw, 300px); aspect-ratio: 1; background: #fff; border-radius: 16px; overflow: hidden; align-self: center; }
+.kqh-qr svg { display: block; width: 100%; height: 100%; }
+.kqh-join { align-items: center; text-align: center; }

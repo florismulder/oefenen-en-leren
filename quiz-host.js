@@ -258,12 +258,19 @@ function teken() {
   tekenKlaar();
 }
 
+/* QR-code naar de quiz, met de pincode al ingevuld */
+function kqQr(g) {
+  const qr = qrcode(0, 'M');
+  qr.addData('https://oefenenisleuk.nl/quiz?pin=' + g.pin);
+  qr.make();
+  return `<div class="kqh-qr" role="img" aria-label="QR-code naar de quiz">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>`;
+}
 function tekenLobby() {
   const g = st.game;
   const n = st.spelers.length;
-  const url = location.host + '/quiz';
+  const url = 'oefenenisleuk.nl/quiz';
   render(`<div class="kqh">${kop()}<div class="kqh-main"><div class="kqh-lobby">
-    <div class="kqh-join"><h1>Doe mee met de quiz</h1><div>Ga op je telefoon naar</div><div class="kqh-url">${esc(url)}</div><div>en vul deze pincode in</div><div class="kqh-bigpin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div></div>
+    <div class="kqh-join"><h1>Doe mee met de quiz</h1>${kqQr(g)}<div>Scan de QR-code. Of ga op je telefoon naar</div><div class="kqh-url">${esc(url)}</div><div>en vul deze pincode in</div><div class="kqh-bigpin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div></div>
     <div class="kqh-wie"><h2>${n ? n + (n === 1 ? ' speler doet mee' : ' spelers doen mee') : 'Wachten op spelers'}</h2>
       <div class="kqh-chips">${n ? st.spelers.map(s => `<span class="kqh-chip"><span aria-hidden="true">${AVATARS[s.avatar] || '🐾'}</span>${esc(s.bijnaam)}<button type="button" data-kick="${esc(s.id)}" aria-label="Verwijder ${esc(s.bijnaam)}" title="Verwijder">✕</button></span>`).join('') : '<span class="kqh-leeg">Zodra iemand meedoet, verschijnt de bijnaam hier.</span>'}</div>
       <div class="kqh-acties"><button class="btn kqh-start" id="go" data-a="start" type="button" ${n ? '' : 'disabled'}>Start de quiz</button><span class="msg" id="kmsg" role="alert"></span></div></div>
