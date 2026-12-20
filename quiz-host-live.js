@@ -6,10 +6,10 @@ let lvCtx = null;
 
 const LV_SITE = 'oefenenisleuk.nl';
 function lvUrl(g) { return LV_SITE + '/' + g.soort; }
-/* QR-code die direct naar de activiteit gaat, met de pincode al ingevuld */
+/* QR-code naar de activiteit. De pincode vullen studenten zelf in. */
 function lvQr(g) {
   const qr = qrcode(0, 'M');
-  qr.addData('https://' + lvUrl(g) + '?pin=' + g.pin);
+  qr.addData('https://' + lvUrl(g));
   qr.make();
   return `<div class="lv-qr" role="img" aria-label="QR-code naar de ${g.soort === 'peiling' ? 'peiling' : 'woordwolk'}">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>`;
 }

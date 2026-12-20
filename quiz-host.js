@@ -258,10 +258,10 @@ function teken() {
   tekenKlaar();
 }
 
-/* QR-code naar de quiz, met de pincode al ingevuld */
+/* QR-code naar de quiz. De pincode vullen studenten zelf in. */
 function kqQr(g) {
   const qr = qrcode(0, 'M');
-  qr.addData('https://oefenenisleuk.nl/quiz?pin=' + g.pin);
+  qr.addData('https://oefenenisleuk.nl/quiz');
   qr.make();
   return `<div class="kqh-qr" role="img" aria-label="QR-code naar de quiz">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>`;
 }
