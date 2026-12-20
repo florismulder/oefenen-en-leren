@@ -1,8 +1,8 @@
 (function () {
   'use strict';
-  var D = window.EU4, KEY = 'eu-level4-proef-v2';
+  var D = window.EU4, KEY = 'eu-level4-proef-v3';
   function $(id) { return document.getElementById(id); }
-  function leeg() { return { stap: 1, vlag: [], chk: {}, kop: D.KOP, tekst: '', bron: '', ergste: '', wie: '', n1: '', n2: '', klas: '', intro: false }; }
+  function leeg() { return { stap: 1, vlag: [], chk: {}, kop: D.KOP, tekst: '', bron: '', ergste: '', post: '', pers: '', wie: '', n1: '', n2: '', klas: '', intro: false }; }
   var S = leeg(), open = {};
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   function bewaar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -32,7 +32,7 @@
   function openUitleg() {
     var o = document.getElementById('uitlegvlak'); if (o) { o.remove(); return; }
     o = document.createElement('div'); o.id = 'uitlegvlak'; o.className = 'uitlegvlak';
-    o.innerHTML = '<div class="uitlegkaart" role="dialog" aria-label="Uitleg"><h2>Zo werkt het</h2><ol class="uitleg"><li><b>Lees.</b> Lees het bericht. Tik op zinnen waar je aan twijfelt. Je mag er maximaal ' + D.MAXVLAG + ' markeren.</li><li><b>Check.</b> Open de bronnen. Zegt de bron dat de zin klopt? Kies dan klopt of klopt niet. Klopt het niet, kies dan de goede versie.</li><li><b>Schrijf.</b> Schrijf het bericht opnieuw met de goede feiten. Schrijf ook je bronnen op, wie wat deed bij deze wet en welke fout het ergst was.</li><li><b>Inleveren.</b> Vul jullie namen en klas in. Download de pdf en lever hem in via Teams.</li></ol><p>Niet elke zin is fout. Een goede zin als fout aanmerken kost je punten.</p><div class="knoppen"><button class="hoofd" id="uitlegdicht">Sluiten</button></div></div>';
+    o.innerHTML = '<div class="uitlegkaart" role="dialog" aria-label="Uitleg"><h2>Zo werkt het</h2><ol class="uitleg"><li><b>Lees.</b> Lees het bericht. Tik op zinnen waar je aan twijfelt. Je mag er maximaal ' + D.MAXVLAG + ' markeren.</li><li><b>Check.</b> Open de bronnen. Zegt de bron dat de zin klopt? Kies dan klopt of klopt niet. Klopt het niet, kies dan de goede versie.</li><li><b>Schrijf.</b> Schrijf het bericht opnieuw met de goede feiten. Schrijf ook je bronnen op, wie wat deed bij deze wet en welke fout het ergst was. Maak daarna een sociale post en leg uit waarom persvrijheid belangrijk is.</li><li><b>Inleveren.</b> Vul jullie namen en klas in. Download de pdf en lever hem in via Teams.</li></ol><p>Niet elke zin is fout. Een goede zin als fout aanmerken kost je punten.</p><div class="knoppen"><button class="hoofd" id="uitlegdicht">Sluiten</button></div></div>';
     document.body.appendChild(o); document.getElementById('uitlegdicht').onclick = function () { o.remove(); };
   }
   document.getElementById('uitlegknop').onclick = openUitleg;
@@ -47,7 +47,7 @@
   function stap1() {
     var h = '';
     if (!S.intro) {
-      h += '<div class="opdracht"><h1>Je bent eindredacteur</h1><p>Dit nieuwsbericht staat klaar voor de website. Een collega schreef het snel. Er staan <b>fouten</b> in over hoe de EU werkt.</p><p>Jij en je maatje maken het bericht weer goed. Eerst markeren, dan checken in bronnen, dan herschrijven. Je hebt ongeveer 40 minuten.</p><div class="knoppen"><button class="hoofd" id="begin">Aan de slag</button></div></div>';
+      h += '<div class="opdracht"><h1>Je bent eindredacteur</h1><p>Dit nieuwsbericht staat klaar voor de website. Een collega schreef het snel. Het gaat over een echte Europese wet voor mediavrijheid. Er staan <b>fouten</b> in over de wet en over hoe de EU werkt.</p><p>Jij en je maatje maken het bericht weer goed. Eerst markeren, dan checken in bronnen, dan herschrijven. Daarna maken jullie een sociale post en leggen jullie uit waarom persvrijheid belangrijk is. Jullie hebben ongeveer 40 minuten.</p><div class="knoppen"><button class="hoofd" id="begin">Aan de slag</button></div></div>';
       alles.innerHTML = h; $('begin').onclick = function () { S.intro = true; bewaar(); render(); }; return;
     }
     h += '<p><b>Tik op zinnen waar je aan twijfelt.</b> Markeer er maximaal ' + D.MAXVLAG + ' en check ze in de bronnen. Niet elke zin is fout. Een goede zin als fout aanmerken kost je punten.</p>';
@@ -121,6 +121,7 @@
   // ---- 3: schrijven
   function schrijfFout() {
     if (S.kop.trim().length < 10) return 'Schrijf een kop van minstens 10 tekens.';
+    if (S.kop.trim() === D.KOP) return 'Schrijf een betere kop. De eerste kop zegt te veel.';
     var t = S.tekst.trim();
     if (t.length < 250) return 'Je tekst is te kort. Schrijf het hele bericht.';
     if (t === origineel().trim()) return 'Je tekst is nog hetzelfde als het eerste bericht. Verbeter de fouten.';
@@ -129,6 +130,9 @@
     if (S.bron.trim().length < 20) return 'Schrijf op welke bronnen je gebruikte.';
     if (S.wie.trim().length < 60) return 'Leg in minstens twee zinnen uit wie wat deed bij deze wet.';
     if (S.ergste.trim().length < 40) return 'Leg uit welke fout het ergst was voor de lezer.';
+    if (S.post.trim().length < 80) return 'Schrijf een sociale post van minstens 80 tekens.';
+    if (S.post.trim().length > 280) return 'Je sociale post is te lang. Maximaal 280 tekens, nu ' + S.post.trim().length + '.';
+    if (S.pers.trim().length < 80) return 'Leg in minstens twee zinnen uit waarom persvrijheid belangrijk is.';
     return '';
   }
   function veld(id, label, rows, extra) { var v = S[id]; return '<label for="v-' + id + '">' + label + '</label>' + (rows ? '<textarea id="v-' + id + '" data-v="' + id + '" rows="' + rows + '" class="' + (extra || '') + '">' + esc(v) + '</textarea>' : '<input id="v-' + id + '" data-v="' + id + '" maxlength="90" value="' + esc(v) + '">'); }
@@ -137,9 +141,10 @@
     var h = '<h1>Schrijf het bericht goed</h1><p>Haal de fouten eruit. Pas de tekst aan zodat alles klopt. Je mag zinnen herschrijven, schrappen of toevoegen.</p>';
     h += veld('kop', 'Kop', 0) + veld('tekst', 'Het bericht', 0 + 12, 'lang');
     h += veld('bron', 'Welke bronnen gebruikte je?', 3) + veld('wie', 'Wie deed wat bij deze wet? Noem de Commissie, het Parlement, de Raad van de EU en het Hof van Justitie.', 4) + veld('ergste', 'Welke fout was het ergst voor de lezer? Waarom?', 3);
+    h += '<h2>Twee extra opdrachten</h2>' + veld('post', 'Sociale post. Schrijf een korte post voor Instagram of TikTok (maximaal 280 tekens) die jongeren uitlegt wat deze wet voor journalisten doet.', 3) + '<p class="klein" id="postteller">' + S.post.trim().length + ' van 280 tekens</p>' + veld('pers', 'Persvrijheid. Waarom is het voor een democratie belangrijk dat journalisten hun bronnen geheim mogen houden? Leg het uit in minstens twee zinnen.', 4);
     h += '<p class="foutmeld" id="melding" role="status"></p><div class="knoppen"><button class="stil" id="terug">Terug naar de check</button><button class="hoofd" id="verder">Naar inleveren</button></div>';
     alles.innerHTML = h;
-    alles.oninput = function (e) { var k = e.target.dataset.v; if (!k) return; S[k] = e.target.value; bewaar(); };
+    alles.oninput = function (e) { var k = e.target.dataset.v; if (!k) return; S[k] = e.target.value; bewaar(); if (k === 'post') { var pt = $('postteller'); if (pt) pt.textContent = S.post.trim().length + ' van 280 tekens'; } };
     alles.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.id === 'terug') return ga(2);
@@ -181,7 +186,7 @@
       else tekst = 'Keuze: ' + (c.v === 'klopt' ? 'klopt' : 'klopt niet') + (c.v === 'fout' && c.f !== undefined ? '. Gekozen verbetering: ' + z.opties[c.f] : '') + '. Bronnen geopend: ' + (c.b || []).map(function (b) { return bron(b).naam; }).join(', ') + '.';
       blok('[' + z.id + '] ' + z.t, tekst);
     });
-    blok('Nieuwe kop', S.kop); blok('Nieuw bericht', S.tekst); blok('Gebruikte bronnen', S.bron); blok('Wie deed wat bij deze wet', S.wie); blok('Ergste fout voor de lezer', S.ergste);
+    blok('Nieuwe kop', S.kop); blok('Nieuw bericht', S.tekst); blok('Gebruikte bronnen', S.bron); blok('Wie deed wat bij deze wet', S.wie); blok('Ergste fout voor de lezer', S.ergste); blok('Sociale post', S.post); blok('Waarom persvrijheid belangrijk is', S.pers);
     d.save('EU-les4-eindredactie-' + (S.klas + '-' + S.n1 + '-' + S.n2).replace(/[^A-Za-z0-9À-ÿ _-]/g, '').replace(/\s+/g, '-') + '.pdf');
   }
   render();
