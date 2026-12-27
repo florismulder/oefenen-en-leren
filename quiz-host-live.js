@@ -96,7 +96,7 @@ function lvLobby() {
         <div class="lv-pins">${peil ? 'Je stem is anoniem. Je hoeft geen bijnaam te kiezen.' : 'Je doet anoniem mee. Je hoeft geen bijnaam te kiezen.'}</div>
       </div>
       <div class="lv-vraagkol">${peil && g.totaal > 1 ? `<div class="lv-q">Peiling met ${g.totaal} vragen</div>` : lvQ(g.vraag_tekst)}
-        <div class="lv-binnen"><span class="lv-n">${n}</span><span>${n === 1 ? 'student is binnen' : 'studenten zijn binnen'}</span></div>
+        <div class="lv-binnen"><span class="lv-n">${n}</span><span>${n === 1 ? 'deelnemer is binnen' : 'deelnemers zijn binnen'}</span></div>
         <span class="msg" id="kmsg" role="alert"></span>
       </div>
     </div>
@@ -150,7 +150,7 @@ function lvPeiling(uit) {
       <div class="lv-spoor"><div class="lv-balk" data-w="${pct[i]}" style="width:${vorig}%"></div></div></div>`;
   }).join('');
   let slot = '';
-  if (uit && leiders.length === 1) slot = `<div class="lv-slot">${pct[leiders[0]]}% van de klas koos “${esc(opts[leiders[0]])}”. Waarom, denk je?</div>`;
+  if (uit && leiders.length === 1) slot = `<div class="lv-slot">${pct[leiders[0]]}% koos “${esc(opts[leiders[0]])}”. Waarom, denk je?</div>`;
   const titel = (uit ? 'Peiling: uitslag' : 'Peiling') + (meer ? `, vraag ${g.idx + 1} van ${g.totaal}` : '');
   let pil;
   if (!uit) pil = lvPil(meer ? 'Spatie: sluit de vraag' : 'Spatie: sluit de peiling', 'toon');
