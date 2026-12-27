@@ -5,7 +5,7 @@ const AVATARS = Object.values(ANIMALS);
 const LETTERS = ['A', 'B', 'C', 'D'];
 const SOORT = ['peiling', 'woordwolk'].indexOf(document.body.dataset.soort) >= 0 ? document.body.dataset.soort : 'quiz';
 const TOKKEY = SOORT === 'quiz' ? 'kq_tok' : 'kq_tok_' + SOORT;
-const TITEL = { quiz: ['Live quiz', 'Doe mee met je klas'], peiling: ['Peiling', 'Stem anoniem met je klas'], woordwolk: ['Woordwolk', 'Typ een woord voor de klas'] };
+const TITEL = { quiz: ['Live quiz', 'Doe mee met je klas'], peiling: ['Peiling', 'Stem anoniem mee'], woordwolk: ['Woordwolk', 'Typ een woord voor de klas'] };
 const NAAM = { quiz: 'live quiz', peiling: 'peiling', woordwolk: 'woordwolk' };
 const KERR = {
   woord_ongeldig: 'Typ een woord van 1 tot 24 tekens. Gebruik geen < of >.',
@@ -213,7 +213,7 @@ function viewState() {
 /* ---------- Peiling op de telefoon ---------- */
 function viewPeiling() {
   if (st.status === 'lobby') {
-    render(header() + `<main class="kq-mid"><h1>Je doet mee</h1><p>Wacht tot de docent de peiling opent. Je stem is anoniem.</p></main>`);
+    render(header() + `<main class="kq-mid"><h1>Je doet mee</h1><p>Wacht tot de peiling opent. Je stem is anoniem.</p></main>`);
     return;
   }
   if (st.status === 'vraag') {
