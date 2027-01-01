@@ -1,0 +1,17 @@
+{
+  "id": "/docent",
+  "name": "Docent Oefenen en leren",
+  "short_name": "Docent",
+  "description": "Quiz, woordwolk, peiling en E-learning starten vanaf je eigen icoon.",
+  "lang": "nl",
+  "start_url": "/docent",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff00e6",
+  "icons": [
+    { "src": "/docent-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/docent-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/docent-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
