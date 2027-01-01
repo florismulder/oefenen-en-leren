@@ -47,7 +47,7 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--ink)}
 .blad h2{font-size:36px;line-height:1.15;margin:6px 0 12px}
 .blad .intro{font-weight:700}
 .blad figure{margin:12px 0}
-.blad img{display:block;width:100%;max-height:340px;object-fit:cover}
+.blad img{display:block;max-width:100%;max-height:420px;width:auto;height:auto}
 .blad figcaption{font-size:13px;color:var(--grey);margin-top:4px}
 .blad .kader{background:var(--tint);padding:12px;margin-top:12px}
 .blad p{white-space:pre-line}

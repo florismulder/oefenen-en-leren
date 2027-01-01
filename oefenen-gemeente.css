@@ -15,3 +15,14 @@
 .og-tekst { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; color: #1e1420; }
 .og-model { border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 14px; margin: 14px 0; }
 .og-knop:disabled { opacity: .4; cursor: default; }
+.og-toets { display: block; width: 100%; font: inherit; text-align: left; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 16px 18px; margin: 14px 0; cursor: pointer; }
+.og-toets b { display: block; font-size: 22px; }
+.og-kop { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.og-klok { margin: 0; font-size: 18px; }
+.og-klok b.bijna { background: #1e1420; color: #fff; border-radius: 4px; padding: 2px 8px; }
+.og-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); gap: 5px; margin: 8px 0 18px; }
+.og-nav button { font: inherit; font-size: 14px; min-height: 34px; padding: 0; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--card); color: inherit; cursor: pointer; }
+.og-nav button.af { background: #1e1420; color: #fff; }
+.og-nav button[aria-current] { outline: 3px solid var(--accent); outline-offset: 1px; }
+.opt.gekozen { border-color: #1e1420; box-shadow: inset 0 0 0 2px #1e1420; }
+.og-fout { margin: 0 0 14px; }

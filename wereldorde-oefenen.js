@@ -32,11 +32,14 @@ function start() {
   };
   render(`<p>Kies wat je wilt oefenen. Je krijgt steeds ${RONDE} vragen. Na elk antwoord zie je de uitleg. Je hoeft niet in te loggen. Je voortgang blijft in deze browser.</p>
   <p><b>De toets:</b> 27 van deze meerkeuzevragen en 3 van deze open vragen staan op de toets. Je weet niet welke. Leer dus uit de reader en oefen daarna alles.</p>
+  <button class="og-toets" id="toets"><b>${toets && !toets.klaar ? 'Ga verder met je oefentoets' : 'Maak de oefentoets'}</b><span>27 meerkeuzevragen en 3 open vragen in 30 minuten. Net als de echte toets.</span></button>
+  <h3>Of oefen per onderwerp</h3>
   <div class="og-keuzes">${knop(0, 'Alle 120 vragen door elkaar')}${knop(1, HFD[1])}${knop(2, HFD[2])}${knop(3, HFD[3])}${knop(4, HFD[4])}<button class="og-keuze" id="open"><b>20 open vragen</b>${Object.keys(open).filter(k => open[k].punten !== undefined).length} van ${OPEN.length} zelf nagekeken</button></div>
   <p class="og-meta">De reader staat in Classwork · <a href="/geschiedenis">Terug naar Geschiedenis</a> · <button class="og-knop licht" id="reset">Voortgang wissen</button></p>`);
   app.querySelectorAll('.og-keuze[data-h]').forEach(b => b.addEventListener('click', () => nieuweRonde(+b.dataset.h)));
+  app.querySelector('#toets').addEventListener('click', () => { history.pushState({ s: 'ronde' }, ''); if (toets && !toets.klaar) toetsVraag(); else if (toets && toets.v.some(v => v.o !== undefined && v.punten === undefined)) nakijken(); else toetsUitleg(); });
   app.querySelector('#open').addEventListener('click', () => { history.pushState({ s: 'ronde' }, ''); openLijst(); });
-  app.querySelector('#reset').addEventListener('click', () => { if (!confirm('Alle voortgang en je antwoorden wissen?')) return; goed = {}; open = {}; bewaar(); bewaarOpen(); start(); });
+  app.querySelector('#reset').addEventListener('click', () => { if (!confirm('Alle voortgang en je antwoorden wissen?')) return; goed = {}; open = {}; toets = null; bewaar(); bewaarOpen(); bewaarToets(); start(); });
 }
 
 function nieuweRonde(h) {
@@ -114,8 +117,97 @@ function openVraag(id) {
   const v = app.querySelector('#vlg'); if (v) v.addEventListener('click', () => openVraag(volgende.id));
   app.querySelector('#lijst').addEventListener('click', openLijst);
 }
+/* Oefentoets: zelfde opbouw als de echte toets. De EU-vragen doen niet mee, want die staan niet in de reader. */
+const TKEY = 'wereldorde_oefentoets', TIJD = 30 * 60, MIX = { 1: 12, 2: 9, 3: 6 };
+let toets = null, klok = null;
+try { toets = JSON.parse(store.get(TKEY) || 'null'); } catch (e) { toets = null; }
+function bewaarToets() { store.set(TKEY, JSON.stringify(toets)); }
+function stopKlok() { clearInterval(klok); klok = null; }
+function over() { return Math.max(0, TIJD - Math.floor((Date.now() - toets.start) / 1000)); }
+function tijdTekst(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function cijfer(p) { return (p <= 27 ? 1 + 4.5 * p / 27 : 5.5 + 4.5 * (p - 27) / 12).toFixed(1).replace('.', ','); }
+const mcVraag = id => ALLE.find(q => q.id === id), openVr = id => OPEN.find(q => q.id === id);
+const gemaakt = v => v.o !== undefined ? v.tekst.trim().length > 0 : v.keus !== null;
+
+function toetsUitleg() {
+  render(`<h3>Oefentoets</h3><p>Deze toets is net zo opgebouwd als de echte toets.</p>
+  <ul><li>27 meerkeuzevragen van 1 punt. Gebruik daar ongeveer 20 minuten voor.</li><li>3 open vragen van 4 punten. Gebruik daar ongeveer 10 minuten voor.</li><li>Met 27 van de 39 punten heb je een 5,5.</li></ul>
+  <p>Leg je reader en je telefoon weg. Je ziet de uitleg pas aan het eind. De tijd loopt door, ook als je de pagina sluit. Je krijgt elke keer andere vragen.</p>
+  <div class="og-acties"><button class="og-knop" id="begin">Start de oefentoets</button><button class="og-knop licht" id="menu">Terug</button></div>`);
+  app.querySelector('#begin').addEventListener('click', () => {
+    const mc = mix([1, 2, 3].reduce((l, h) => l.concat(mix(ALLE.filter(q => q.h === h)).slice(0, MIX[h])), []));
+    toets = { start: Date.now(), i: 0, klaar: false, v: mc.map(q => ({ m: q.id, volg: mix([0, 1, 2, 3]), keus: null })).concat(mix(OPEN).slice(0, 3).map(q => ({ o: q.id, tekst: '' }))) };
+    bewaarToets(); toetsVraag();
+  });
+  app.querySelector('#menu').addEventListener('click', terug);
+}
+function startKlok() {
+  stopKlok();
+  const tik = () => {
+    const s = over(), e = app.querySelector('#klok'); if (e) { e.textContent = tijdTekst(s); e.classList.toggle('bijna', s <= 300); }
+    if (s <= 0) { stopKlok(); toets.tijdOp = true; inleveren(); }
+  };
+  klok = setInterval(tik, 1000); tik();
+}
+function toetsVraag() {
+  if (over() <= 0) { toets.tijdOp = true; return inleveren(); }
+  const v = toets.v[toets.i], n = toets.i, laatste = n === toets.v.length - 1;
+  let inhoud;
+  if (v.m) {
+    const q = mcVraag(v.m);
+    inhoud = `<p class="og-vraag">${esc(q.v)}</p><ul class="opts">${v.volg.map((k, x) => `<li><button type="button" class="opt${v.keus === k ? ' gekozen' : ''}" data-k="${k}" aria-pressed="${v.keus === k}"><span class="let">${LET[x]}</span><span>${esc(q.o[k])}</span></button></li>`).join('')}</ul>`;
+  } else {
+    const q = openVr(v.o);
+    inhoud = `<blockquote class="og-bericht">${esc(q.b)}</blockquote><p class="og-vraag">${esc(q.v)}</p><label class="og-label" for="antw">Jouw antwoord</label><textarea id="antw" class="og-tekst" rows="6" maxlength="900">${esc(v.tekst)}</textarea>`;
+  }
+  render(`<div class="og-kop"><p class="og-meta">Vraag ${n + 1} van ${toets.v.length} · ${v.m ? '1 punt' : 'open vraag, 4 punten'}</p><p class="og-klok">Nog <b id="klok"></b></p></div>
+  <div class="og-nav">${toets.v.map((x, k) => `<button data-i="${k}" class="${gemaakt(x) ? 'af' : ''}"${k === n ? ' aria-current="true"' : ''} aria-label="Vraag ${k + 1}${gemaakt(x) ? ', gemaakt' : ''}">${k + 1}</button>`).join('')}</div>
+  ${inhoud}<div class="og-acties">${n ? '<button class="og-knop licht" id="vorige">Vorige</button>' : ''}${laatste ? '' : '<button class="og-knop" id="verder">Volgende</button>'}<button class="og-knop${laatste ? '' : ' licht'}" id="klaar">Lever in</button></div>`);
+  const ga = k => { toets.i = k; bewaarToets(); toetsVraag(); };
+  app.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { v.keus = +b.dataset.k; bewaarToets(); toetsVraag(); }));
+  app.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => ga(+b.dataset.i)));
+  const a = app.querySelector('#antw'); if (a) a.addEventListener('input', () => { v.tekst = a.value; bewaarToets(); app.querySelector(`[data-i="${n}"]`).classList.toggle('af', gemaakt(v)); });
+  const vo = app.querySelector('#vorige'); if (vo) vo.addEventListener('click', () => ga(n - 1));
+  const ve = app.querySelector('#verder'); if (ve) ve.addEventListener('click', () => ga(n + 1));
+  app.querySelector('#klaar').addEventListener('click', () => {
+    const leeg = toets.v.filter(x => !gemaakt(x)).length;
+    if (confirm(leeg ? 'Je hebt ' + leeg + (leeg === 1 ? ' vraag' : ' vragen') + ' nog niet gemaakt. Toch inleveren?' : 'Weet je zeker dat je wilt inleveren?')) inleveren();
+  });
+  startKlok();
+}
+function inleveren() {
+  stopKlok(); toets.klaar = true;
+  toets.v.forEach(v => { if (v.o !== undefined && !v.tekst.trim()) v.punten = 0; if (v.m && v.keus === 0) goed[sleutel(mcVraag(v.m))] = 1; });
+  bewaar(); bewaarToets(); nakijken();
+}
+/* Eerst de open vragen zelf nakijken, daarna de uitslag */
+function nakijken() {
+  const o = toets.v.filter(v => v.o !== undefined), wacht = o.filter(v => v.punten === undefined).length;
+  if (!wacht) return uitslag();
+  render(`<h3>${toets.tijdOp ? 'De tijd is om' : 'Ingeleverd'}</h3><p>Kijk eerst zelf je open vragen na. Wees eerlijk. Daarna zie je je uitslag.</p>${o.map(v => {
+    const q = openVr(v.o);
+    return `<div class="og-model"><p class="og-meta">${esc(q.k)}</p><blockquote class="og-bericht">${esc(q.b)}</blockquote><p><b>${esc(q.v)}</b></p><p><b>Jouw antwoord:</b> ${v.tekst.trim() ? esc(v.tekst) : 'Niet ingevuld, dus 0 punten.'}</p><p><b>Goed antwoord, 4 punten.</b> ${esc(q.goed)}</p><p><b>Half antwoord, 2 punten.</b> ${esc(q.half)}</p>${v.tekst.trim() ? `<div class="og-acties" role="group" aria-label="Punten">${[0, 1, 2, 3, 4].map(n => `<button class="og-knop${v.punten === n ? '' : ' licht'}" data-q="${v.o}" data-p="${n}" aria-pressed="${v.punten === n}">${n}</button>`).join('')}</div>` : ''}</div>`;
+  }).join('')}<div class="og-acties"><button class="og-knop" id="uitslag" disabled>Bekijk je uitslag</button></div>`);
+  const gekozen = {}, knop = app.querySelector('#uitslag');
+  app.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+    gekozen[b.dataset.q] = +b.dataset.p;
+    app.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x => { x.classList.toggle('licht', x !== b); x.setAttribute('aria-pressed', x === b); });
+    knop.disabled = Object.keys(gekozen).length < wacht;
+  }));
+  knop.addEventListener('click', () => { o.forEach(v => { if (gekozen[v.o] !== undefined) v.punten = gekozen[v.o]; }); bewaarToets(); uitslag(); });
+}
+function uitslag() {
+  const mc = toets.v.filter(v => v.m), pm = mc.filter(v => v.keus === 0).length, po = toets.v.filter(v => v.o !== undefined).reduce((s, v) => s + v.punten, 0), p = pm + po;
+  const fout = mc.filter(v => v.keus !== 0);
+  render(`<p class="og-meta">Uitslag van je oefentoets</p><p class="og-score">${p} van 39 punten</p><p>Dat zou een <b>${cijfer(p)}</b> zijn. Meerkeuze: ${pm} van 27. Open vragen: ${po} van 12, zelf nagekeken.</p>
+  <p>${p >= 27 ? 'Je zit op een voldoende. Kijk nog naar de vragen die niet goed gingen.' : 'Je hebt nog ' + (27 - p) + (27 - p === 1 ? ' punt' : ' punten') + ' nodig voor een 5,5. Lees de stukken hieronder na en probeer het opnieuw.'}</p>
+  ${fout.length ? '<h3>Dit ging nog niet goed</h3><ul>' + fout.map(v => { const q = mcVraag(v.m); return `<li class="og-fout"><b>${esc(q.v)}</b><br>Jij koos: ${v.keus === null ? 'niets' : esc(q.o[v.keus])}<br>Goed is: ${esc(q.o[0])}<br>${esc(q.u)} <span class="og-meta">(${esc(plek(q))})</span></li>`; }).join('') + '</ul>' : '<p>Alle meerkeuzevragen zijn goed.</p>'}
+  <div class="og-acties"><button class="og-knop" id="weer">Nieuwe oefentoets</button><button class="og-knop licht" id="menu">Terug naar het begin</button></div>`);
+  app.querySelector('#weer').addEventListener('click', toetsUitleg);
+  app.querySelector('#menu').addEventListener('click', terug);
+}
 /* Terug-knop van telefoon of browser gaat naar het scherm ervoor, niet uit de app */
-function terug() { if (history.state && history.state.s === 'ronde') history.back(); else start(); }
-window.addEventListener('popstate', () => start());
+function terug() { if (history.state && history.state.s === 'ronde') history.back(); else { stopKlok(); start(); } }
+window.addEventListener('popstate', () => { stopKlok(); start(); });
 history.replaceState({ s: 'start' }, '');
 start();
