@@ -13,6 +13,7 @@ const RONDES = [
   { t: 'Finale: alle stof door elkaar', s: 'Met formatie en coalitie. 20 seconden per vraag en dubbele punten.' }
 ];
 const GAMES = [
+  { id: 'wo-oefenen', href: 'wereldorde-oefenen', icon: 'OEFENEN', titel: 'Oefenvragen De nieuwe wereldorde', vak: 'Geschiedenis', tekst: '120 meerkeuzevragen en 20 open vragen, met uitleg. Oefen voor de toets. Open voor iedereen.' },
   { id: 'wo-kaart', soort: 'les', href: 'wereldorde-kaart', icon: 'KAART', titel: 'Kleur de wereld', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 1. Laat op twee kaarten zien hoe de wereld sinds 1991 veranderde. Maak deze opdracht op een laptop, in Chrome of Edge.' },
   { id: 'wo-naslagwerk', soort: 'les', href: 'wereldorde-reisgids', icon: 'SCHRIJVEN', titel: 'Naslagwerk', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 2. Maak met je tweetal een pagina over een machtig land. Maak deze opdracht op een laptop, in Chrome of Edge.' },
   { id: 'wo-bronnenspel', soort: 'les', href: 'wereldorde-bronnenspel', icon: 'BRONNEN', titel: 'Feit, mening of onbekend?', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 3, deel 1. Sorteer vier echte berichten. Maak deze opdracht op een laptop, in Chrome of Edge.' },

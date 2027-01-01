@@ -10,3 +10,8 @@
 .og-knop { font: inherit; font-weight: 700; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 11px 18px; min-height: 44px; cursor: pointer; }
 .og-knop.licht { background: var(--card); color: inherit; border: 1px solid var(--line-strong); }
 .og-score { font-size: 40px; font-weight: 700; margin: 4px 0; }
+.og-bericht { margin: 0 0 14px; padding: 14px 16px; border-left: 5px solid var(--accent); background: var(--bg, #f6f2f6); font-size: 18px; line-height: 1.5; }
+.og-label { display: block; font-weight: 700; margin: 0 0 4px; }
+.og-tekst { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; color: #1e1420; }
+.og-model { border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 14px; margin: 14px 0; }
+.og-knop:disabled { opacity: .4; cursor: default; }
