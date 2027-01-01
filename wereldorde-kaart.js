@@ -3,7 +3,7 @@
   'use strict';
   var K = window.WO_KAART, app = document.getElementById('app'), SLEUTEL = 'wo_kaart_2', APPARAAT = 'wo_kaart_apparaat';
   var SB_URL = 'https://fqdemhhcpetnrbtlgpxa.supabase.co', SB_KEY = 'sb_publishable_sSsPAfmpeMPP6m1JsurhZQ_DP8AHmDZ';
-  var GEBIEDEN = { na: 'Noord-Amerika', za: 'Zuid-Amerika', eu: 'Europa', ru: 'Rusland', cn: 'China', mo: 'Midden-Oosten', af: 'Afrika' };
+  var GEBIEDEN = { na: 'Verenigde Staten', za: 'Zuid-Amerika', eu: 'Europa', ru: 'Rusland', cn: 'China', mo: 'Midden-Oosten', af: 'Afrika' };
   var LABELS = [['Supermacht', '#FF7BEF'], ['Groeiende macht', '#FFC857'], ['Bondgenoot van de VS', '#8EC5FF'], ['In conflict', '#FF8A80'], ['Zoekt eigen koers', '#9FDFB0']];
   var UITLEG = ['Heeft overal in de wereld veel invloed.', 'Wordt snel sterker en krijgt meer invloed.', 'Werkt nauw samen met de VS.', 'Heeft oorlog of grote ruzie.', 'Maakt eigen keuzes en volgt geen ander land.'];
   var DIA = { na: 'Kijk op dia 6, 7, 10, 14 en 16 van de presentatie.', eu: 'Kijk op dia 9 en 16 van de presentatie.', ru: 'Kijk op dia 6, 8, 13 en 15 van de presentatie.', cn: 'Kijk op dia 11 en 14 van de presentatie.', mo: 'Kijk op dia 7 van de presentatie.', za: 'Dit gebied staat niet in de presentatie. Kies liever een ander gebied.', af: 'Dit gebied staat niet in de presentatie. Kies liever een ander gebied.' };
@@ -51,7 +51,7 @@
     var jaar = S.stap, k = S.r[jaar], n = Object.keys(k).length;
     app.innerHTML = '<h1>' + (jaar === '1991' ? 'Ronde 1: de wereld in 1991' : 'Ronde 2: de wereld nu') + '</h1><p>Klik op een gebied. Kies daarna een label. ' + n + ' van ' + N + ' klaar.</p>' +
       '<div class="werk"><div>' + kaart(k, S.sel, 'Wereldkaart ' + jaar) +
-      '<h2>Label voor ' + GEBIEDEN[S.sel] + '</h2><div class="labels">' + LABELS.map(function (l, i) { return '<button data-l="' + i + '" aria-pressed="' + (k[S.sel] === i) + '"><span class="vlak" style="background:' + l[1] + '"></span><span><b>' + (i + 1) + '. ' + l[0] + '</b><small>' + UITLEG[i] + '</small></span></button>'; }).join('') + '</div></div>' +
+      '<h2>Label voor ' + ({ na: 'de ', mo: 'het ' }[S.sel] || '') + GEBIEDEN[S.sel] + '</h2><div class="labels">' + LABELS.map(function (l, i) { return '<button data-l="' + i + '"' + (S.sel === 'na' && i === 2 ? ' disabled' : '') + ' aria-pressed="' + (k[S.sel] === i) + '"><span class="vlak" style="background:' + l[1] + '"></span><span><b>' + (i + 1) + '. ' + l[0] + '</b><small>' + UITLEG[i] + '</small></span></button>'; }).join('') + '</div></div>' +
       '<div class="gebieden">' + IDS.map(function (id) { return '<button data-g="' + id + '" aria-pressed="' + (S.sel === id) + '"><b>' + GEBIEDEN[id] + '</b><span>' + (k[id] === undefined ? 'nog kiezen' : LABELS[k[id]][0]) + '</span></button>'; }).join('') + '</div></div>' +
       '<div class="voet"><button data-naar="start">Lees de uitleg</button>' + (jaar === 'nu' ? '<button data-naar="1991">Terug naar 1991</button>' : '') + '<button class="hoofd" data-naar="' + (jaar === '1991' ? 'nu' : 'klaar') + '"' + (n < N ? ' disabled' : '') + '>' + (jaar === '1991' ? 'Naar de wereld van nu' : 'Vergelijk de kaarten') + '</button></div>';
   }

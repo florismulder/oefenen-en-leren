@@ -3,7 +3,7 @@
   'use strict';
   var K = window.WO_KAART, app = document.getElementById('app'), SLEUTEL = 'wo_kaart_docent';
   var SB_URL = 'https://fqdemhhcpetnrbtlgpxa.supabase.co', SB_KEY = 'sb_publishable_sSsPAfmpeMPP6m1JsurhZQ_DP8AHmDZ';
-  var GEBIEDEN = { na: 'Noord-Amerika', za: 'Zuid-Amerika', eu: 'Europa', ru: 'Rusland', cn: 'China', mo: 'Midden-Oosten', af: 'Afrika' };
+  var GEBIEDEN = { na: 'Verenigde Staten', za: 'Zuid-Amerika', eu: 'Europa', ru: 'Rusland', cn: 'China', mo: 'Midden-Oosten', af: 'Afrika' };
   var LABELS = [['Supermacht', '#FF7BEF'], ['Groeiende macht', '#FFC857'], ['Bondgenoot van de VS', '#8EC5FF'], ['In conflict', '#FF8A80'], ['Zoekt eigen koers', '#9FDFB0']];
   var IDS = Object.keys(GEBIEDEN), VERDEELD = 0.6;
   var code = '', data = null, sel = 'cn', timer = null, fout = '';
@@ -31,6 +31,7 @@
     });
     return h + '</svg>';
   }
+  function legenda() { return '<ul class="legenda" aria-label="Legenda">' + LABELS.map(function (l) { return '<li><span class="vlak" style="background:' + l[1] + '"></span>' + l[0] + '</li>'; }).join('') + '<li><span class="vlak" style="background:#1E1420"></span>Zwart percentage: de klas is verdeeld</li></ul>'; }
   function balken(jaar) {
     var tel = (data['r' + jaar][sel] || [0, 0, 0, 0, 0]), tot = top(tel).tot;
     return '<h3>' + (jaar === 'nu' ? 'Nu' : jaar) + '</h3>' + LABELS.map(function (l, i) {
@@ -62,7 +63,7 @@
     app.innerHTML = '<div class="kop"><div><h1>Klaskaart</h1><p>Vul op de opdracht deze klascode in:</p></div><div class="codevak" aria-label="Klascode">' + esc(code) + '</div></div>' +
       '<p class="telling"><b>' + n + '</b> ' + (n === 1 ? 'kaart' : 'kaarten') + ' binnen. De kaart ververst zichzelf.</p>' +
       (fout ? '<p class="uitleg" role="status">' + esc(fout) + '</p>' : '') +
-      (data && n ? '<div class="twee"><div><h2>1991</h2>' + kaart(1991, 'Klaskaart 1991') + '</div><div><h2>Nu</h2>' + kaart('nu', 'Klaskaart nu') + '</div></div><p class="uitleg">Het percentage is het aandeel van de klas dat het meest gekozen label koos. Onder de 60% is de klas het oneens. Die gebieden bespreek je.</p>' + lijst() + uitleg() : '<p class="leeg">Wacht op de eerste kaart.</p>') +
+      legenda() + (data && n ? '<div class="twee"><div><h2>1991</h2>' + kaart(1991, 'Klaskaart 1991') + '</div><div><h2>Nu</h2>' + kaart('nu', 'Klaskaart nu') + '</div></div><p class="uitleg">Het percentage is het aandeel van de klas dat het meest gekozen label koos. Onder de 60% is de klas het oneens. Die gebieden bespreek je.</p>' + lijst() + uitleg() : '<p class="leeg">Wacht op de eerste kaart.</p>') +
       '<div class="voet"><button data-stop>Andere ronde</button></div>';
   }
 

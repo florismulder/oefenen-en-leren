@@ -108,3 +108,4 @@ h3{font-size:18px;margin:12px 0 4px}
 @media print{.opdruk{display:block}.bewijsvak{display:none}#melding{display:none}body{font-size:15px}.maker{display:block;font-size:20px;margin:0 0 10px}.naam,.balkje,.stap,.laptop,.hint{display:none!important}}
 .klas{border:2px solid var(--line);border-radius:8px;padding:4px 16px 16px;margin:20px 0}
 @media print{.klas,.klas+h2{display:none!important}}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:12px 16px;margin:12px 0;border:2px solid var(--line);border-radius:8px;font-size:18px;font-weight:700}.legenda li{display:flex;align-items:center;gap:8px}.legenda .vlak{width:24px;height:24px}
