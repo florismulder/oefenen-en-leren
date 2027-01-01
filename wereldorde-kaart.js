@@ -5,6 +5,7 @@
   var SB_URL = 'https://fqdemhhcpetnrbtlgpxa.supabase.co', SB_KEY = 'sb_publishable_sSsPAfmpeMPP6m1JsurhZQ_DP8AHmDZ';
   var GEBIEDEN = { na: 'Noord-Amerika', za: 'Zuid-Amerika', eu: 'Europa', ru: 'Rusland', cn: 'China', mo: 'Midden-Oosten', af: 'Afrika' };
   var LABELS = [['Supermacht', '#FF7BEF'], ['Groeiende macht', '#FFC857'], ['Bondgenoot van de VS', '#8EC5FF'], ['In conflict', '#FF8A80'], ['Zoekt eigen koers', '#9FDFB0']];
+  var UITLEG = ['Heeft overal in de wereld veel invloed.', 'Wordt snel sterker en krijgt meer invloed.', 'Werkt nauw samen met de VS.', 'Heeft oorlog of grote ruzie.', 'Maakt eigen keuzes en volgt geen ander land.'];
   var IDS = Object.keys(GEBIEDEN), N = IDS.length;
   var S = lees() || nieuw();
 
@@ -46,13 +47,24 @@
     var jaar = S.stap, k = S.r[jaar], n = Object.keys(k).length;
     app.innerHTML = '<h1>' + (jaar === '1991' ? 'Ronde 1: de wereld in 1991' : 'Ronde 2: de wereld nu') + '</h1><p>Klik op een gebied. Kies daarna een label. ' + n + ' van ' + N + ' klaar.</p>' +
       '<div class="werk"><div>' + kaart(k, S.sel, 'Wereldkaart ' + jaar) +
-      '<h2>Label voor ' + GEBIEDEN[S.sel] + '</h2><div class="labels">' + LABELS.map(function (l, i) { return '<button data-l="' + i + '" aria-pressed="' + (k[S.sel] === i) + '"><span class="vlak" style="background:' + l[1] + '"></span>' + (i + 1) + '. ' + l[0] + '</button>'; }).join('') + '</div></div>' +
+      '<h2>Label voor ' + GEBIEDEN[S.sel] + '</h2><div class="labels">' + LABELS.map(function (l, i) { return '<button data-l="' + i + '" aria-pressed="' + (k[S.sel] === i) + '"><span class="vlak" style="background:' + l[1] + '"></span><span><b>' + (i + 1) + '. ' + l[0] + '</b><small>' + UITLEG[i] + '</small></span></button>'; }).join('') + '</div></div>' +
       '<div class="gebieden">' + IDS.map(function (id) { return '<button data-g="' + id + '" aria-pressed="' + (S.sel === id) + '"><b>' + GEBIEDEN[id] + '</b><span>' + (k[id] === undefined ? 'nog kiezen' : LABELS[k[id]][0]) + '</span></button>'; }).join('') + '</div></div>' +
-      '<div class="voet">' + (jaar === 'nu' ? '<button data-naar="1991">Terug naar 1991</button>' : '') + '<button class="hoofd" data-naar="' + (jaar === '1991' ? 'nu' : 'klaar') + '"' + (n < N ? ' disabled' : '') + '>' + (jaar === '1991' ? 'Naar de wereld van nu' : 'Vergelijk de kaarten') + '</button></div>';
+      '<div class="voet"><button data-naar="start">Lees de uitleg</button>' + (jaar === 'nu' ? '<button data-naar="1991">Terug naar 1991</button>' : '') + '<button class="hoofd" data-naar="' + (jaar === '1991' ? 'nu' : 'klaar') + '"' + (n < N ? ' disabled' : '') + '>' + (jaar === '1991' ? 'Naar de wereld van nu' : 'Vergelijk de kaarten') + '</button></div>';
   }
 
   function start() {
-    app.innerHTML = '<h1>Kleur de wereld</h1><p>Werk alleen. Je laat zien hoe de macht in de wereld veranderde.</p><ol><li>Geef elk gebied een label voor 1991.</li><li>Doe hetzelfde voor nu.</li><li>Kies twee gebieden. Schrijf bij elk één zin met een gebeurtenis uit de les als bewijs.</li></ol><p>Een bondgenoot is een vaste partner die helpt. Een koers is de richting die een land kiest.</p>' +
+    app.innerHTML = '<h1>Kleur de wereld</h1>' +
+      '<p class="intro">In 1991 was de macht in de wereld anders verdeeld dan nu. Jij laat op twee kaarten zien wat er veranderde. Daarna bewijs je het met iets uit de les.</p>' +
+      '<p><b>15 minuten. Je werkt alleen.</b></p>' +
+      '<div class="twee"><div><h2>Dit ga je doen</h2><ol class="stappen">' +
+      '<li><b>De wereld in 1991.</b> Geef alle ' + N + ' gebieden een label.</li>' +
+      '<li><b>De wereld nu.</b> Doe hetzelfde nog een keer.</li>' +
+      '<li><b>Vergelijk.</b> Je ziet de twee kaarten naast elkaar.</li>' +
+      '<li><b>Bewijs.</b> Kies twee gebieden en beantwoord bij elk de vraag: welke gebeurtenis uit de les laat zien dat jouw label klopt?</li>' +
+      '<li><b>Lever in.</b> Bewaar je kaart als pdf en zet hem in Teams, in de map Wereldkaart.</li></ol></div>' +
+      '<div><h2>Dit betekenen de labels</h2><dl class="betekenis">' + LABELS.map(function (l, i) { return '<div><dt><span class="vlak" style="background:' + l[1] + '"></span>' + (i + 1) + '. ' + l[0] + '</dt><dd>' + UITLEG[i] + '</dd></div>'; }).join('') + '</dl></div></div>' +
+      '<div class="uitleg"><p><b>Voorbeeld: Japan in 1991</b></p><p>Label: Bondgenoot van de VS.<br>Bewijs: Japan en de VS hebben sinds 1951 een verdrag over veiligheid.</p></div>' +
+      '<p><b>Twijfel je over een label?</b> Een gebied bestaat uit veel landen. Kies wat het beste past. Er is niet altijd één goed antwoord, maar je moet je keuze kunnen uitleggen.</p>' +
       '<div class="veld"><label for="code">Klascode van je docent</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" value="' + esc(S.code) + '" placeholder="Bijvoorbeeld KRTZP"><small>Met de code komt je kaart op het bord van de klas. Zonder naam. Geen code? Dan werk je gewoon door.</small></div>' +
       '<button class="hoofd" data-naar="1991">Start</button>';
   }
@@ -73,7 +85,7 @@
       '<table><tr><th>Gebied</th><th>1991</th><th>Nu</th></tr>' + IDS.map(function (id) { return '<tr><td>' + GEBIEDEN[id] + '</td><td>' + (a[id] + 1) + '. ' + LABELS[a[id]][0] + '</td><td>' + (b[id] + 1) + '. ' + LABELS[b[id]][0] + (a[id] !== b[id] ? ' (veranderd)' : '') + '</td></tr>'; }).join('') + '</table>' +
       '<h2>Twee gebieden, jouw bewijs</h2><p>Kies twee gebieden. Noem een gebeurtenis uit de les die laat zien waarom het label klopt.</p><div class="twee">' + bewijsRij(0) + bewijsRij(1) + '</div>' +
       '<p id="melding" role="status" class="uitleg"' + (S.melding ? '' : ' hidden') + '>' + esc(S.melding) + '</p>' +
-      '<div class="voet"><button data-naar="nu">Aanpassen</button><button data-opnieuw>Opnieuw beginnen</button>' +
+      '<div class="voet"><button data-naar="start">Lees de uitleg</button><button data-naar="nu">Aanpassen</button><button data-opnieuw>Opnieuw beginnen</button>' +
       (S.code ? '<button data-stuur' + (bewijsKlaar() ? '' : ' disabled') + '>' + (S.gestuurd ? 'Stuur opnieuw naar de klas' : 'Stuur naar de klas') + '</button>' : '') +
       '<button class="hoofd" data-print>Bewaar als pdf</button></div>';
   }

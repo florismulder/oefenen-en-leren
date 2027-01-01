@@ -78,3 +78,11 @@ tr[data-g]{cursor:pointer}tr.kies{background:var(--tint)}
 .bbaan{background:#f5eef4;border-radius:4px;height:16px;display:block;overflow:hidden}.bbaan i{display:block;height:100%}
 h3{font-size:18px;margin:12px 0 4px}
 .zinnen{padding-left:20px}.zinnen li{margin:6px 0;font-size:19px}
+/* startscherm van de wereldkaart */
+.intro{font-size:20px;max-width:900px}
+.stappen{padding-left:22px;margin:0}.stappen li{margin:0 0 10px}
+.betekenis{margin:0}.betekenis div{padding:8px 0;border-bottom:1px solid var(--line)}
+.betekenis dt{display:flex;align-items:center;gap:8px;font-weight:700}.betekenis dd{margin:2px 0 0 26px}
+.uitleg p{margin:0 0 4px}.uitleg p:last-child{margin:0}
+.labels .vlak{flex:none}.labels button{text-align:left}.labels small{display:block;color:var(--grey);font-size:14px;font-weight:400}
+.werk .labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
