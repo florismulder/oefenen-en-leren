@@ -21,12 +21,13 @@
   function land() { return LAND[S.land]; }
   function plek(b) { b = b.toLowerCase(); var m = b.match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/); return m ? m[1] : b.split(/[,\s]/)[0]; }
   function geenBron(b) { return /^(https?:\/\/)?(www\.)?(google\.|bing\.)|\b(google|chatgpt|gemini|copilot|claude|chatbot)\b/i.test(b); }
+  function namen() { return [v('naam1'), v('naam2')].filter(Boolean).join(' en '); }
   function bronnen() { return ['b1', 'b2', 'b3'].map(v).filter(Boolean); }
   function twee() { var p = bronnen().map(plek); return p.some(function (x) { return x !== p[0]; }); }
   function feitKlaar(i) { return v('f' + i).length >= 15 && v('b' + i).length >= 4 && !geenBron(v('b' + i)); }
   function ok(i) { return i === 0 ? !!land() : i <= 3 ? feitKlaar(i) : i === 4 ? v('tekst').length >= 60 : i === 5 ? !!v('kop') : eisen().every(function (r) { return r[1]; }); }
   function eisen() {
-    var l = [['Land gekozen', ok(0)], ['Drie feiten met elk een bron', ok(1) && ok(2) && ok(3)], ['Minstens twee verschillende bronnen', twee()], ['Tekst: wat wil dit land nu?', ok(4)], ['Kop geschreven', ok(5)]];
+    var l = [['Land gekozen', ok(0)], ['Drie feiten met elk een bron', ok(1) && ok(2) && ok(3)], ['Minstens twee verschillende bronnen', twee()], ['Tekst: wat wil dit land nu?', ok(4)], ['Kop geschreven', ok(5)], ['Namen ingevuld', !!v('naam1')]];
     return S.foto ? l.concat([['Foto met bijschrift, website en link', !!(v('bij') && v('site') && v('link'))]]) : l;
   }
 
@@ -48,15 +49,17 @@
   function blad() {
     return '<p class="rubriek">Naslagwerk | ' + (land() ? land().n : 'Land') + '</p><h2>' + t('kop', 'Je kop') + '</h2>' +
       (S.foto ? '<figure><img src="' + S.foto + '" alt="' + esc(S.bij) + '"><figcaption>' + t('bij', 'Bijschrift') + '<br>Bron: ' + t('site', 'website') + ', ' + link(S.link, 'link') + '</figcaption></figure>' : '') +
-      [1, 2, 3].map(function (i) { return '<div class="kader"><b>Feit ' + i + '</b><br>' + t('f' + i, 'Je feit') + '<br><small>Bron: ' + link(S['b' + i], 'je bron') + '</small></div>'; }).join('') + '<h3>Wat wil ' + (land() ? land().hoe : 'dit land') + ' nu?</h3><p>' + t('tekst', 'Je tekst') + '</p>';
+      [1, 2, 3].map(function (i) { return '<div class="kader"><b>Feit ' + i + '</b><br>' + t('f' + i, 'Je feit') + '<br><small>Bron: ' + link(S['b' + i], 'je bron') + '</small></div>'; }).join('') + '<h3>Wat wil ' + (land() ? land().hoe : 'dit land') + ' nu?</h3><p>' + t('tekst', 'Je tekst') + '</p><p><small>Gemaakt door: ' + (namen() ? esc(namen()) : '<span class="leeg">jullie namen</span>') + '</small></p>';
   }
+
+  function naamveld() { return '<h2>Wie maken deze pagina?</h2><div class="twee">' + veld('naam1', 'Naam 1', 60, 0, 'Voornaam en achternaam.', '') + veld('naam2', 'Naam 2', 60, 0, 'Werk je alleen? Laat dit leeg.', '') + '</div><p class="hint">Jullie namen komen alleen op de pdf. Ze blijven op deze laptop.</p>'; }
 
   function opening() {
     app.innerHTML = '<p class="rubriek">Opdracht les 2 | 23 minuten | tweetallen</p><h1>Maak een pagina voor het naslagwerk</h1>' +
       '<p class="intro">Een naslagwerk is een boek of site waarin je dingen opzoekt. Jullie maken één pagina over een land met veel macht. Iemand die niets weet, snapt het land na het lezen.</p>' +
       '<h2>Dit heb je aan het eind</h2><div class="drie"><div><b>Drie feiten</b><span>Elk feit heeft een bron. Zo kan iedereen het controleren.</span></div><div><b>Eén korte tekst</b><span>Wat wil dit land nu en wat doet het daarvoor?</span></div><div><b>Eén pdf</b><span>Die zet je in Teams, in de map Naslagwerk.</span></div></div>' +
-      '<h2>Zo werkt het</h2><p>Je doet zeven kleine stappen. Bij elke stap lees je wat je moet doen. Pak ook de reader erbij. Die staat in Classwork.</p>' + window.WO_LAPTOP() +
-      '<div class="voet links"><button class="hoofd" data-stap="0">' + (land() ? 'Ga verder' : 'Start met stap 1') + '</button></div>';
+      '<h2>Zo werkt het</h2><p>Je doet zeven kleine stappen. Bij elke stap lees je wat je moet doen. Pak ook de reader erbij. Die staat in Classwork.</p>' + window.WO_LAPTOP() + naamveld() +
+      '<div class="voet links"><button class="hoofd" data-stap="0"' + (v('naam1') ? '' : ' disabled') + '>' + (land() ? 'Ga verder' : 'Start met stap 1') + '</button></div>';
   }
 
   var DOE = [
@@ -86,13 +89,13 @@
     },
     function () {
       return ['Controleer en lever in', ol(['Lees je pagina hieronder rustig door. Haal fouten eruit. Klik bovenaan op een stap om iets te veranderen.', 'Staan alle vinkjes aan? Klik op <b>Bewaar als pdf</b>.', 'Kies bij Bestemming voor <b>Opslaan als pdf</b>.', 'Zet de pdf in Teams: map Nieuwe wereldorde - P2 - blok 2, dan Naslagwerk.']) + '<ul class="check" id="check"></ul>',
-        '<h3>Snel klaar? Voeg een foto toe</h3><p>Dit is extra. Gebruik een foto met een vrije licentie. Geen herkenbare privépersonen en geen schokkend beeld.</p><div class="veld"><label for="bestand">Foto</label><input type="file" id="bestand" accept="image/*"></div>' +
+        naamveld() + '<h3>Snel klaar? Voeg een foto toe</h3><p>Dit is extra. Gebruik een foto met een vrije licentie. Geen herkenbare privépersonen en geen schokkend beeld.</p><div class="veld"><label for="bestand">Foto</label><input type="file" id="bestand" accept="image/*"></div>' +
         (S.foto ? veld('bij', 'Bijschrift bij de foto', 80, 0, '', '') + veld('site', 'Website van de foto', 60, 0, '', '') + veld('link', 'Link naar de foto', 300, 0, '', '') + '<button data-fotoweg>Haal de foto weg</button>' : '')];
     }
   ];
 
   function teken() {
-    document.title = 'Naslagwerk' + (land() ? ' ' + land().n : '');
+    titel();
     if (stap < 0) return opening();
     if (!land()) stap = 0;
     var d = DOE[stap](land()), laatste = stap === 6;
@@ -102,8 +105,10 @@
       '<div class="voet">' + (stap ? '<button data-stap="' + (stap - 1) + '">Vorige stap</button>' : '<button data-stap="-1">Terug naar het begin</button>') + (laatste ? '<button data-wis>Opnieuw beginnen</button><button class="hoofd" id="pdf">Bewaar als pdf</button>' : '<button class="hoofd" id="verder" data-stap="' + (stap + 1) + '">Volgende stap</button>') + '</div>';
     ververs();
   }
+  function titel() { document.title = 'Naslagwerk' + (land() ? ' ' + land().n : '') + (namen() ? ' ' + namen() : ''); }
   function ververs() {
-    bewaar();
+    bewaar(); titel();
+    if (stap < 0) app.querySelector('.hoofd').disabled = !v('naam1');
     app.querySelectorAll('[data-v]').forEach(function (e) { $('n_' + e.id).textContent = e.value.length + ' van ' + e.maxLength + ' tekens'; });
     app.querySelectorAll('.balkje button').forEach(function (b, i) { b.className = ok(i) ? 'ok' : ''; });
     if (stap >= 1 && stap <= 3) {
@@ -131,7 +136,7 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'pdf') return window.print();
-    if (b.hasAttribute('data-wis')) { if (!window.confirm('Alles wissen en opnieuw beginnen?')) return; S = {}; stap = -1; bewaar(); }
+    if (b.hasAttribute('data-wis')) { if (!window.confirm('Alles wissen en opnieuw beginnen?')) return; S = { naam1: S.naam1, naam2: S.naam2 }; stap = -1; bewaar(); }
     else if (b.hasAttribute('data-fotoweg')) { delete S.foto; }
     else if (b.dataset.land) { S.land = b.dataset.land; }
     else if (b.dataset.stap !== undefined) { stap = Number(b.dataset.stap); window.scrollTo(0, 0); }
