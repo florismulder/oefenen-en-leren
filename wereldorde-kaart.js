@@ -79,8 +79,20 @@
       '<div><h2>Dit betekenen de labels</h2><dl class="betekenis">' + LABELS.map(function (l, i) { return '<div><dt><span class="vlak" style="background:' + l[1] + '"></span>' + (i + 1) + '. ' + l[0] + '</dt><dd>' + UITLEG[i] + '</dd></div>'; }).join('') + '</dl></div></div>' +
       '<div class="uitleg"><p><b>Voorbeeld: Japan in 1991</b></p><p>Label: Bondgenoot van de VS.<br>Bewijs: Japan is een bondgenoot van de VS, want de landen hebben sinds 1951 een verdrag over veiligheid.</p></div>' +
       '<p><b>Twijfel je over een label?</b> Een gebied bestaat uit veel landen. Kies wat het beste past. Er is niet altijd één goed antwoord, maar je moet je keuze kunnen uitleggen.</p>' +
-      '<div class="veld"><label for="code">Klascode van je docent</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" value="' + esc(S.code) + '" placeholder="Bijvoorbeeld KRTZP"><small>Met de code komt je kaart op het bord van de klas. Zonder naam. Geen code? Dan werk je gewoon door.</small></div>' +
+      codeveld('Met de code komt je kaart op het bord van de klas. Zonder naam. Geen code? Laat dit leeg.') +
       '<div class="voet links"><button data-naar="open">Terug</button><button class="hoofd" data-naar="1991">Start met 1991</button></div>';
+  }
+
+  function schoon(s) { return String(s).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); }
+  function codeveld(hulp) { return '<div class="veld naam"><label for="code">Klascode</label><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(S.code) + '" placeholder="Vijf letters"><small>' + hulp + '</small><p class="tip" id="codetip" role="status"></p></div>'; }
+  function tip(x) { var e = document.getElementById('codetip'); if (e) e.textContent = x; }
+  /* Klopt de code? true, false of null als er geen verbinding is. */
+  function controleer(c) { return rpc('wo_kaart_uitslag', { p_code: c }).then(function (j) { return !!j; }, function () { return null; }); }
+  function checkTip() {
+    var c = S.code; if (!c) return tip('');
+    if (c.length < 5) return tip('Een klascode heeft vijf letters.');
+    tip('Ik controleer de code...');
+    controleer(c).then(function (ok) { if (S.code === c) tip(ok === true ? 'De code klopt.' : ok === false ? 'Deze code bestaat niet. Kijk nog een keer op het bord.' : 'Ik kan de code nu niet controleren. Je kunt wel verder.'); });
   }
 
   function gekozen(id) { return S.bewijs[0].g === id || S.bewijs[1].g === id; }
@@ -110,9 +122,8 @@
       '<table><tr><th>Gebied</th><th>1991</th><th>Nu</th></tr>' + IDS.map(function (id) { return '<tr><td>' + GEBIEDEN[id] + '</td><td>' + (a[id] + 1) + '. ' + LABELS[a[id]][0] + '</td><td>' + (b[id] + 1) + '. ' + LABELS[b[id]][0] + (a[id] !== b[id] ? ' (veranderd)' : '') + '</td></tr>'; }).join('') + '</table>' +
       '<div id="opdruk" class="opdruk">' + opdruk() + '</div><div class="bewijsvak"><h2>Twee gebieden, jouw bewijs</h2><p>Pak de presentatie van les 1 erbij. Kies twee gebieden. Zoek bij elk een gebeurtenis die bij je label past. Het mag over 1991 gaan of over nu.</p><p><b>Schrijf het zo op:</b> je label, dan het woord want, dan het jaar en wat er gebeurde.</p><div class="twee">' + bewijsRij(0) + bewijsRij(1) + '</div></div>' +
       '<div class="veld naam"><label for="naam">Je voornaam en achternaam</label><input id="naam" maxlength="60" value="' + esc(S.naam) + '"></div><ul class="check" id="check">' + lijst() + '</ul>' +
-      '<p id="melding" role="status" class="uitleg"' + (S.melding ? '' : ' hidden') + '>' + esc(S.melding) + '</p>' +
+      '<div class="klas"><h2>Stuur je kaart naar het bord</h2>' + codeveld('De vijf letters op het bord. Geen code gekregen? Sla dit over.') + '<button data-stuur' + (S.code && bewijsKlaar() ? '' : ' disabled') + '>' + (S.gestuurd ? 'Stuur opnieuw' : 'Stuur naar de klas') + '</button><p id="melding" role="status" class="uitleg"' + (S.melding ? '' : ' hidden') + '>' + esc(S.melding) + '</p></div><h2>Lever je kaart in</h2>' +
       '<div class="voet"><button data-naar="start">Lees de uitleg</button><button data-naar="nu">Aanpassen</button><button data-opnieuw>Opnieuw beginnen</button>' +
-      (S.code ? '<button data-stuur' + (bewijsKlaar() ? '' : ' disabled') + '>' + (S.gestuurd ? 'Stuur opnieuw naar de klas' : 'Stuur naar de klas') + '</button>' : '') +
       '<button class="hoofd" data-print' + (af() ? '' : ' disabled') + '>Bewaar als pdf</button></div><p class="hint">Kies in het venster bij Bestemming voor Opslaan als pdf. Zet de pdf daarna in Teams, in de map Wereldkaart.</p>';
   }
 
@@ -121,8 +132,8 @@
     melding('Bezig met versturen...');
     rpc('wo_kaart_stuur', { p_code: code, p_device: apparaat(), p_1991: S.r[1991], p_nu: S.r.nu, p_bewijs: S.bewijs.map(function (b) { return { g: b.g, zin: b.zin.trim() }; }) })
       .then(function (ok) {
-        if (ok === true) { S.gestuurd = true; melding('Gelukt. Je kaart staat bij de klas. Je kunt hem nog aanpassen en opnieuw sturen.'); var k = app.querySelector('[data-stuur]'); if (k) k.textContent = 'Stuur opnieuw naar de klas'; }
-        else melding('Deze klascode klopt niet meer. Vraag je docent om de code en begin bij Start.');
+        if (ok === true) { S.gestuurd = true; melding('Gelukt. Je kaart staat bij de klas. Je kunt hem nog aanpassen en opnieuw sturen.'); var k = app.querySelector('[data-stuur]'); if (k) k.textContent = 'Stuur opnieuw'; }
+        else melding('Deze klascode klopt niet. Kijk op het bord, verander de code hierboven en stuur opnieuw.');
       }, function () { melding('Versturen lukt nu niet. Kijk of je internet hebt en probeer het nog een keer. Je werk is bewaard.'); });
   }
 
@@ -134,15 +145,20 @@
     if (t.hasAttribute('data-opnieuw')) { if (!window.confirm('Alles wissen en opnieuw beginnen?')) return; var nm = S.naam; S = nieuw(S.code); S.naam = nm; }
     else if (t.dataset.g) S.sel = t.dataset.g;
     else if (t.dataset.l !== undefined) S.r[S.stap][S.sel] = Number(t.dataset.l);
-    else { if (S.stap === 'start') { var c = document.getElementById('code'); S.code = c ? c.value.trim().toUpperCase() : S.code; } S.stap = t.dataset.naar; S.sel = 'na'; window.scrollTo(0, 0); }
+    else { if (S.stap === 'start' && t.dataset.naar === '1991' && S.code && !t.hasAttribute('data-goed')) {
+        t.disabled = true;
+        controleer(S.code).then(function (ok) { t.disabled = false; if (ok === false) { tip('Deze code bestaat niet. Kijk nog een keer op het bord, of maak het veld leeg.'); document.getElementById('code').focus(); } else { t.setAttribute('data-goed', ''); t.click(); } });
+        return;
+      }
+      S.stap = t.dataset.naar; S.sel = 'na'; window.scrollTo(0, 0); }
     teken();
   });
   app.addEventListener('input', function (e) {
     var z = e.target.getAttribute('data-z');
-    if (z !== null) { S.bewijs[Number(z)].zin = e.target.value; bewaar(); var k = app.querySelector('[data-stuur]'); if (k) k.disabled = !bewijsKlaar(); var l = e.target.previousElementSibling.querySelector('span'); if (l) l.textContent = e.target.value.length + ' van 160 tekens'; }
+    if (z !== null) { S.bewijs[Number(z)].zin = e.target.value; bewaar(); var k = app.querySelector('[data-stuur]'); if (k) k.disabled = !(S.code && bewijsKlaar()); var l = e.target.previousElementSibling.querySelector('span'); if (l) l.textContent = e.target.value.length + ' van 160 tekens'; }
     if (e.target.id === 'naam') { S.naam = e.target.value; bewaar(); var h = app.querySelector('[data-naar="start"].hoofd'); if (h) h.disabled = !S.naam.trim(); }
     bijwerken();
-    if (e.target.id === 'code') { S.code = e.target.value.trim().toUpperCase(); bewaar(); }
+    if (e.target.id === 'code') { S.code = schoon(e.target.value); if (e.target.value !== S.code) e.target.value = S.code; S.gestuurd = false; bewaar(); var q = app.querySelector('[data-stuur]'); if (q) q.disabled = !(S.code && bewijsKlaar()); checkTip(); }
   });
   app.addEventListener('change', function (e) {
     var b = e.target.getAttribute('data-b');

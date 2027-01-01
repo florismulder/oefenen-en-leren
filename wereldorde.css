@@ -106,3 +106,5 @@ h3{font-size:18px;margin:12px 0 4px}
 @media (max-width:900px){.opening,.stap,.drie{grid-template-columns:minmax(0,1fr)}.opening h1{font-size:32px}}
 .opdruk{display:none}
 @media print{.opdruk{display:block}.bewijsvak{display:none}#melding{display:none}body{font-size:15px}.maker{display:block;font-size:20px;margin:0 0 10px}.naam,.balkje,.stap,.laptop,.hint{display:none!important}}
+.klas{border:2px solid var(--line);border-radius:8px;padding:4px 16px 16px;margin:20px 0}
+@media print{.klas,.klas+h2{display:none!important}}
