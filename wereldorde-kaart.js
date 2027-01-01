@@ -1,7 +1,7 @@
 /* Kleur de wereld: 1991 en nu. Werkt in de browser, zonder namen. Met een klascode gaat de kaart anoniem naar het bord van de docent. */
 (function () {
   'use strict';
-  var K = window.WO_KAART, app = document.getElementById('app'), SLEUTEL = 'wo_kaart', APPARAAT = 'wo_kaart_apparaat';
+  var K = window.WO_KAART, app = document.getElementById('app'), SLEUTEL = 'wo_kaart_2', APPARAAT = 'wo_kaart_apparaat';
   var SB_URL = 'https://fqdemhhcpetnrbtlgpxa.supabase.co', SB_KEY = 'sb_publishable_sSsPAfmpeMPP6m1JsurhZQ_DP8AHmDZ';
   var GEBIEDEN = { na: 'Noord-Amerika', za: 'Zuid-Amerika', eu: 'Europa', ru: 'Rusland', cn: 'China', mo: 'Midden-Oosten', af: 'Afrika' };
   var LABELS = [['Supermacht', '#FF7BEF'], ['Groeiende macht', '#FFC857'], ['Bondgenoot van de VS', '#8EC5FF'], ['In conflict', '#FF8A80'], ['Zoekt eigen koers', '#9FDFB0']];
@@ -9,8 +9,9 @@
   var DIA = { na: 'Kijk op dia 6, 7, 10, 14 en 16 van de presentatie.', eu: 'Kijk op dia 9 en 16 van de presentatie.', ru: 'Kijk op dia 6, 8, 13 en 15 van de presentatie.', cn: 'Kijk op dia 11 en 14 van de presentatie.', mo: 'Kijk op dia 7 van de presentatie.', za: 'Dit gebied staat niet in de presentatie. Kies liever een ander gebied.', af: 'Dit gebied staat niet in de presentatie. Kies liever een ander gebied.' };
   var IDS = Object.keys(GEBIEDEN), N = IDS.length;
   var S = lees() || nieuw();
+  if (S.stap !== 'open') { S.terug = S.stap; S.stap = 'open'; }
 
-  function nieuw(code) { return { stap: 'start', sel: 'na', r: { 1991: {}, nu: {} }, bewijs: [{ g: '', zin: '' }, { g: '', zin: '' }], code: code || '', gestuurd: false, melding: '' }; }
+  function nieuw(code) { return { stap: 'open', terug: '', naam: '', sel: 'na', r: { 1991: {}, nu: {} }, bewijs: [{ g: '', zin: '' }, { g: '', zin: '' }], code: code || '', gestuurd: false, melding: '' }; }
   function lees() { try { var x = JSON.parse(localStorage.getItem(SLEUTEL)); if (x && x.bewijs) return x; } catch (e) {} return null; }
   function bewaar() { try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) {} }
   function apparaat() {
@@ -43,6 +44,8 @@
 
   function teken() {
     bewaar();
+    document.title = S.naam.trim() ? 'Wereldkaart ' + S.naam.trim() : 'Kleur de wereld';
+    if (S.stap === 'open') return opening();
     if (S.stap === 'start') return start();
     if (S.stap === 'klaar') return klaar();
     var jaar = S.stap, k = S.r[jaar], n = Object.keys(k).length;
@@ -53,10 +56,20 @@
       '<div class="voet"><button data-naar="start">Lees de uitleg</button>' + (jaar === 'nu' ? '<button data-naar="1991">Terug naar 1991</button>' : '') + '<button class="hoofd" data-naar="' + (jaar === '1991' ? 'nu' : 'klaar') + '"' + (n < N ? ' disabled' : '') + '>' + (jaar === '1991' ? 'Naar de wereld van nu' : 'Vergelijk de kaarten') + '</button></div>';
   }
 
+  function opening() {
+    app.innerHTML = '<div class="opening"><div><p class="rubriek">Opdracht les 1 | 15 minuten | alleen</p><h1>De wereld is veranderd. Laat jij zien hoe?</h1>' +
+      '<p class="intro">In 1991 viel de Sovjet-Unie uit elkaar. De VS bleef over als de enige supermacht. Daarna gebeurde er veel: aanslagen, een crisis, oorlogen en landen die sterker werden. De macht in de wereld is nu anders verdeeld.</p>' +
+      '<p class="intro"><b>Dat ga jij laten zien.</b> Je maakt twee wereldkaarten: één van 1991 en één van nu. Daarna leg je uit waarom jouw kaart klopt.</p></div>' +
+      '<div class="voorkaart"><div><b>1991</b>' + kaart({}, null, 'Lege wereldkaart van 1991') + '</div><div><b>Nu</b>' + kaart({}, null, 'Lege wereldkaart van nu') + '</div></div></div>' +
+      '<h2>Dit heb je aan het eind</h2><div class="drie"><div><b>Twee kaarten</b><span>De wereld van 1991 en de wereld van nu, in kleur.</span></div><div><b>Twee keer bewijs</b><span>Twee zinnen met een gebeurtenis uit de les.</span></div><div><b>Eén pdf</b><span>Met je naam erop. Die zet je in Teams.</span></div></div>' +
+      window.WO_LAPTOP() +
+      '<div class="veld naam"><label for="naam">Je voornaam en achternaam</label><input id="naam" maxlength="60" autocomplete="name" value="' + esc(S.naam) + '"><small>Je naam komt alleen op je pdf. Hij blijft op deze laptop.</small></div>' +
+      '<div class="voet links"><button class="hoofd" data-naar="start"' + (S.naam.trim() ? '' : ' disabled') + '>Naar de uitleg</button>' + (S.terug && S.terug !== 'start' ? '<button data-naar="' + S.terug + '">Ga verder waar je was</button>' : '') + '</div>';
+  }
+
   function start() {
-    app.innerHTML = '<h1>Kleur de wereld</h1>' +
-      '<p class="intro">In 1991 was de macht in de wereld anders verdeeld dan nu. Jij laat op twee kaarten zien wat er veranderde. Daarna bewijs je het met een gebeurtenis uit de presentatie van les 1.</p>' +
-      '<p><b>15 minuten. Je werkt alleen.</b></p>' +
+    app.innerHTML = '<h1>Zo werkt het</h1>' +
+      '<p class="intro">Je geeft elk gebied een label. Het label vertelt welke rol het gebied in de wereld speelt. Open ook vast de presentatie van les 1. Die staat in Classwork.</p>' +
       '<div class="twee"><div><h2>Dit ga je doen</h2><ol class="stappen">' +
       '<li><b>De wereld in 1991.</b> Geef alle ' + N + ' gebieden een label.</li>' +
       '<li><b>De wereld nu.</b> Doe hetzelfde nog een keer.</li>' +
@@ -67,7 +80,7 @@
       '<div class="uitleg"><p><b>Voorbeeld: Japan in 1991</b></p><p>Label: Bondgenoot van de VS.<br>Bewijs: Japan is een bondgenoot van de VS, want de landen hebben sinds 1951 een verdrag over veiligheid.</p></div>' +
       '<p><b>Twijfel je over een label?</b> Een gebied bestaat uit veel landen. Kies wat het beste past. Er is niet altijd één goed antwoord, maar je moet je keuze kunnen uitleggen.</p>' +
       '<div class="veld"><label for="code">Klascode van je docent</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" value="' + esc(S.code) + '" placeholder="Bijvoorbeeld KRTZP"><small>Met de code komt je kaart op het bord van de klas. Zonder naam. Geen code? Dan werk je gewoon door.</small></div>' +
-      '<button class="hoofd" data-naar="1991">Start</button>';
+      '<div class="voet links"><button data-naar="open">Terug</button><button class="hoofd" data-naar="1991">Start met 1991</button></div>';
   }
 
   function gekozen(id) { return S.bewijs[0].g === id || S.bewijs[1].g === id; }
@@ -81,15 +94,26 @@
   }
   function bewijsKlaar() { return S.bewijs.every(function (b) { return b.g && b.zin.trim().length >= 10; }); }
 
+  function af() { return !!S.naam.trim() && bewijsKlaar(); }
+  function lijst() { return [['Twee kaarten ingekleurd', true], ['Bij twee gebieden een zin bewijs', bewijsKlaar()], ['Je naam ingevuld', !!S.naam.trim()]].map(function (r) { return '<li class="' + (r[1] ? 'ok' : '') + '">' + r[0] + '</li>'; }).join(''); }
+  function opdruk() { return '<h2>Mijn bewijs</h2>' + S.bewijs.map(function (b) { return b.g ? '<p><b>' + GEBIEDEN[b.g] + ':</b> ' + esc(b.zin) + '</p>' : ''; }).join(''); }
+  function bijwerken() {
+    var o = document.getElementById('opdruk'); if (o) o.innerHTML = opdruk();
+    var c = document.getElementById('check'), p = app.querySelector('[data-print]'), m = document.getElementById('maker');
+    if (c) c.innerHTML = lijst(); if (p) p.disabled = !af(); if (m) m.textContent = S.naam;
+    document.title = S.naam.trim() ? 'Wereldkaart ' + S.naam.trim() : 'Kleur de wereld';
+  }
+
   function klaar() {
     var a = S.r[1991], b = S.r.nu;
-    app.innerHTML = '<h1>1991 en nu</h1><div class="twee"><div><h2>1991</h2>' + kaart(a, null, 'Jouw kaart van 1991') + '</div><div><h2>Nu</h2>' + kaart(b, null, 'Jouw kaart van nu') + '</div></div>' +
+    app.innerHTML = '<h1>1991 en nu</h1><p class="maker"><b>De wereld in 1991 en nu</b><br>Gemaakt door: <span id="maker">' + esc(S.naam) + '</span></p><div class="twee"><div><h2>1991</h2>' + kaart(a, null, 'Jouw kaart van 1991') + '</div><div><h2>Nu</h2>' + kaart(b, null, 'Jouw kaart van nu') + '</div></div>' +
       '<table><tr><th>Gebied</th><th>1991</th><th>Nu</th></tr>' + IDS.map(function (id) { return '<tr><td>' + GEBIEDEN[id] + '</td><td>' + (a[id] + 1) + '. ' + LABELS[a[id]][0] + '</td><td>' + (b[id] + 1) + '. ' + LABELS[b[id]][0] + (a[id] !== b[id] ? ' (veranderd)' : '') + '</td></tr>'; }).join('') + '</table>' +
-      '<h2>Twee gebieden, jouw bewijs</h2><p>Pak de presentatie van les 1 erbij. Kies twee gebieden. Zoek bij elk een gebeurtenis die bij je label past. Het mag over 1991 gaan of over nu.</p><p><b>Schrijf het zo op:</b> je label, dan het woord want, dan het jaar en wat er gebeurde.</p><div class="twee">' + bewijsRij(0) + bewijsRij(1) + '</div>' +
+      '<div id="opdruk" class="opdruk">' + opdruk() + '</div><div class="bewijsvak"><h2>Twee gebieden, jouw bewijs</h2><p>Pak de presentatie van les 1 erbij. Kies twee gebieden. Zoek bij elk een gebeurtenis die bij je label past. Het mag over 1991 gaan of over nu.</p><p><b>Schrijf het zo op:</b> je label, dan het woord want, dan het jaar en wat er gebeurde.</p><div class="twee">' + bewijsRij(0) + bewijsRij(1) + '</div></div>' +
+      '<div class="veld naam"><label for="naam">Je voornaam en achternaam</label><input id="naam" maxlength="60" value="' + esc(S.naam) + '"></div><ul class="check" id="check">' + lijst() + '</ul>' +
       '<p id="melding" role="status" class="uitleg"' + (S.melding ? '' : ' hidden') + '>' + esc(S.melding) + '</p>' +
       '<div class="voet"><button data-naar="start">Lees de uitleg</button><button data-naar="nu">Aanpassen</button><button data-opnieuw>Opnieuw beginnen</button>' +
       (S.code ? '<button data-stuur' + (bewijsKlaar() ? '' : ' disabled') + '>' + (S.gestuurd ? 'Stuur opnieuw naar de klas' : 'Stuur naar de klas') + '</button>' : '') +
-      '<button class="hoofd" data-print>Bewaar als pdf</button></div>';
+      '<button class="hoofd" data-print' + (af() ? '' : ' disabled') + '>Bewaar als pdf</button></div><p class="hint">Kies in het venster bij Bestemming voor Opslaan als pdf. Zet de pdf daarna in Teams, in de map Wereldkaart.</p>';
   }
 
   function stuur() {
@@ -107,7 +131,7 @@
     if (!t || t.disabled) return;
     if (t.hasAttribute('data-print')) return window.print();
     if (t.hasAttribute('data-stuur')) return stuur();
-    if (t.hasAttribute('data-opnieuw')) { if (!window.confirm('Alles wissen en opnieuw beginnen?')) return; S = nieuw(S.code); }
+    if (t.hasAttribute('data-opnieuw')) { if (!window.confirm('Alles wissen en opnieuw beginnen?')) return; var nm = S.naam; S = nieuw(S.code); S.naam = nm; }
     else if (t.dataset.g) S.sel = t.dataset.g;
     else if (t.dataset.l !== undefined) S.r[S.stap][S.sel] = Number(t.dataset.l);
     else { if (S.stap === 'start') { var c = document.getElementById('code'); S.code = c ? c.value.trim().toUpperCase() : S.code; } S.stap = t.dataset.naar; S.sel = 'na'; window.scrollTo(0, 0); }
@@ -116,6 +140,8 @@
   app.addEventListener('input', function (e) {
     var z = e.target.getAttribute('data-z');
     if (z !== null) { S.bewijs[Number(z)].zin = e.target.value; bewaar(); var k = app.querySelector('[data-stuur]'); if (k) k.disabled = !bewijsKlaar(); var l = e.target.previousElementSibling.querySelector('span'); if (l) l.textContent = e.target.value.length + ' van 160 tekens'; }
+    if (e.target.id === 'naam') { S.naam = e.target.value; bewaar(); var h = app.querySelector('[data-naar="start"].hoofd'); if (h) h.disabled = !S.naam.trim(); }
+    bijwerken();
     if (e.target.id === 'code') { S.code = e.target.value.trim().toUpperCase(); bewaar(); }
   });
   app.addEventListener('change', function (e) {

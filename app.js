@@ -13,6 +13,10 @@ const RONDES = [
   { t: 'Finale: alle stof door elkaar', s: 'Met formatie en coalitie. 20 seconden per vraag en dubbele punten.' }
 ];
 const GAMES = [
+  { id: 'wo-kaart', soort: 'les', href: 'wereldorde-kaart', icon: 'KAART', titel: 'Kleur de wereld', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 1. Laat op twee kaarten zien hoe de wereld sinds 1991 veranderde. Maak deze opdracht op een laptop, in Chrome of Edge.' },
+  { id: 'wo-naslagwerk', soort: 'les', href: 'wereldorde-reisgids', icon: 'SCHRIJVEN', titel: 'Naslagwerk', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 2. Maak met je tweetal een pagina over een machtig land. Maak deze opdracht op een laptop, in Chrome of Edge.' },
+  { id: 'wo-bronnenspel', soort: 'les', href: 'wereldorde-bronnenspel', icon: 'BRONNEN', titel: 'Feit, mening of onbekend?', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 3, deel 1. Sorteer vier echte berichten. Maak deze opdracht op een laptop, in Chrome of Edge.' },
+  { id: 'wo-voorpagina', soort: 'les', href: 'wereldorde-voorpagina', icon: 'BOUWEN', titel: 'Voorpagina', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 3, deel 2. Maak een voorpagina die klopt. Maak deze opdracht op een laptop, in Chrome of Edge.' },
   { id: 'gemeente-burgerinitiatief', href: 'gemeente/burgerinitiatief', icon: 'BOUWEN', titel: 'Burgerinitiatief Amsterdam', vak: 'Politiek', tekst: 'Kies een onderwerp, schrijf je argumenten, zoek steun in de Amsterdamse raad en download je burgerinitiatief. Werkt ook op je telefoon.', archief: true },
   { id: 'gemeente-escape', soort: 'les', href: 'gemeente/escape', icon: 'SPEURTOCHT', titel: 'Escape room Gemeentehuis', vak: 'Politiek', tekst: 'Les 4. Werk in een team en open zes deuren. Je hebt een code van je docent nodig.' },
   { id: 'gemeente-simulator', soort: 'les', href: 'gemeente/simulator', icon: 'SIMULATOR', titel: 'Simulator Gemeenteraad', vak: 'Politiek', tekst: 'Je bent wethouder. Zoek steun in de raad, praat met fracties en schrijf het nieuws. Alleen op een computer.', archief: true },

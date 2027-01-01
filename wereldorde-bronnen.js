@@ -7,10 +7,10 @@
     app.innerHTML = '<h1>Feit, mening of onbekend?</h1>' +
       '<p class="intro">Landen in een conflict vertellen allebei hun eigen verhaal. Jij zoekt uit wat je echt weet. Dat heb je nodig voor je voorpagina en voor de toets.</p>' +
       '<p><b>12 minuten. Je werkt in tweetallen.</b></p>' +
-      '<div class="twee"><div><h2>Dit ga je doen</h2><ol class="stappen"><li><b>Lees</b> vijf echte berichten over één conflict. Kijk eerst wie het zegt.</li><li><b>Kies</b> bij elk bericht: feit, mening of onbekend.</li><li><b>Controleer</b> je antwoorden en lees de uitleg.</li><li><b>Ga door</b> naar de voorpagina. Daar gebruik je dezelfde berichten.</li></ol></div>' +
+      '<div class="twee"><div><h2>Dit ga je doen</h2><ol class="stappen"><li><b>Lees</b> vier echte berichten over één conflict. Kijk eerst wie het zegt.</li><li><b>Kies</b> bij elk bericht: feit, mening of onbekend.</li><li><b>Controleer</b> je antwoorden en lees de uitleg.</li><li><b>Ga door</b> naar de voorpagina. Daar gebruik je dezelfde berichten.</li></ol></div>' +
       '<div><h2>Dit betekenen de keuzes</h2><dl class="betekenis"><div><dt>Feit</dt><dd>Je kunt controleren dat het klopt.</dd></div><div><dt>Mening</dt><dd>Iemand vindt iets.</dd></div><div><dt>Onbekend</dt><dd>Niemand weet het nog, of niemand kon het controleren.</dd></div></dl></div></div>' +
       '<div class="uitleg"><p><b>Het conflict: ' + D.titel + '</b></p><p>' + D.uitleg + ' Een wapenstilstand is een pauze in het vechten.</p></div>' +
-      '<div class="voet"><button class="hoofd" data-start>Start</button></div>';
+      window.WO_LAPTOP() + '<div class="voet"><button class="hoofd" data-start>Start</button></div>';
   }
   function teken() {
     if (stap === 'start') return start();
