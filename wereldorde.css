@@ -86,3 +86,6 @@ h3{font-size:18px;margin:12px 0 4px}
 .uitleg p{margin:0 0 4px}.uitleg p:last-child{margin:0}
 .labels .vlak{flex:none}.labels button{text-align:left}.labels small{display:block;color:var(--grey);font-size:14px;font-weight:400}
 .werk .labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.dossier{border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 20px}.dossier summary{font-weight:700;cursor:pointer}.dossier li{margin:0 0 10px}.dossier small,.blad small{color:var(--grey)}
+.blad h3{margin:18px 0 4px}
+@media print{.dossier{display:none}}

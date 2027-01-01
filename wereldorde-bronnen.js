@@ -1,28 +1,34 @@
-/* Bronnenspel: feit, mening of onbekend. Draait in de browser.
-   De berichten hieronder gaan over een verzonnen land. Vervang ze door echte berichten met bron, datum en link. */
+/* Bronnenspel: feit, mening of onbekend. Draait in de browser. De berichten staan in wereldorde-dossier.js. */
 (function () {
   'use strict';
-  var B = [
-    { bron: 'Persbureau van Voorbeeldland', zin: 'Buurland sloot maandag de dam in de rivier.', goed: 0, uitleg: 'Je kunt controleren of de dam dicht is en op welke dag.' },
-    { bron: 'Staatszender van Voorbeeldland', zin: 'Buurland doet dit om onze boeren kapot te maken.', goed: 1, uitleg: 'De zender vult in wat Buurland wil. Dat is een oordeel.' },
-    { bron: 'Krant uit Buurland', zin: 'De dam is dicht voor onderhoud, zegt onze regering.', goed: 0, uitleg: 'Je kunt controleren dat de regering dit zegt. Of het klopt, moet je apart checken.' },
-    { bron: 'Bericht op sociale media', zin: 'Volgende maand begint er zeker een oorlog.', goed: 2, uitleg: 'Niemand kan nu weten wat er volgende maand gebeurt.' },
-    { bron: 'Krant uit een derde land', zin: 'De aanpak van beide regeringen is kinderachtig.', goed: 1, uitleg: 'Kinderachtig is wat de schrijver ervan vindt.' }
-  ];
-  var KEUZE = ['Feit', 'Mening', 'Onbekend'], app = document.getElementById('app'), S = {}, klaar = false;
+  var D = window.WO_DOSSIER, B = D.berichten;
+  var KEUZE = ['Feit', 'Mening', 'Onbekend'], app = document.getElementById('app'), S = {}, stap = 'start';
+  function start() {
+    app.innerHTML = '<h1>Feit, mening of onbekend?</h1>' +
+      '<p class="intro">Landen in een conflict vertellen allebei hun eigen verhaal. Jij zoekt uit wat je echt weet. Dat heb je nodig voor je voorpagina en voor de toets.</p>' +
+      '<p><b>12 minuten. Je werkt in tweetallen.</b></p>' +
+      '<div class="twee"><div><h2>Dit ga je doen</h2><ol class="stappen"><li><b>Lees</b> vijf echte berichten over één conflict. Kijk eerst wie het zegt.</li><li><b>Kies</b> bij elk bericht: feit, mening of onbekend.</li><li><b>Controleer</b> je antwoorden en lees de uitleg.</li><li><b>Ga door</b> naar de voorpagina. Daar gebruik je dezelfde berichten.</li></ol></div>' +
+      '<div><h2>Dit betekenen de keuzes</h2><dl class="betekenis"><div><dt>Feit</dt><dd>Je kunt controleren dat het klopt.</dd></div><div><dt>Mening</dt><dd>Iemand vindt iets.</dd></div><div><dt>Onbekend</dt><dd>Niemand weet het nog, of niemand kon het controleren.</dd></div></dl></div></div>' +
+      '<div class="uitleg"><p><b>Het conflict: ' + D.titel + '</b></p><p>' + D.uitleg + ' Een wapenstilstand is een pauze in het vechten.</p></div>' +
+      '<div class="voet"><button class="hoofd" data-start>Start</button></div>';
+  }
   function teken() {
-    var n = Object.keys(S).length, goed = B.filter(function (b, i) { return S[i] === b.goed; }).length;
-    app.innerHTML = '<h1>Feit, mening of onbekend?</h1><p>Feit: je kunt het controleren. Mening: iemand vindt iets. Onbekend: niemand kan het nu weten.</p><p><b>Oefenberichten over een verzonnen land.</b></p>' +
+    if (stap === 'start') return start();
+    var klaar = stap === 'klaar', n = Object.keys(S).length, goed = B.filter(function (b, i) { return S[i] === b.goed; }).length;
+    app.innerHTML = '<h1>' + D.titel + '</h1><p>Kies bij elk bericht: feit, mening of onbekend. ' + n + ' van ' + B.length + ' gekozen.</p>' +
       B.map(function (b, i) {
-        return '<div class="kaartje"><p class="bron">Bericht ' + (i + 1) + ' | ' + b.bron + '</p><p class="zin">' + b.zin + '</p><div class="keuze">' + KEUZE.map(function (k, j) { return '<button data-b="' + i + '" data-k="' + j + '" aria-pressed="' + (S[i] === j) + '"' + (klaar ? ' disabled' : '') + '>' + k + '</button>'; }).join('') + '</div>' +
+        return '<div class="kaartje"><p class="bron">Bericht ' + (i + 1) + ' | ' + b.bron + ' | ' + b.datum + ' | <a href="' + b.link + '" target="_blank" rel="noopener">Lees het hele bericht</a></p><p class="zin">' + b.zin + '</p><div class="keuze">' + KEUZE.map(function (k, j) { return '<button data-b="' + i + '" data-k="' + j + '" aria-pressed="' + (S[i] === j) + '"' + (klaar ? ' disabled' : '') + '>' + k + '</button>'; }).join('') + '</div>' +
           (klaar ? '<p class="uitleg"><b>' + (S[i] === b.goed ? 'Goed. ' : 'Niet goed. Het is: ' + KEUZE[b.goed].toLowerCase() + '. ') + '</b>' + b.uitleg + '</p>' : '') + '</div>';
       }).join('') +
-      '<div class="voet">' + (klaar ? '<b>' + goed + ' van ' + B.length + ' goed.</b><button data-opnieuw>Nog een keer</button>' : '<button class="hoofd" data-check' + (n < B.length ? ' disabled' : '') + '>Controleer</button>') + '</div>';
+      '<div class="voet">' + (klaar ? '<b>' + goed + ' van ' + B.length + ' goed.</b><button data-opnieuw>Nog een keer</button><button class="hoofd" data-door>Maak nu je voorpagina</button>' : '<button data-uitleg>Lees de uitleg</button><button class="hoofd" data-check' + (n < B.length ? ' disabled' : '') + '>Controleer</button>') + '</div>';
   }
   app.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t || t.disabled) return;
-    if (t.hasAttribute('data-check')) klaar = true;
-    else if (t.hasAttribute('data-opnieuw')) { S = {}; klaar = false; window.scrollTo(0, 0); }
+    if (t.hasAttribute('data-door')) { location.href = '/wereldorde-voorpagina'; return; }
+    if (t.hasAttribute('data-start')) { stap = 'spel'; window.scrollTo(0, 0); }
+    else if (t.hasAttribute('data-uitleg')) { stap = 'start'; window.scrollTo(0, 0); }
+    else if (t.hasAttribute('data-check')) { stap = 'klaar'; window.scrollTo(0, 0); }
+    else if (t.hasAttribute('data-opnieuw')) { S = {}; stap = 'spel'; window.scrollTo(0, 0); }
     else S[t.dataset.b] = Number(t.dataset.k);
     teken();
   });
