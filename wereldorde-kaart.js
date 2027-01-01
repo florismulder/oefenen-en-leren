@@ -6,6 +6,7 @@
   var GEBIEDEN = { na: 'Noord-Amerika', za: 'Zuid-Amerika', eu: 'Europa', ru: 'Rusland', cn: 'China', mo: 'Midden-Oosten', af: 'Afrika' };
   var LABELS = [['Supermacht', '#FF7BEF'], ['Groeiende macht', '#FFC857'], ['Bondgenoot van de VS', '#8EC5FF'], ['In conflict', '#FF8A80'], ['Zoekt eigen koers', '#9FDFB0']];
   var UITLEG = ['Heeft overal in de wereld veel invloed.', 'Wordt snel sterker en krijgt meer invloed.', 'Werkt nauw samen met de VS.', 'Heeft oorlog of grote ruzie.', 'Maakt eigen keuzes en volgt geen ander land.'];
+  var DIA = { na: 'Kijk op dia 6, 7, 10, 14 en 16 van de presentatie.', eu: 'Kijk op dia 9 en 16 van de presentatie.', ru: 'Kijk op dia 6, 8, 13 en 15 van de presentatie.', cn: 'Kijk op dia 11 en 14 van de presentatie.', mo: 'Kijk op dia 7 van de presentatie.', za: 'Dit gebied staat niet in de presentatie. Kies liever een ander gebied.', af: 'Dit gebied staat niet in de presentatie. Kies liever een ander gebied.' };
   var IDS = Object.keys(GEBIEDEN), N = IDS.length;
   var S = lees() || nieuw();
 
@@ -54,16 +55,16 @@
 
   function start() {
     app.innerHTML = '<h1>Kleur de wereld</h1>' +
-      '<p class="intro">In 1991 was de macht in de wereld anders verdeeld dan nu. Jij laat op twee kaarten zien wat er veranderde. Daarna bewijs je het met iets uit de les.</p>' +
+      '<p class="intro">In 1991 was de macht in de wereld anders verdeeld dan nu. Jij laat op twee kaarten zien wat er veranderde. Daarna bewijs je het met een gebeurtenis uit de presentatie van les 1.</p>' +
       '<p><b>15 minuten. Je werkt alleen.</b></p>' +
       '<div class="twee"><div><h2>Dit ga je doen</h2><ol class="stappen">' +
       '<li><b>De wereld in 1991.</b> Geef alle ' + N + ' gebieden een label.</li>' +
       '<li><b>De wereld nu.</b> Doe hetzelfde nog een keer.</li>' +
       '<li><b>Vergelijk.</b> Je ziet de twee kaarten naast elkaar.</li>' +
-      '<li><b>Bewijs.</b> Kies twee gebieden en beantwoord bij elk de vraag: welke gebeurtenis uit de les laat zien dat jouw label klopt?</li>' +
+      '<li><b>Bewijs.</b> Kies twee gebieden. Zoek in de presentatie, dia 6 tot en met 16, een gebeurtenis die bij je label past. Schrijf één zin. De presentatie staat in Classwork.</li>' +
       '<li><b>Lever in.</b> Bewaar je kaart als pdf en zet hem in Teams, in de map Wereldkaart.</li></ol></div>' +
       '<div><h2>Dit betekenen de labels</h2><dl class="betekenis">' + LABELS.map(function (l, i) { return '<div><dt><span class="vlak" style="background:' + l[1] + '"></span>' + (i + 1) + '. ' + l[0] + '</dt><dd>' + UITLEG[i] + '</dd></div>'; }).join('') + '</dl></div></div>' +
-      '<div class="uitleg"><p><b>Voorbeeld: Japan in 1991</b></p><p>Label: Bondgenoot van de VS.<br>Bewijs: Japan en de VS hebben sinds 1951 een verdrag over veiligheid.</p></div>' +
+      '<div class="uitleg"><p><b>Voorbeeld: Japan in 1991</b></p><p>Label: Bondgenoot van de VS.<br>Bewijs: Japan is een bondgenoot van de VS, want de landen hebben sinds 1951 een verdrag over veiligheid.</p></div>' +
       '<p><b>Twijfel je over een label?</b> Een gebied bestaat uit veel landen. Kies wat het beste past. Er is niet altijd één goed antwoord, maar je moet je keuze kunnen uitleggen.</p>' +
       '<div class="veld"><label for="code">Klascode van je docent</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" value="' + esc(S.code) + '" placeholder="Bijvoorbeeld KRTZP"><small>Met de code komt je kaart op het bord van de klas. Zonder naam. Geen code? Dan werk je gewoon door.</small></div>' +
       '<button class="hoofd" data-naar="1991">Start</button>';
@@ -75,7 +76,8 @@
     var b = S.bewijs[i];
     return '<div class="veld"><label for="g' + i + '">Gebied ' + (i + 1) + '</label><select id="g' + i + '" data-b="' + i + '"><option value="">Kies een gebied</option>' +
       IDS.map(function (id) { return '<option value="' + id + '"' + (b.g === id ? ' selected' : '') + (gekozen(id) && b.g !== id ? ' disabled' : '') + '>' + GEBIEDEN[id] + (verschil(id) ? ' (veranderd)' : '') + '</option>'; }).join('') + '</select>' +
-      '<label for="z' + i + '">Jouw bewijs in één zin <span>' + b.zin.length + ' van 160 tekens</span></label><textarea id="z' + i + '" data-z="' + i + '" rows="2" maxlength="160" placeholder="Bijvoorbeeld: In 1991 viel de Sovjet-Unie uit elkaar.">' + esc(b.zin) + '</textarea></div>';
+      (b.g ? '<small>' + DIA[b.g] + '</small>' : '') +
+      '<label for="z' + i + '">Jouw bewijs in één zin <span>' + b.zin.length + ' van 160 tekens</span></label><textarea id="z' + i + '" data-z="' + i + '" rows="2" maxlength="160" placeholder="Mijn label past, want in (jaar) gebeurde (wat).">' + esc(b.zin) + '</textarea></div>';
   }
   function bewijsKlaar() { return S.bewijs.every(function (b) { return b.g && b.zin.trim().length >= 10; }); }
 
@@ -83,7 +85,7 @@
     var a = S.r[1991], b = S.r.nu;
     app.innerHTML = '<h1>1991 en nu</h1><div class="twee"><div><h2>1991</h2>' + kaart(a, null, 'Jouw kaart van 1991') + '</div><div><h2>Nu</h2>' + kaart(b, null, 'Jouw kaart van nu') + '</div></div>' +
       '<table><tr><th>Gebied</th><th>1991</th><th>Nu</th></tr>' + IDS.map(function (id) { return '<tr><td>' + GEBIEDEN[id] + '</td><td>' + (a[id] + 1) + '. ' + LABELS[a[id]][0] + '</td><td>' + (b[id] + 1) + '. ' + LABELS[b[id]][0] + (a[id] !== b[id] ? ' (veranderd)' : '') + '</td></tr>'; }).join('') + '</table>' +
-      '<h2>Twee gebieden, jouw bewijs</h2><p>Kies twee gebieden. Noem een gebeurtenis uit de les die laat zien waarom het label klopt.</p><div class="twee">' + bewijsRij(0) + bewijsRij(1) + '</div>' +
+      '<h2>Twee gebieden, jouw bewijs</h2><p>Pak de presentatie van les 1 erbij. Kies twee gebieden. Zoek bij elk een gebeurtenis die bij je label past. Het mag over 1991 gaan of over nu.</p><p><b>Schrijf het zo op:</b> je label, dan het woord want, dan het jaar en wat er gebeurde.</p><div class="twee">' + bewijsRij(0) + bewijsRij(1) + '</div>' +
       '<p id="melding" role="status" class="uitleg"' + (S.melding ? '' : ' hidden') + '>' + esc(S.melding) + '</p>' +
       '<div class="voet"><button data-naar="start">Lees de uitleg</button><button data-naar="nu">Aanpassen</button><button data-opnieuw>Opnieuw beginnen</button>' +
       (S.code ? '<button data-stuur' + (bewijsKlaar() ? '' : ' disabled') + '>' + (S.gestuurd ? 'Stuur opnieuw naar de klas' : 'Stuur naar de klas') + '</button>' : '') +
