@@ -117,3 +117,22 @@ h3{font-size:18px;margin:12px 0 4px}
 .stap>div:last-child{position:sticky;top:16px}
 @media (max-width:900px){.stap>div:last-child{position:static}}
 @media print{.nog,.waarom,.voorbeeld{display:none!important}}
+
+/* voorpagina als krant */
+.berichten>div{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 10px;background:#fff}.berichten p{margin:0 0 4px}.berichten h3{margin:14px 0 8px}
+.lab{display:inline-block;border-radius:4px;padding:1px 8px;font-size:15px;font-weight:700;background:#e3f3e6;color:#1f5c30}.lab1{background:var(--tint);color:#8a007d}.lab2{background:#eee;color:#333}
+img.klein{max-width:220px;max-height:160px;border-radius:6px}.drie span b{font-size:16px;margin:0}
+.krant{background:#fff;color:#111;border:1px solid #bbb;padding:28px 34px;margin:20px 0;font-family:Georgia,'Times New Roman',serif}.krant p{margin:0}.krant a{color:inherit}
+.krant .krantnaam{font-size:60px;line-height:1.05;font-weight:700;text-align:center;letter-spacing:-1px;overflow-wrap:anywhere}
+.krant .datumregel{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #111;border-bottom:4px double #111;margin-top:12px;padding:6px 0;font-size:15px}
+.krant h2{font-family:inherit;font-size:58px;line-height:1.06;margin:22px 0 18px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.krant h3{font-family:Arial,sans-serif;font-size:16px;margin:0 0 8px;color:#B300A2}
+.krant .boven{display:grid;grid-template-columns:minmax(0,1fr) 38%;gap:28px;align-items:start;border-top:1px solid #111;padding-top:16px}
+.krant .zeker p{font-size:25px;line-height:1.4}.krant .zeker p::first-letter{float:left;font-size:74px;line-height:.82;padding:6px 8px 0 0;font-weight:700}
+.krant figure{margin:0}.krant figure img{display:block;width:100%;max-height:300px;object-fit:contain;object-position:left top}.krant .geen{display:flex;align-items:center;justify-content:center;text-align:center;min-height:170px;background:#eee;color:#555;padding:12px;font-family:Arial,sans-serif;font-size:15px}
+.krant figcaption{font-family:Arial,sans-serif;font-size:14px;line-height:1.35;padding-top:6px;color:#444}
+.krant .onder{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;border-top:1px solid #111;padding-top:16px}.krant .onder>div+div{border-left:1px solid #111;padding-left:24px}.krant .onder>div:first-child{padding-right:24px}.krant .onder p{font-size:20px;line-height:1.45}
+.krant .bronregel{margin-top:22px;border-top:4px double #111;padding-top:10px;font-size:14px;line-height:1.45;font-family:Arial,sans-serif}
+@media (max-width:700px){.krant{padding:16px}.krant .krantnaam{font-size:38px}.krant h2{font-size:34px}.krant .boven,.krant .onder{grid-template-columns:minmax(0,1fr)}.krant .onder>div+div{border-left:0;padding:14px 0 0}.krant .datumregel{flex-wrap:wrap}}
+@media print{.krant{display:flex;flex-direction:column;border:0;padding:0;margin:0;min-height:268mm;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.krant .krantnaam{font-size:54pt}.krant .datumregel{font-size:10.5pt}.krant h2{font-size:50pt;margin:9mm 0 8mm}.krant .boven{padding-top:6mm;gap:8mm;grid-template-columns:minmax(0,1fr) 42%}.krant .zeker p{font-size:21pt}.krant figure img{max-height:80mm}.krant .onder{margin-top:9mm;padding-top:6mm}.krant .onder p{font-size:17pt}.krant h3{font-size:12pt}.krant .bronregel{margin-top:auto;font-size:10pt}}
+@media print{.krant figure img{max-height:70mm}.krant.langenaam .krantnaam{font-size:36pt}.krant.langekop h2{font-size:36pt;margin:7mm 0 6mm}.krant.langetekst .zeker p{font-size:16pt}.krant.langetekst .onder p{font-size:14pt}}
