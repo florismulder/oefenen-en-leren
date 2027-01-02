@@ -2,6 +2,7 @@
   var p = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
   var VAKKEN = {
     '/reader': 'geschiedenis', '/toetsvraag': 'geschiedenis', '/tijdlijn': 'geschiedenis', '/koude-oorlog/tijdlijn': 'geschiedenis', '/oefenen-koude-oorlog': 'geschiedenis', '/koude-oorlog/oefenen': 'geschiedenis', '/koude-oorlog/toetsvraag': 'geschiedenis', '/koude-oorlog/reader': 'geschiedenis', '/kaart': 'geschiedenis', '/koude-oorlog/kaart': 'geschiedenis',
+    '/wereldorde-kaart': 'geschiedenis',
     '/reader-gemeente': 'politiek', '/gemeente/reader': 'politiek',
     '/oefenen-gemeente': 'politiek', '/gemeente/oefenen': 'politiek',
     '/speurtocht-gemeente': 'politiek', '/gemeente/speurtocht': 'politiek', '/speurtocht-docent': 'politiek', '/gemeente/resultaten': 'politiek',
@@ -11,7 +12,7 @@
     '/escape-gemeente': 'politiek', '/gemeente/escape': 'politiek',
     '/fotografie/webshop': 'fotografie'
   };
-  var DOCENT = { '/docent-klassen': 1, '/quiz-docent': 1, '/woordwolk-docent': 1, '/peiling-docent': 1, '/escape-docent': 1, '/elearning-docent': 1, '/gemeente/escape-bord': 1 };
+  var DOCENT = { '/wereldorde-kaart-docent': 1, '/docent-klassen': 1, '/quiz-docent': 1, '/woordwolk-docent': 1, '/peiling-docent': 1, '/escape-docent': 1, '/elearning-docent': 1, '/gemeente/escape-bord': 1 };
   var docent = !!DOCENT[p];
   var vak = docent ? null : VAKKEN[p];
   /* E-learningseries van Techniek MR3 (zelfde codes als in app.js) */
