@@ -1,10 +1,10 @@
-/* Oefenvragen De nieuwe wereldorde: 120 meerkeuzevragen en 20 open vragen. Open voor iedereen, zonder code. Voortgang staat alleen in deze browser. */
+/* Oefenvragen De nieuwe wereldorde: 140 meerkeuzevragen en 20 open vragen. Open voor iedereen, zonder code. Voortgang staat alleen in deze browser. */
 const app = document.getElementById('app');
 const ALLE = window.OEFENVRAGEN, OPEN = window.OPENVRAGEN;
 const KEY = 'wereldorde_oefenen_goed';
 const RONDE = 10;
 const LET = ['A', 'B', 'C', 'D'];
-const HFD = { 1: 'Van 1991 tot nu', 2: 'Vier spelers en economisch imperialisme', 3: 'Bron, feit en mening', 4: 'Extra: de instituties van de EU' };
+const HFD = { 1: 'Van 1991 tot nu', 2: 'Vier spelers en economisch imperialisme', 3: 'Bron, feit en mening' };
 let goed = {};
 try { goed = JSON.parse(store.get(KEY) || '{}') || {}; } catch (e) { goed = {}; }
 function bewaar() { store.set(KEY, JSON.stringify(goed)); }
@@ -12,7 +12,7 @@ function mix(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const 
 const sleutel = q => 'v' + q.id;
 /* Link naar de kaart in de reader. Zonder kaart: het hoofdstuk op die bladzijde. */
 const KAART = {"De Golfoorlog": 1, "Rusland in crisis": 2, "De NAVO groeit naar het oosten": 3, "11 september": 4, "China wordt groot": 5, "De financiële crisis": 6, "De Krim en MH17": 7, "De handelsoorlog": 8, "Oorlog in Oekraïne": 9, "De VS breekt met een traditie": 10, "De Verenigde Staten": 11, "Rusland": 12, "China": 13, "Europa": 14, "VS: grondstoffen uit Oekraïne": 15, "VS: Venezuela en Cuba": 16, "Rusland: gas als drukmiddel": 17, "China: haven in Sri Lanka": 18, "China: Honduras": 19, "Europa: vissen bij West-Afrika": 20};
-const plek = q => q.p ? `<a href="/wereldorde-reader#${KAART[q.k] ? 'kaart' + KAART[q.k] : 'blz' + q.p}" target="_blank" rel="noopener">reader, bladzijde ${q.p}</a>` : 'lessen over de EU';
+const plek = q => `<a href="/wereldorde-reader#${KAART[q.k] ? 'kaart' + KAART[q.k] : 'blz' + q.p}" target="_blank" rel="noopener">reader, bladzijde ${q.p}</a>`;
 const OKEY = 'wereldorde_oefenen_open';
 let open = {};
 try { open = JSON.parse(store.get(OKEY) || '{}') || {}; } catch (e) { open = {}; }
@@ -36,7 +36,7 @@ function start() {
   <p><b>De toets:</b> 27 van deze meerkeuzevragen en 3 van deze open vragen staan op de toets. Je weet niet welke. Leer dus uit de reader en oefen daarna alles.</p>
   <button class="og-toets" id="toets"><b>${toets && !toets.klaar ? 'Ga verder met je oefentoets' : 'Maak de oefentoets'}</b><span>27 meerkeuzevragen en 3 open vragen in 30 minuten. Net als de echte toets.</span></button>
   <h3>Of oefen per onderwerp</h3>
-  <div class="og-keuzes">${knop(0, 'Alle 120 vragen door elkaar')}${knop(1, HFD[1])}${knop(2, HFD[2])}${knop(3, HFD[3])}${knop(4, HFD[4])}<button class="og-keuze" id="open"><b>20 open vragen</b>${Object.keys(open).filter(k => open[k].punten !== undefined).length} van ${OPEN.length} zelf nagekeken</button></div>
+  <div class="og-keuzes">${knop(0, 'Alle 140 vragen door elkaar')}${knop(1, HFD[1])}${knop(2, HFD[2])}${knop(3, HFD[3])}<button class="og-keuze" id="open"><b>20 open vragen</b>${Object.keys(open).filter(k => open[k].punten !== undefined).length} van ${OPEN.length} zelf nagekeken</button></div>
   <p class="og-meta"><a href="/wereldorde-reader">Naar de reader</a> · <a href="/geschiedenis">Terug naar Geschiedenis</a> · <button class="og-knop licht" id="reset">Voortgang wissen</button></p>`);
   app.querySelectorAll('.og-keuze[data-h]').forEach(b => b.addEventListener('click', () => nieuweRonde(+b.dataset.h)));
   app.querySelector('#toets').addEventListener('click', () => { history.pushState({ s: 'ronde' }, ''); if (toets && !toets.klaar) toetsVraag(); else if (toets && toets.v.some(v => v.o !== undefined && v.punten === undefined)) nakijken(); else toetsUitleg(); });
@@ -119,7 +119,7 @@ function openVraag(id) {
   const v = app.querySelector('#vlg'); if (v) v.addEventListener('click', () => openVraag(volgende.id));
   app.querySelector('#lijst').addEventListener('click', openLijst);
 }
-/* Oefentoets: zelfde opbouw als de echte toets. De EU-vragen doen niet mee, want die staan niet in de reader. */
+/* Oefentoets: zelfde opbouw als de echte toets. */
 const TKEY = 'wereldorde_oefentoets', TIJD = 30 * 60, MIX = { 1: 12, 2: 9, 3: 6 };
 let toets = null, klok = null;
 try { toets = JSON.parse(store.get(TKEY) || 'null'); } catch (e) { toets = null; }
