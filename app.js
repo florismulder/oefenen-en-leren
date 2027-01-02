@@ -89,8 +89,8 @@ const VAKKEN = {
 const PORTAAL = [
   { k: 'geschiedenis', nr: '01' },
   { k: 'politiek', nr: '02' },
-  { k: 'fotografie', nr: '03' },
-  { k: 'techniek', nr: '04' }
+  { k: 'techniek', nr: '03' },
+  { k: 'malx', nr: '04', soon: true, naam: 'MALX MR24', tekst: 'Binnenkort.' }
 ];
 let menuVak = null;
 /* Een opdracht met een datum in vanaf is tot die dag een grijze tegel. Op een testadres van Vercel kun je hem wel openen. */
