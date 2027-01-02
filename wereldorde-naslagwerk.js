@@ -2,11 +2,12 @@
 (function () {
   'use strict';
   var app = document.getElementById('app'), SLEUTEL = 'wo2_naslagwerk';
+  /* kaart = nummer van de kaart in de online reader, geld en wil = waar het nieuws en de reader over gaan */
   var LAND = {
-    vs: { n: 'Verenigde Staten', hoe: 'de VS', blz: 10, kort: 'President, Congres en rechters', z2: 'Verenigde Staten economie', z3: 'Trump Verenigde Staten' },
-    ru: { n: 'Rusland', hoe: 'Rusland', blz: 11, kort: 'Olie, gas en een groot leger', z2: 'Rusland economie olie gas', z3: 'Rusland Poetin' },
-    cn: { n: 'China', hoe: 'China', blz: 11, kort: 'Eén partij, veel techniek', z2: 'China economie chips', z3: 'China Xi Jinping' },
-    eu: { n: 'Europese Unie', hoe: 'de EU', blz: 12, kort: '27 landen die samenwerken', z2: 'Europese Unie economie handel', z3: 'Europese Unie Europese Commissie' }
+    vs: { n: 'Verenigde Staten', hoe: 'de VS', blz: 10, kaart: 11, kort: 'President, Congres en rechters', z2: 'Verenigde Staten economie', z3: 'Trump Verenigde Staten', geld: 'heffingen op spullen uit andere landen, grote techbedrijven of export' },
+    ru: { n: 'Rusland', hoe: 'Rusland', blz: 11, kaart: 12, kort: 'Olie, gas en een groot leger', z2: 'Rusland economie olie gas', z3: 'Rusland Poetin', geld: 'olie, gas of de handel met China en India' },
+    cn: { n: 'China', hoe: 'China', blz: 11, kaart: 13, kort: 'Eén partij, veel techniek', z2: 'China economie chips', z3: 'China Xi Jinping', geld: 'computerchips, elektrische auto’s of export' },
+    eu: { n: 'Europese Unie', hoe: 'de EU', blz: 12, kaart: 14, kort: '27 landen die samenwerken', z2: 'Europese Unie economie handel', z3: 'Europese Unie Europese Commissie', geld: 'handel met andere landen, heffingen of Russisch gas' }
   };
   var STAPPEN = ['Land', 'Feit 1', 'Feit 2', 'Feit 3', 'Tekst', 'Kop', 'Inleveren'];
   var MIN = [1, 5, 5, 4, 4, 1, 3];
@@ -25,9 +26,10 @@
   function bronnen() { return ['b1', 'b2', 'b3'].map(v).filter(Boolean); }
   function twee() { var p = bronnen().map(plek); return p.some(function (x) { return x !== p[0]; }); }
   function feitKlaar(i) { return v('f' + i).length >= 15 && v('b' + i).length >= 4 && !geenBron(v('b' + i)); }
-  function ok(i) { return i === 0 ? !!land() : i <= 3 ? feitKlaar(i) : i === 4 ? v('tekst').length >= 60 : i === 5 ? !!v('kop') : eisen().every(function (r) { return r[1]; }); }
+  function ok(i) { return i === 0 ? !!land() : i <= 3 ? feitKlaar(i) : i === 4 ? zinnen() >= 4 : i === 5 ? !!v('kop') : eisen().every(function (r) { return r[1]; }); }
+  function zinnen() { return v('tekst').split(/[.!?]+(?:\s|$)/).filter(function (z) { return z.trim().length > 5; }).length; }
   function eisen() {
-    var l = [['Land gekozen', ok(0)], ['Drie feiten met elk een bron', ok(1) && ok(2) && ok(3)], ['Minstens twee verschillende bronnen', twee()], ['Tekst: wat wil dit land nu?', ok(4)], ['Kop geschreven', ok(5)], ['Namen ingevuld', !!v('naam1')]];
+    var l = [['Land gekozen', ok(0)], ['Drie feiten met elk een bron', ok(1) && ok(2) && ok(3)], ['Minstens twee verschillende bronnen', twee()], ['Tekst van vier zinnen over wat het land wil', ok(4)], ['Kop geschreven', ok(5)], ['Namen ingevuld', !!v('naam1')]];
     return S.foto ? l.concat([['Foto met bijschrift, website en link', !!(v('bij') && v('site') && v('link'))]]) : l;
   }
 
@@ -35,13 +37,17 @@
   function zoek(q) {
     return '<div class="zoek">' + [['NOS', 'nos.nl'], ['NU.nl', 'nu.nl']].map(function (s) { return '<a target="_blank" rel="noopener" href="https://www.google.com/search?q=' + encodeURIComponent('site:' + s[1] + ' ' + q) + '">Zoek bij ' + s[0] + '</a>'; }).join('') + '</div>';
   }
+  function lees_reader(l) { return '<div class="zoek"><a target="_blank" rel="noopener" href="/wereldorde-reader#kaart' + l.kaart + '">Open de reader bij ' + (l.kaart === 14 ? 'Europa' : l.hoe) + '</a></div>'; }
+  function waarom(x) { return '<p class="waarom"><b>Waarom doe je dit?</b> ' + x + '</p>'; }
+  function vb(kop, x) { return '<div class="goedfout"><h3>' + kop + '</h3>' + x + '</div>'; }
+  var KOPIE = 'Blijf nog even bij het bericht. Klik bovenin op het adres van de site. Kopieer het met <b>Ctrl en C</b>. Op een Mac is dat <b>Cmd en C</b>.';
   function veld(id, naam, max, rijen, hulp, voorbeeld) {
     var a = ' id="' + id + '" data-v maxlength="' + max + '" placeholder="' + esc(voorbeeld) + '"';
     return '<div class="veld"><label for="' + id + '">' + naam + '<span id="n_' + id + '">' + (S[id] || '').length + ' van ' + max + ' tekens</span></label>' +
       (rijen ? '<textarea rows="' + rijen + '"' + a + '>' + esc(S[id]) + '</textarea>' : '<input' + a + ' value="' + esc(S[id]) + '">') + (hulp ? '<small>' + hulp + '</small>' : '') + '</div>';
   }
   function feitveld(i, bronvb) {
-    return veld('f' + i, 'Feit ' + i, 160, 3, 'Eén zin, in je eigen woorden.', '') + '<p class="tip" id="tf' + i + '"></p>' + veld('b' + i, 'Bron van feit ' + i, 300, 0, bronvb, '') + '<p class="tip" id="tb' + i + '"></p>';
+    return veld('f' + i, 'Feit ' + i, 160, 3, 'Typ hier één zin, in je eigen woorden.', '') + '<p class="tip" id="tf' + i + '"></p>' + veld('b' + i, 'Bron van feit ' + i, 300, 0, bronvb, '') + '<p class="tip" id="tb' + i + '"></p>';
   }
 
   function link(w, leeg) { w = (w || '').trim(); return /^https?:\/\//i.test(w) ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">' + esc(w) + '</a>' : w ? esc(w) : '<span class="leeg">' + leeg + '</span>'; }
@@ -56,44 +62,73 @@
 
   function opening() {
     app.innerHTML = '<p class="rubriek">Opdracht les 2 | 23 minuten | tweetallen</p><h1>Maak een pagina voor het naslagwerk</h1>' +
-      '<p class="intro">Een naslagwerk is een boek of site waarin je dingen opzoekt. Jullie maken één pagina over een land met veel macht. Iemand die niets weet, snapt het land na het lezen.</p>' +
-      '<h2>Dit heb je aan het eind</h2><div class="drie"><div><b>Drie feiten</b><span>Elk feit heeft een bron. Zo kan iedereen het controleren.</span></div><div><b>Eén korte tekst</b><span>Wat wil dit land nu en wat doet het daarvoor?</span></div><div><b>Eén pdf</b><span>Die zet je in Teams, in de map Naslagwerk.</span></div></div>' +
-      '<h2>Zo werkt het</h2><p>Je doet zeven kleine stappen. Bij elke stap lees je wat je moet doen. Pak ook de reader erbij. Die staat in Classwork.</p>' + window.WO_LAPTOP() + naamveld() +
+      '<p class="intro">Een naslagwerk is een boek of site waarin je dingen opzoekt, zoals Wikipedia. Met de hele klas maken we een naslagwerk over de machtigste spelers van de wereld. Jullie maken samen één pagina over één land.</p>' +
+      waarom('Je hoort elke dag nieuws over de VS, Rusland, China en de EU. Dat nieuws snap je beter als je weet wat zo’n land wil. Je oefent ook iets wat je als mediamaker vaak doet: een feit zoeken en laten zien waar het vandaan komt.') +
+      '<h2>Dit staat straks op jullie pagina</h2><div class="drie"><div><b>1. Drie feiten</b><span>Eén over wie de macht heeft, één over de economie en één uit het nieuws. Bij elk feit staat de bron: de plek waar je het hebt gelezen.</span></div><div><b>2. Een tekst van vier zinnen</b><span>Daarin leg je uit wat het land wil en wat het daarvoor doet.</span></div><div><b>3. Een kop</b><span>Een zin van hooguit tien woorden die nieuwsgierig maakt.</span></div></div>' +
+      '<details class="voorbeeld"><summary>Bekijk een voorbeeld: een pagina over Japan</summary><div class="blad"><p class="rubriek">Naslagwerk | Japan</p><h2>Japan heeft een keizer, maar die is niet de baas</h2>' +
+      [[VB[1], 'reader, bladzijde ...'], [VB[2], 'link naar het nieuwsbericht'], [VB[3], 'link naar het nieuwsbericht']].map(function (x, i) { return '<div class="kader"><b>Feit ' + (i + 1) + '</b><br>' + x[0] + '<br><small>Bron: ' + x[1] + '</small></div>'; }).join('') + '<h3>Wat wil Japan nu?</h3><p>' + VB.tekst.join(' ') + '</p></div></details>' +
+      '<h2>Zo werkt het</h2>' + ol(['Vul hieronder jullie namen in.', 'Klik op <b>Start met stap 1</b>.', 'Doe de zeven stappen. Links lees je wat je moet doen. Rechts vul je het in.', 'Aan het eind bewaar je de pagina als pdf en zet je hem in Teams.']) + window.WO_LAPTOP() + naamveld() +
       '<div class="voet links"><button class="hoofd" data-stap="0"' + (v('naam1') ? '' : ' disabled') + '>' + (land() ? 'Ga verder' : 'Start met stap 1') + '</button></div>';
   }
 
+  /* Het voorbeeld gaat overal over Japan, want dat land kun je niet kiezen */
+  var VB = {
+    1: 'Japan heeft een keizer, maar de premier leidt de regering.',
+    2: 'Het Japanse bedrijf Toyota verkocht in 2024 ongeveer 10,8 miljoen auto’s.',
+    3: 'Op 21 oktober 2025 koos het parlement in Tokio Sanae Takaichi als eerste vrouwelijke premier van Japan.',
+    tekst: ['Japan wil veilig zijn.', 'Dat is belangrijk voor het land, omdat China en Noord-Korea dichtbij liggen.', 'Daarom werkt Japan nauw samen met de VS.', 'Dat zie je bijvoorbeeld aan de Amerikaanse militaire bases in Japan.']
+  };
   var DOE = [
     function () {
-      return ['Kies een land', '<p>Overleg met elkaar. Over welk land willen jullie meer weten? Andere tweetallen mogen hetzelfde land kiezen.</p>',
+      return ['Kies een land', waarom('Deze vier hebben veel invloed in de wereld. Jullie pagina gaat over één van de vier.') +
+        ol(['Bekijk samen de vier knoppen hiernaast.', 'Vraag elkaar: van welk land weten we nog weinig? Of: welk land is nu veel in het nieuws?', 'Klik op het land dat jullie kiezen. De knop krijgt dan een andere kleur.', 'Klik onderaan op <b>Volgende stap</b>.']) +
+        '<p>Een ander tweetal mag hetzelfde land kiezen. De Europese Unie is geen land, maar een groep van 27 landen. Je mag haar wel kiezen.</p>',
         '<div class="landen">' + Object.keys(LAND).map(function (k) { return '<button data-land="' + k + '" aria-pressed="' + (S.land === k) + '"><b>' + LAND[k].n + '</b><span>' + LAND[k].kort + '</span></button>'; }).join('') + '</div>'];
     },
     function (l) {
-      return ['Feit 1: wie is de baas?', ol(['Open de reader op <b>bladzijde ' + l.blz + '</b>.', 'Zoek ' + l.hoe + '. Lees <b>Op papier</b> en <b>In de praktijk</b>.', 'Kies één ding dat je kunt controleren. Bijvoorbeeld wie er beslist.', 'Doe de reader dicht. Schrijf het op in je eigen woorden.', 'Schrijf bij de bron: reader, bladzijde ' + l.blz + '.']) +
-        '<div class="goedfout"><h3>Wat is een feit?</h3><p><b>Geen feit:</b> Japan is een mooi en sterk land. Dat is een mening.</p><p><b>Wel een feit:</b> Japan heeft een keizer en een premier. Dat kun je opzoeken.</p></div>', feitveld(1, 'Schrijf: reader, bladzijde ' + l.blz)];
+      return ['Feit 1: wie heeft de macht in ' + l.hoe + '?', waarom('Als je weet wie er beslist, snap je beter wie de plannen van ' + l.hoe + ' maakt.') +
+        ol(['Klik op de knop hieronder. De reader opent in een nieuw tabblad.' + lees_reader(l), 'Lees twee stukjes: <b>Op papier</b> en <b>In de praktijk</b>. Op papier is hoe het officieel werkt. In de praktijk is hoe het echt gaat.', 'Zoek in die stukjes één feit over wie de macht heeft. Een feit is iets wat je kunt controleren.', 'Kom terug naar deze pagina. Typ het feit in het vak <b>Feit 1</b>. Schrijf de zin niet over, maar gebruik je eigen woorden.', 'Typ in het vak <b>Bron van feit 1</b>: reader, bladzijde ' + l.blz + '.']) +
+        vb('Voorbeeld over Japan', '<p><b>Goed:</b> ' + VB[1] + ' Dit is een feit, want je kunt het opzoeken.</p><p><b>Niet goed:</b> Japan is een mooi en sterk land. Dit is een mening, want niet iedereen vindt dat.</p>'), feitveld(1, 'Typ hier: reader, bladzijde ' + l.blz)];
     },
     function (l) {
-      return ['Feit 2: waar is het land sterk in?', ol(['Klik op een knop. Je zoekt dan alleen op die nieuwssite.', 'Kies een bericht over geld, handel of techniek.', 'Kijk <b>wie</b> het schreef en <b>wanneer</b>. Is het ouder dan twee jaar? Zoek dan verder.', 'Zoek in het bericht een getal, een datum of een gebeurtenis.', 'Schrijf het op in je eigen woorden.', 'Kopieer de link van het bericht en plak hem bij de bron.']) + zoek(l.z2) +
-        '<p>Niets gevonden? Kijk in de reader op bladzijde ' + l.blz + ' bij <b>Economie</b>. Zoek daarna met een woord dat je daar leest.</p>', feitveld(2, 'Plak de link van het bericht.')];
+      return ['Feit 2: de economie van ' + l.hoe, waarom('Een land met veel geld heeft vaak ook veel macht. Daarom zoek je een feit over hoe ' + l.hoe + ' geld verdient of uitgeeft.') +
+        ol(['Klik op een van de twee knoppen hieronder. Google opent in een nieuw tabblad. Je ziet dan alleen berichten van die nieuwssite.' + zoek(l.z2), 'Kies een bericht over de economie van ' + l.hoe + '. Denk aan ' + l.geld + '.', 'Kijk naar de datum boven het bericht. Is het ouder dan twee jaar? Kies dan een ander bericht.', 'Lees het bericht en zoek er één feit in. Dat kan een getal zijn (hoeveel?), een datum (wanneer?) of een gebeurtenis (wat gebeurde er?).', KOPIE, 'Kom terug naar deze pagina. Plak de link in het vak <b>Bron van feit 2</b>. Dat doe je met <b>Ctrl en V</b> of <b>Cmd en V</b>.', 'Typ het feit in het vak <b>Feit 2</b>. Noem in je zin over wie of wat het gaat.']) +
+        vb('Voorbeeld over Japan', '<p><b>Goed:</b> ' + VB[2] + ' Je leest wie, wat, hoeveel en wanneer.</p><p><b>Te vaag:</b> Japan verkoopt veel auto’s. Hoeveel is veel? En wanneer was dat?</p>') +
+        vb('Lukt het zoeken niet?', '<p>Lees in de reader bij ' + (l.kaart === 14 ? 'Europa' : l.hoe) + ' het stukje <b>Economie</b>. Typ een woord uit dat stukje erbij in Google en zoek opnieuw.</p>'), feitveld(2, 'Plak hier de link van het nieuwsbericht.')];
     },
     function (l) {
-      return ['Feit 3: wat is er nieuw?', ol(['Zoek een bericht van de laatste maanden over ' + l.hoe + '.', 'Lees de kop en de eerste drie zinnen. Snap je het? Gebruik dit bericht dan.', 'Vraag jezelf: wat is er gebeurd, waar en wanneer?', 'Schrijf dat op in één zin. Zegt iemand iets? Schrijf dan: volgens ...', 'Plak de link bij de bron.']) + zoek(l.z3) +
-        '<div class="goedfout"><h3>Controleer samen</h3><p>Eén van jullie leest het feit voor. De ander zoekt het terug in de bron. Klopt het precies?</p></div>', feitveld(3, 'Plak de link van het bericht.')];
+      return ['Feit 3: nieuws over ' + l.hoe, waarom('Een naslagwerk moet kloppen met vandaag. Daarom zoek je iets wat pas is gebeurd.') +
+        ol(['Klik op een van de twee knoppen hieronder. Je ziet weer alleen berichten van die nieuwssite.' + zoek(l.z3), 'Kies een bericht over ' + l.hoe + ' dat niet ouder is dan drie maanden. De datum staat boven het bericht.', 'Lees de kop en de eerste drie zinnen. Snap je het niet? Kies dan een ander bericht.', 'Zoek in het bericht het antwoord op drie vragen: wat is er gebeurd, waar was dat en wanneer?', 'Kopieer de link van het bericht, net als bij feit 2. Plak hem in het vak <b>Bron van feit 3</b>.', 'Typ in het vak <b>Feit 3</b> één zin met de drie antwoorden erin.', 'Controleer het samen. Eén van jullie leest de zin voor. De ander zoekt het terug in het bericht. Klopt het precies?']) +
+        vb('Voorbeeld over Japan', '<p>' + VB[3] + '</p><p><b>Wat:</b> een nieuwe premier. <b>Waar:</b> in Tokio. <b>Wanneer:</b> 21 oktober 2025.</p><p>Dit voorbeeld is ouder. Jullie feit moet van de laatste drie maanden zijn.</p>') +
+        vb('Zegt iemand iets in het bericht?', '<p>Dan weet je nog niet of het waar is. Zet daarom de naam erbij. Begin je zin met: volgens president ... of volgens het leger van ...</p>'), feitveld(3, 'Plak hier de link van het nieuwsbericht.')];
     },
     function (l) {
-      return ['Schrijf: wat wil ' + l.hoe + ' nu?', ol(['Lees in de reader op bladzijde ' + l.blz + ' de regels <b>Politiek</b>, <b>Economie</b> en <b>Macht</b>.', 'Kies wat jullie het belangrijkst vinden.', 'Schrijf drie tot vijf zinnen. Gebruik de zinnen hieronder als begin.', 'Lees je tekst hardop voor. Snapt iemand die niets weet het ook?']) +
-        '<div class="goedfout"><h3>Zo kun je beginnen</h3><p>1. ' + l.hoe.charAt(0).toUpperCase() + l.hoe.slice(1) + ' wil ...</p><p>2. Dat is belangrijk voor het land, omdat ...</p><p>3. Daarom doet het land ...</p><p>4. Dat zie je bijvoorbeeld aan ...</p></div>', veld('tekst', 'Jullie tekst', 500, 9, 'Gebruik je eigen woorden. Je mag een van je feiten gebruiken.', '')];
+      return ['Schrijf op wat ' + l.hoe + ' wil', waarom('Drie losse feiten zijn nog geen verhaal. In deze tekst leg je uit wat ' + l.hoe + ' wil en wat het daarvoor doet.') +
+        ol(['Klik op de knop hieronder. Lees de stukjes <b>Politiek</b>, <b>Economie</b> en <b>Macht</b>.' + lees_reader(l), 'Kies samen één ding dat ' + l.hoe + ' wil. Kies wat jullie het belangrijkst vinden.', 'Typ hiernaast vier zinnen. Begin elke zin met de woorden uit het blok hieronder.', 'Lees de tekst hardop voor. Snapt iemand die niets van ' + l.hoe + ' weet het ook? Maak moeilijke zinnen korter.']) +
+        vb('Zo begin je elke zin', '<p>1. ' + l.hoe.charAt(0).toUpperCase() + l.hoe.slice(1) + ' wil ...</p><p>2. Dat is belangrijk voor ' + l.hoe + ', omdat ...</p><p>3. Daarom ...</p><p>4. Dat zie je bijvoorbeeld aan ... (hier mag je een van je drie feiten gebruiken)</p>') +
+        vb('Voorbeeld over Japan', '<p>' + VB.tekst.join(' ') + '</p>'), veld('tekst', 'Wat wil ' + l.hoe + '?', 500, 9, 'Typ hier vier zinnen, in je eigen woorden.', '')];
+    },
+    function (l) {
+      return ['Bedenk een kop voor jullie pagina', waarom('De kop is het eerste wat iemand leest. Een goede kop zorgt dat iemand verder wil lezen.') +
+        ol(['Lees jullie drie feiten en de tekst nog een keer. Klik daarvoor bovenaan op een stap.', 'Kies samen wat het belangrijkst of het verrassendst is.', 'Typ daar een kop over van hooguit tien woorden. Zet de naam van ' + (l.kaart === 14 ? 'de Europese Unie' : 'het land') + ' erin. Een vraag mag ook.', 'Controleer: staat wat in de kop staat ook echt op jullie pagina?']) +
+        vb('Voorbeeld over Japan', '<p><b>Goed:</b> Japan heeft een keizer, maar die is niet de baas</p><p><b>Te saai:</b> Informatie over Japan</p>'), veld('kop', 'Jullie kop', 70, 0, 'Typ hier je kop, hooguit tien woorden.', '')];
     },
     function () {
-      return ['Bedenk een kop', ol(['Lees je drie feiten en je tekst nog een keer.', 'Wat is het belangrijkste of het verrassendste?', 'Schrijf een kop van hooguit tien woorden. Een vraag mag ook.']) +
-        '<div class="goedfout"><h3>Voorbeeld</h3><p><b>Saai:</b> Informatie over Japan</p><p><b>Beter:</b> Japan heeft een keizer, maar die is niet de baas</p></div>', veld('kop', 'Jullie kop', 70, 0, '', '')];
-    },
-    function () {
-      return ['Controleer en lever in', ol(['Lees je pagina hieronder rustig door. Haal fouten eruit. Klik bovenaan op een stap om iets te veranderen.', 'Staan alle vinkjes aan? Klik op <b>Bewaar als pdf</b>.', 'Kies bij Bestemming voor <b>Opslaan als pdf</b>.', 'Zet de pdf in Teams: map Nieuwe wereldorde - P2 - blok 2, dan Naslagwerk.']) + '<ul class="check" id="check"></ul>',
-        naamveld() + '<h3>Snel klaar? Voeg een foto toe</h3><p>Dit is extra. Gebruik een foto met een vrije licentie. Geen herkenbare privépersonen en geen schokkend beeld.</p><div class="veld"><label for="bestand">Foto</label><input type="file" id="bestand" accept="image/*"></div>' +
-        (S.foto ? veld('bij', 'Bijschrift bij de foto', 80, 0, '', '') + veld('site', 'Website van de foto', 60, 0, '', '') + veld('link', 'Link naar de foto', 300, 0, '', '') + '<button data-fotoweg>Haal de foto weg</button>' : '')];
+      return ['Controleer de pagina en lever hem in', waarom('Andere mensen gaan jullie pagina lezen. Haal de fouten er dus eerst uit.') +
+        ol(['Lees jullie pagina. Die staat onder dit blok.', 'Zie je een fout? Klik bovenaan op de stap waar de fout staat. Verbeter hem en kom terug naar stap 7.', 'Kijk naar het lijstje hieronder. Staat overal een vinkje? Dan is de pagina compleet.', 'Klik onderaan op <b>Bewaar als pdf</b>. Er opent een printvenster.', 'Kies in dat venster bij Bestemming voor <b>Opslaan als pdf</b>. Klik daarna op <b>Opslaan</b>.', 'Ga naar Teams. Open de map <b>Nieuwe wereldorde - P2 - blok 2</b> en daarin de map <b>Naslagwerk</b>. Zet jullie pdf erin. Eén pdf per tweetal is genoeg.']) + '<ul class="check" id="check"></ul>',
+        naamveld() + '<h3>Snel klaar? Voeg een foto toe</h3><p>Dit is extra en hoeft niet.</p>' + ol(['Zoek een foto die je gratis mag gebruiken, bijvoorbeeld op Wikimedia Commons of Unsplash.', 'Kies geen foto met gewone mensen die je kunt herkennen en geen foto die iemand kan laten schrikken.', 'Download de foto en kies hem hieronder.', 'Vul daarna in wat er op de foto staat, van welke site hij komt en wat de link is.']) + '<div class="veld"><label for="bestand">Foto</label><input type="file" id="bestand" accept="image/*"></div>' +
+        (S.foto ? veld('bij', 'Wat staat er op de foto?', 80, 0, '', '') + veld('site', 'Van welke site komt de foto?', 60, 0, '', '') + veld('link', 'Link naar de foto', 300, 0, '', '') + '<button data-fotoweg>Haal de foto weg</button>' : '')];
     }
   ];
 
+  function mist() {
+    var l = [];
+    if (stap === 0 && !land()) l.push('kies een land');
+    if (stap >= 1 && stap <= 3) { if (v('f' + stap).length < 15) l.push('typ feit ' + stap); if (v('b' + stap).length < 4 || geenBron(v('b' + stap))) l.push('vul de bron van feit ' + stap + ' in'); }
+    if (stap === 4 && !ok(4)) l.push(zinnen() ? 'typ nog ' + (4 - zinnen()) + (zinnen() === 3 ? ' zin' : ' zinnen') : 'typ vier zinnen');
+    if (stap === 5 && !ok(5)) l.push('typ een kop');
+    return l;
+  }
   function teken() {
     titel();
     if (stap < 0) return opening();
@@ -102,7 +137,7 @@
     app.innerHTML = '<h1>Naslagwerk' + (land() ? ': ' + land().n : '') + '</h1><ol class="balkje">' + STAPPEN.map(function (n, i) { return '<li><button data-stap="' + i + '"' + (i === stap ? ' aria-current="step"' : '') + (i && !land() ? ' disabled' : '') + ' class="' + (ok(i) ? 'ok' : '') + '">' + (i + 1) + '. ' + n + '</button></li>'; }).join('') + '</ol>' +
       '<div class="stap"><div class="doe"><p class="rubriek">Stap ' + (stap + 1) + ' van 7 | ongeveer ' + MIN[stap] + (MIN[stap] === 1 ? ' minuut' : ' minuten') + '</p><h2>' + d[0] + '</h2>' + d[1] + '</div><div>' + d[2] + '</div></div>' +
       (laatste ? '<div class="blad" id="blad"></div>' : '') +
-      '<div class="voet">' + (stap ? '<button data-stap="' + (stap - 1) + '">Vorige stap</button>' : '<button data-stap="-1">Terug naar het begin</button>') + (laatste ? '<button data-wis>Opnieuw beginnen</button><button class="hoofd" id="pdf">Bewaar als pdf</button>' : '<button class="hoofd" id="verder" data-stap="' + (stap + 1) + '">Volgende stap</button>') + '</div>';
+      (laatste ? '' : '<p class="nog" id="nog" aria-live="polite"></p>') + '<div class="voet">' + (stap ? '<button data-stap="' + (stap - 1) + '">Vorige stap</button>' : '<button data-stap="-1">Terug naar het begin</button>') + (laatste ? '<button data-wis>Opnieuw beginnen</button><button class="hoofd" id="pdf">Bewaar als pdf</button>' : '<button class="hoofd" id="verder" data-stap="' + (stap + 1) + '">Volgende stap</button>') + '</div>';
     ververs();
   }
   function titel() { document.title = 'Naslagwerk' + (land() ? ' ' + land().n : '') + (namen() ? ' ' + namen() : ''); }
@@ -113,10 +148,11 @@
     app.querySelectorAll('.balkje button').forEach(function (b, i) { b.className = ok(i) ? 'ok' : ''; });
     if (stap >= 1 && stap <= 3) {
       var f = v('f' + stap), b = v('b' + stap);
-      $('tf' + stap).textContent = /\b(mooi|mooie|lelijk|lelijke|slecht|slechte|beste|stom|geweldig|geweldige|ik vind|wij vinden|misschien)\b/i.test(f) ? 'Let op: dit klinkt als een mening. Kun je het controleren?' : '';
-      $('tb' + stap).textContent = geenBron(b) ? 'Dit is geen bron. Noem de site waar je het hebt gelezen.' : stap === 3 && ok(3) && bronnen().length === 3 && !twee() ? 'Je gebruikt drie keer dezelfde bron. Zoek bij één feit een andere bron.' : '';
+      $('tf' + stap).textContent = /\b(mooi|mooie|lelijk|lelijke|slecht|slechte|beste|stom|geweldig|geweldige|ik vind|wij vinden|misschien)\b/i.test(f) ? 'Let op: dit klinkt als een mening. Schrijf iets op wat je kunt controleren, zoals een getal, een datum of een gebeurtenis.' : '';
+      $('tb' + stap).textContent = geenBron(b) ? 'Google en een chatbot zijn geen bron. Open het nieuwsbericht zelf en plak de link van dat bericht.' : stap === 3 && ok(3) && bronnen().length === 3 && !twee() ? 'Je gebruikt drie keer dezelfde bron. Zoek bij één feit een andere bron.' : '';
     }
     if ($('verder')) $('verder').disabled = !land();
+    if ($('nog')) { var m = mist(); $('nog').className = 'nog' + (m.length ? '' : ' klaar'); $('nog').textContent = m.length ? 'Dit moet je nog doen in deze stap: ' + m.join(' en ') + '.' : 'Deze stap is klaar. Klik op Volgende stap.'; }
     if ($('check')) { var e = eisen(); $('check').innerHTML = e.map(function (r) { return '<li class="' + (r[1] ? 'ok' : '') + '">' + r[0] + '</li>'; }).join(''); $('pdf').disabled = !e.every(function (r) { return r[1]; }); $('blad').innerHTML = blad(); }
   }
 

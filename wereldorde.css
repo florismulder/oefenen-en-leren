@@ -109,3 +109,11 @@ h3{font-size:18px;margin:12px 0 4px}
 .klas{border:2px solid var(--line);border-radius:8px;padding:4px 16px 16px;margin:20px 0}
 @media print{.klas,.klas+h2{display:none!important}}
 .legenda{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:12px 16px;margin:12px 0;border:2px solid var(--line);border-radius:8px;font-size:18px;font-weight:700}.legenda li{display:flex;align-items:center;gap:8px}.legenda .vlak{width:24px;height:24px}
+
+/* naslagwerk: uitleg waarom, voorbeeld en wat er nog mist */
+.waarom{background:#fff;border-left:6px solid var(--mag);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px;max-width:900px}.stappen .zoek{margin:8px 0 4px}.stap .goedfout{background:#fff;border-radius:8px;padding:12px 14px;margin:12px 0 0}.stap .goedfout h3{margin:0 0 6px}
+.voorbeeld{margin:16px 0}.voorbeeld summary{display:inline-block;cursor:pointer;border:2px solid var(--mag);border-radius:8px;padding:10px 16px;font-weight:700;background:#fff}.voorbeeld .blad{margin-top:12px;max-width:900px}
+.nog{text-align:right;margin:18px 0 0;font-weight:700}.nog.klaar{color:#1f7a3a}
+.stap>div:last-child{position:sticky;top:16px}
+@media (max-width:900px){.stap>div:last-child{position:static}}
+@media print{.nog,.waarom,.voorbeeld{display:none!important}}
