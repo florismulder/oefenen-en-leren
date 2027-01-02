@@ -2,6 +2,7 @@
   var p = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
   var VAKKEN = {
     '/reader': 'geschiedenis', '/toetsvraag': 'geschiedenis', '/tijdlijn': 'geschiedenis', '/koude-oorlog/tijdlijn': 'geschiedenis', '/oefenen-koude-oorlog': 'geschiedenis', '/koude-oorlog/oefenen': 'geschiedenis', '/koude-oorlog/toetsvraag': 'geschiedenis', '/koude-oorlog/reader': 'geschiedenis', '/kaart': 'geschiedenis', '/koude-oorlog/kaart': 'geschiedenis',
+    '/wereldorde-reader': 'geschiedenis', '/wereldorde-oefenen': 'geschiedenis',
     '/reader-gemeente': 'politiek', '/gemeente/reader': 'politiek',
     '/oefenen-gemeente': 'politiek', '/gemeente/oefenen': 'politiek',
     '/speurtocht-gemeente': 'politiek', '/gemeente/speurtocht': 'politiek', '/speurtocht-docent': 'politiek', '/gemeente/resultaten': 'politiek',

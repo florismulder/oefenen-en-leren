@@ -1,0 +1,34 @@
+/* Reader De nieuwe wereldorde, aanvulling op reader.css */
+.wo.reader .lestabs { grid-template-columns: repeat(5, 1fr); }
+.wo .chap { scroll-margin-top: 56px; }
+.wo .rcard { scroll-margin-top: 56px; }
+.wo .rcard.wo-hier { box-shadow: 0 0 0 3px var(--accent); }
+.wo .intro h3 { font-size: 18px; }
+.wo .intro h3:first-child { margin-top: 0; }
+.wo .intro > :last-child { margin-bottom: 0; }
+.wo .rcard .sec h4 { color: var(--accent-ink); }
+.wo-tab { overflow-x: auto; margin: 8px 0 14px; }
+.wo-tab table { width: 100%; border-collapse: collapse; }
+.wo-tab th, .wo-tab td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+.wo-tab thead th { color: var(--accent-ink); border-bottom: 2px solid var(--line-strong); }
+.wo-tab tbody th { min-width: 84px; font-weight: 700; }
+.wo-balken { display: grid; gap: 8px; margin: 10px 0 14px; }
+.wo-balken div { display: grid; grid-template-columns: 90px 1fr 74px; gap: 12px; align-items: center; }
+.wo-balken i { height: 16px; background: var(--soft); }
+.wo-balken u { display: block; height: 100%; background: var(--accent); }
+.wo-bron { font-size: 15px; }
+.wo-bron a, .wo .intro p a { color: var(--accent-ink); }
+.wo-zoek { margin: 0 0 16px; }
+.wo-zoek label { display: block; font-weight: 700; margin: 0 0 4px; }
+.wo-zoek input { width: 100%; box-sizing: border-box; font: inherit; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; color: var(--ink); }
+.wo-zoek ul { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--card); overflow: hidden; }
+.wo-zoek li + li { border-top: 1px solid var(--line); }
+.wo-zoek li a { display: block; padding: 10px 14px; color: var(--ink); text-decoration: none; }
+.wo-zoek li a:hover, .wo-zoek li a:focus-visible { background: var(--accent-soft); }
+.wo-zoek li small, .wo-zoek li b, .wo-zoek li span { display: block; }
+.wo-zoek li small, .wo-zoek li span { color: var(--muted); font-size: 14px; }
+@media (max-width: 640px) {
+  .wo.reader .lestabs { grid-template-columns: repeat(2, 1fr); }
+  .wo-tab td, .wo-tab th { padding-right: 8px; font-size: 15px; }
+}
+@media print { .wo-zoek { display: none !important; } .rcard .rbody { display: block; } }

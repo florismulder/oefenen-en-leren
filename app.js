@@ -13,6 +13,8 @@ const RONDES = [
   { t: 'Finale: alle stof door elkaar', s: 'Met formatie en coalitie. 20 seconden per vraag en dubbele punten.' }
 ];
 const GAMES = [
+  { id: 'wo-reader', onderwerp: 'De nieuwe wereldorde', href: 'wereldorde-reader', icon: 'LEZEN', titel: 'Reader De nieuwe wereldorde', vak: 'Geschiedenis', tekst: 'Lees de stof van les 1 tot en met 4. Je kunt zoeken en de pdf downloaden. Open voor iedereen.' },
+  { id: 'wo-oefenen', onderwerp: 'De nieuwe wereldorde', href: 'wereldorde-oefenen', icon: 'OEFENEN', titel: 'Oefenvragen De nieuwe wereldorde', vak: 'Geschiedenis', tekst: '140 meerkeuzevragen, 20 open vragen en een oefentoets, met uitleg. Open voor iedereen.' },
   { id: 'techniek-premiere', soort: 'les', href: 'elearning?s=648bf75fde', icon: 'LEREN', titel: 'Premiere', vak: 'Techniek MR3', tekst: 'E-learning, twee lessen. Snel monteren en klaar voor social.' },
   { id: 'techniek-photoshop', soort: 'les', href: 'elearning?s=5dc29bac7c', icon: 'LEREN', titel: 'Photoshop', vak: 'Techniek MR3', tekst: 'E-learning, een les. Je foto klaar voor social.' },
   { id: 'techniek-audition', soort: 'les', href: 'elearning?s=0d17b1acfa', icon: 'LEREN', titel: 'Audition', vak: 'Techniek MR3', tekst: 'E-learning, een les. Maak je stem helder.' },
@@ -73,9 +75,9 @@ function logout() {
 
 /* ---------- Menu ---------- */
 /* Volgorde van de onderwerpen in het archief */
-const ONDERWERPEN = ['Tweede Wereldoorlog', 'Koude Oorlog', 'Kamer en Kabinet', 'Gemeente'];
+const ONDERWERPEN = ['Tweede Wereldoorlog', 'Koude Oorlog', 'De nieuwe wereldorde', 'Kamer en Kabinet', 'Gemeente'];
 const VAKKEN = {
-  geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'Koude Oorlog en Tweede Wereldoorlog', soon: [{ soort: 'les', icon: 'SERIE', titel: 'De Nieuwe Wereldorde', tekst: 'Binnenkort.' }] },
+  geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'De nieuwe wereldorde, Koude Oorlog en Tweede Wereldoorlog', soon: [{ soort: 'les', icon: 'SERIE', titel: 'Opdrachten De nieuwe wereldorde', tekst: 'Binnenkort.' }] },
   politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [{ soort: 'les', icon: 'LES 1', titel: 'EU - les 1 - historische voice over', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 2', titel: 'EU - les 2 - verslaggever in Brussel', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 3', titel: 'EU - Les 3 - In jouw leven', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 4', titel: 'EU - les 4 - finale opdracht', tekst: 'Komt later.' }] },
   fotografie: { naam: 'Fotografie', icon: '03', tekst: 'KD Fotografie Basis', soon: [] },
   techniek: { naam: 'Techniek MR3', icon: '04', tekst: 'Premiere, Photoshop en Audition', soon: [] }
