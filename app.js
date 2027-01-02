@@ -15,6 +15,7 @@ const RONDES = [
 const GAMES = [
   { id: 'wo-reader', onderwerp: 'De nieuwe wereldorde', href: 'wereldorde-reader', icon: 'LEZEN', titel: 'Reader De nieuwe wereldorde', vak: 'Geschiedenis', tekst: 'Lees de stof van les 1 tot en met 4. Je kunt zoeken en de pdf downloaden. Open voor iedereen.' },
   { id: 'wo-oefenen', onderwerp: 'De nieuwe wereldorde', href: 'wereldorde-oefenen', icon: 'OEFENEN', titel: 'Oefenvragen De nieuwe wereldorde', vak: 'Geschiedenis', tekst: '140 meerkeuzevragen, 20 open vragen en een oefentoets, met uitleg. Open voor iedereen.' },
+  { id: 'wo-kaart', onderwerp: 'De nieuwe wereldorde', vanaf: '2027-01-06', soort: 'les', href: 'wereldorde-kaart', icon: 'KAART', titel: 'Kleur de wereld', vak: 'Geschiedenis', tekst: 'Nieuwe wereldorde, les 1. Laat op twee kaarten zien hoe de wereld sinds 1991 veranderde. Maak deze opdracht op een laptop, in Chrome of Edge.' },
   { id: 'techniek-premiere', soort: 'les', href: 'elearning?s=648bf75fde', icon: 'LEREN', titel: 'Premiere', vak: 'Techniek MR3', tekst: 'E-learning, twee lessen. Snel monteren en klaar voor social.' },
   { id: 'techniek-photoshop', soort: 'les', href: 'elearning?s=5dc29bac7c', icon: 'LEREN', titel: 'Photoshop', vak: 'Techniek MR3', tekst: 'E-learning, een les. Je foto klaar voor social.' },
   { id: 'techniek-audition', soort: 'les', href: 'elearning?s=0d17b1acfa', icon: 'LEREN', titel: 'Audition', vak: 'Techniek MR3', tekst: 'E-learning, een les. Maak je stem helder.' },
@@ -77,7 +78,7 @@ function logout() {
 /* Volgorde van de onderwerpen in het archief */
 const ONDERWERPEN = ['Tweede Wereldoorlog', 'Koude Oorlog', 'De nieuwe wereldorde', 'Kamer en Kabinet', 'Gemeente'];
 const VAKKEN = {
-  geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'De nieuwe wereldorde, Koude Oorlog en Tweede Wereldoorlog', soon: [{ soort: 'les', icon: 'SERIE', titel: 'Opdrachten De nieuwe wereldorde', tekst: 'Binnenkort.' }] },
+  geschiedenis: { naam: 'Geschiedenis', icon: '01', tekst: 'De nieuwe wereldorde, Koude Oorlog en Tweede Wereldoorlog', soon: [] },
   politiek: { naam: 'Politiek', icon: '02', tekst: 'Gemeente, Kamer en Kabinet', soon: [{ soort: 'les', icon: 'LES 1', titel: 'EU - les 1 - historische voice over', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 2', titel: 'EU - les 2 - verslaggever in Brussel', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 3', titel: 'EU - Les 3 - In jouw leven', tekst: 'Komt later.' }, { soort: 'les', icon: 'LES 4', titel: 'EU - les 4 - finale opdracht', tekst: 'Komt later.' }] },
   fotografie: { naam: 'Fotografie', icon: '03', tekst: 'KD Fotografie Basis', soon: [] },
   techniek: { naam: 'Techniek MR3', icon: '04', tekst: 'Premiere, Photoshop en Audition', soon: [] }
@@ -85,10 +86,15 @@ const VAKKEN = {
 const PORTAAL = [
   { k: 'geschiedenis', nr: '01' },
   { k: 'politiek', nr: '02' },
-  { k: 'fotografie', nr: '03' },
-  { k: 'techniek', nr: '04' }
+  { k: 'techniek', nr: '03' },
+  { k: 'malx', nr: '04', soon: true, naam: 'MALX MR24', tekst: 'Binnenkort.' }
 ];
 let menuVak = null;
+/* Een opdracht met een datum in vanaf is tot die dag een grijze tegel. Op een testadres van Vercel kun je hem wel openen. */
+const TESTSITE = /-git-.*\.vercel\.app$/.test(location.hostname);
+function dagNu() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const nogDicht = g => !!g.vanaf && dagNu() < g.vanaf;
+const dagTekst = v => new Date(v + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 function vakUitAdres() {
   const p = location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
   return p === '/geschiedenis' ? 'geschiedenis' : p === '/politiek' ? 'politiek' : p === '/fotografie' ? 'fotografie' : p === '/techniek' ? 'techniek' : null;
@@ -100,9 +106,9 @@ function viewMenu(kies) {
   if (kies !== undefined) menuVak = kies;
   if (!menuVak) return viewVakken();
   const v = VAKKEN[menuVak];
-  const tile = g => `<button class="game" data-g="${g.id}" type="button">
+  const tile = g => nogDicht(g) && !TESTSITE ? `<div class="game soon" aria-disabled="true"><span class="gi">${g.icon}</span><span class="gt"><b>${esc(g.titel)}</b><span class="gx">Je kunt deze opdracht openen vanaf ${dagTekst(g.vanaf)}.</span></span></div>` : `<button class="game" data-g="${g.id}" type="button">
     <span class="gi" aria-hidden="true">${g.icon}</span>
-    <span class="gt"><b>${esc(g.titel)}</b>${!g.href && store.get(tokKey(g.id)) ? '<span class="gv">verder spelen</span>' : ''}<span class="gx">${esc(g.tekst)}</span></span></button>`;
+    <span class="gt"><b>${esc(g.titel)}</b>${!g.href && store.get(tokKey(g.id)) ? '<span class="gv">verder spelen</span>' : ''}${nogDicht(g) ? `<span class="gv">test: voor studenten open vanaf ${dagTekst(g.vanaf)}</span>` : ''}<span class="gx">${esc(g.tekst)}</span></span></button>`;
   const eigen = GAMES.filter(g => g.vak === v.naam);
   const actief = eigen.filter(g => !g.archief).map(tile).join('');
   const oud = eigen.filter(g => g.archief);
