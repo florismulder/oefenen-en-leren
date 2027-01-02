@@ -24,8 +24,27 @@ try { pw = sessionStorage.getItem('woii_docent'); } catch (e) {}
 let model = null;
 let melding = '';
 let pVragen = [{ vraag: '', opties: ['', '', '', ''] }];
+/* Peiling klaarzetten via een link: #v=<base64url van [[vraag, [antwoorden]], ...]>. Er start niets vanzelf, de docent logt in en klikt op Start. */
+function vragenUitLink() {
+  const m = /^#v=([\w-]+)$/.exec(location.hash);
+  if (!m) return null;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const bytes = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const l = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(l) || !l.length) return null;
+    return l.slice(0, 10).map(x => {
+      const o = Array.isArray(x[1]) ? x[1] : [];
+      return { vraag: String(x[0] || '').slice(0, 300), opties: [0, 1, 2, 3].map(i => String(o[i] || '').slice(0, 120)) };
+    });
+  } catch (e) { return null; }
+}
 const SOORTEN = { quiz: 'Quiz', peiling: 'Peiling', woordwolk: 'Woordwolk' };
 const activiteit = SOORTEN[document.body.dataset.soort] ? document.body.dataset.soort : 'quiz';
+if (activiteit === 'peiling') {
+  const l = vragenUitLink();
+  if (l) { pVragen = l; melding = l.length === 1 ? 'Er staat 1 vraag klaar. Kijk hem na en start de peiling.' : `Er staan ${l.length} vragen klaar. Kijk ze na en start de peiling.`; }
+}
 const TITEL = { quiz: 'Live quiz', woordwolk: 'Woordwolk', peiling: 'Peiling' };
 const SUB = { quiz: 'Start een quiz met een vragenset', woordwolk: 'Start een woordwolk met één vraag', peiling: 'Start een peiling met één of meer vragen' };
 
@@ -96,7 +115,7 @@ function viewHome(sets, spellen) {
     ${activiteit === 'peiling' ? `<form class="card" id="pf"><div id="pqs"></div>
       <div class="kqd-acties"><button class="btn ghost" type="button" id="pplus">Nog een vraag toevoegen</button></div>
       <button class="btn" type="submit">Start de peiling</button><p class="msg" id="smsg" role="alert"></p>
-      <p class="small-note">Je kunt tot 10 vragen toevoegen. Met spatie op het digibord ga je naar de volgende vraag. De telefoons gaan vanzelf mee. Er is geen goed antwoord. Studenten stemmen anoniem en maar één keer per vraag. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
+      <p class="small-note">Je kunt tot 10 vragen toevoegen. Met spatie op het digibord ga je naar de volgende vraag. De telefoons gaan vanzelf mee. Er is geen goed antwoord. Iedereen stemt anoniem en maar één keer per vraag. Alles verdwijnt na 24 uur vanzelf.</p></form>` : ''}
     ${spellen.length ? `<h2>${TITEL[activiteit]} van de laatste 24 uur</h2><div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Soort</th><th>Pincode</th><th>Spelers</th><th>Status</th><th></th></tr></thead><tbody>${sp}</tbody></table></div>` : ''}
     ${activiteit === 'quiz' ? `    <h2>Mijn vragensets</h2>
     ${sets.length ? `<div class="table-scroll"><table class="docent"><thead><tr><th>Naam</th><th>Thema</th><th>Vragen</th><th></th></tr></thead><tbody>${rijen}</tbody></table></div>` : '<p>Nog geen vragensets.</p>'}

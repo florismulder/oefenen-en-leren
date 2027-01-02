@@ -4,7 +4,15 @@ let lvPrevBalk = {};
 let lvPrevPos = {};
 let lvCtx = null;
 
-function lvUrl(g) { return location.host + '/' + g.soort; }
+const LV_SITE = 'oefenenisleuk.nl';
+function lvUrl(g) { return LV_SITE + '/' + g.soort; }
+/* QR-code naar de activiteit. De pincode vullen studenten zelf in. */
+function lvQr(g) {
+  const qr = qrcode(0, 'M');
+  qr.addData('https://' + lvUrl(g));
+  qr.make();
+  return `<div class="lv-qr" role="img" aria-label="QR-code naar de ${g.soort === 'peiling' ? 'peiling' : 'woordwolk'}">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>`;
+}
 function lvQ(t) {
   const n = String(t || '').length;
   const fs = n <= 70 ? 76 : n <= 120 ? 62 : n <= 200 ? 50 : 42;
@@ -81,13 +89,14 @@ function lvLobby() {
   const naam = peil ? 'Peiling' : 'Woordwolk';
   lvStage(`${lvKop(naam, '', true)}
     <div class="lv-body lv-lobby">
-      <div class="lv-pinkaart">
-        <div class="lv-pint">${peil ? 'Stem' : 'Typ je woord'} op je telefoon. Ga naar ${esc(lvUrl(g))} en vul deze pincode in.</div>
+      <div class="lv-pinkaart lv-metqr">
+        ${lvQr(g)}
+        <div class="lv-pint">Scan de QR-code. Of ga naar ${esc(lvUrl(g))} en vul deze pincode in.</div>
         <div class="lv-pin" aria-label="Pincode ${esc(g.pin.split('').join(' '))}">${esc(pinMooi(g.pin))}</div>
         <div class="lv-pins">${peil ? 'Je stem is anoniem. Je hoeft geen bijnaam te kiezen.' : 'Je doet anoniem mee. Je hoeft geen bijnaam te kiezen.'}</div>
       </div>
       <div class="lv-vraagkol">${peil && g.totaal > 1 ? `<div class="lv-q">Peiling met ${g.totaal} vragen</div>` : lvQ(g.vraag_tekst)}
-        <div class="lv-binnen"><span class="lv-n">${n}</span><span>${n === 1 ? 'student is binnen' : 'studenten zijn binnen'}</span></div>
+        <div class="lv-binnen"><span class="lv-n">${n}</span><span>${n === 1 ? 'deelnemer is binnen' : 'deelnemers zijn binnen'}</span></div>
         <span class="msg" id="kmsg" role="alert"></span>
       </div>
     </div>
@@ -141,7 +150,7 @@ function lvPeiling(uit) {
       <div class="lv-spoor"><div class="lv-balk" data-w="${pct[i]}" style="width:${vorig}%"></div></div></div>`;
   }).join('');
   let slot = '';
-  if (uit && leiders.length === 1) slot = `<div class="lv-slot">${pct[leiders[0]]}% van de klas koos “${esc(opts[leiders[0]])}”. Waarom, denk je?</div>`;
+  if (uit && leiders.length === 1) slot = `<div class="lv-slot">${pct[leiders[0]]}% koos “${esc(opts[leiders[0]])}”. Waarom, denk je?</div>`;
   const titel = (uit ? 'Peiling: uitslag' : 'Peiling') + (meer ? `, vraag ${g.idx + 1} van ${g.totaal}` : '');
   let pil;
   if (!uit) pil = lvPil(meer ? 'Spatie: sluit de vraag' : 'Spatie: sluit de peiling', 'toon');

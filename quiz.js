@@ -5,7 +5,7 @@ const AVATARS = Object.values(ANIMALS);
 const LETTERS = ['A', 'B', 'C', 'D'];
 const SOORT = ['peiling', 'woordwolk'].indexOf(document.body.dataset.soort) >= 0 ? document.body.dataset.soort : 'quiz';
 const TOKKEY = SOORT === 'quiz' ? 'kq_tok' : 'kq_tok_' + SOORT;
-const TITEL = { quiz: ['Live quiz', 'Doe mee met je klas'], peiling: ['Peiling', 'Stem anoniem met je klas'], woordwolk: ['Woordwolk', 'Typ een woord voor de klas'] };
+const TITEL = { quiz: ['Live quiz', 'Doe mee met je klas'], peiling: ['Peiling', 'Stem anoniem mee'], woordwolk: ['Woordwolk', 'Typ een woord voor de klas'] };
 const NAAM = { quiz: 'live quiz', peiling: 'peiling', woordwolk: 'woordwolk' };
 const KERR = {
   woord_ongeldig: 'Typ een woord van 1 tot 24 tekens. Gebruik geen < of >.',
@@ -91,6 +91,7 @@ function viewJoin(msg) {
     if (r.error) { $('#msg').textContent = kerr(r.error); return; }
     token = r.token;
     store.set(TOKKEY, token);
+    store.set(TOKKEY + '_pin', pin);
     setThema(r.thema);
     start();
   };
@@ -212,7 +213,7 @@ function viewState() {
 /* ---------- Peiling op de telefoon ---------- */
 function viewPeiling() {
   if (st.status === 'lobby') {
-    render(header() + `<main class="kq-mid"><h1>Je doet mee</h1><p>Wacht tot de docent de peiling opent. Je stem is anoniem.</p></main>`);
+    render(header() + `<main class="kq-mid"><h1>Je doet mee</h1><p>Wacht tot de peiling opent. Je stem is anoniem.</p></main>`);
     return;
   }
   if (st.status === 'vraag') {
@@ -300,4 +301,7 @@ async function kies(i) {
   refresh();
 }
 
+/* Komt iemand via een QR-code met een andere pincode, dan vervalt de oude deelname */
+const urlPin = new URLSearchParams(location.search).get('pin');
+if (token && urlPin && urlPin !== store.get(TOKKEY + '_pin')) { token = null; store.del(TOKKEY); }
 if (token) { start(); } else { viewJoin(); }

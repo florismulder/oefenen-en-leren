@@ -10,7 +10,9 @@ try { goed = JSON.parse(store.get(KEY) || '{}') || {}; } catch (e) { goed = {}; 
 function bewaar() { store.set(KEY, JSON.stringify(goed)); }
 function mix(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const sleutel = q => 'v' + q.id;
-const plek = q => q.p ? 'reader, bladzijde ' + q.p : 'lessen over de EU';
+/* Link naar de kaart in de reader. Zonder kaart: het hoofdstuk op die bladzijde. */
+const KAART = {"De Golfoorlog": 1, "Rusland in crisis": 2, "De NAVO groeit naar het oosten": 3, "11 september": 4, "China wordt groot": 5, "De financiële crisis": 6, "De Krim en MH17": 7, "De handelsoorlog": 8, "Oorlog in Oekraïne": 9, "De VS breekt met een traditie": 10, "De Verenigde Staten": 11, "Rusland": 12, "China": 13, "Europa": 14, "VS: grondstoffen uit Oekraïne": 15, "VS: Venezuela en Cuba": 16, "Rusland: gas als drukmiddel": 17, "China: haven in Sri Lanka": 18, "China: Honduras": 19, "Europa: vissen bij West-Afrika": 20};
+const plek = q => q.p ? `<a href="/wereldorde-reader#${KAART[q.k] ? 'kaart' + KAART[q.k] : 'blz' + q.p}" target="_blank" rel="noopener">reader, bladzijde ${q.p}</a>` : 'lessen over de EU';
 const OKEY = 'wereldorde_oefenen_open';
 let open = {};
 try { open = JSON.parse(store.get(OKEY) || '{}') || {}; } catch (e) { open = {}; }
@@ -35,7 +37,7 @@ function start() {
   <button class="og-toets" id="toets"><b>${toets && !toets.klaar ? 'Ga verder met je oefentoets' : 'Maak de oefentoets'}</b><span>27 meerkeuzevragen en 3 open vragen in 30 minuten. Net als de echte toets.</span></button>
   <h3>Of oefen per onderwerp</h3>
   <div class="og-keuzes">${knop(0, 'Alle 120 vragen door elkaar')}${knop(1, HFD[1])}${knop(2, HFD[2])}${knop(3, HFD[3])}${knop(4, HFD[4])}<button class="og-keuze" id="open"><b>20 open vragen</b>${Object.keys(open).filter(k => open[k].punten !== undefined).length} van ${OPEN.length} zelf nagekeken</button></div>
-  <p class="og-meta">De reader staat in Classwork · <a href="/geschiedenis">Terug naar Geschiedenis</a> · <button class="og-knop licht" id="reset">Voortgang wissen</button></p>`);
+  <p class="og-meta"><a href="/wereldorde-reader">Naar de reader</a> · <a href="/geschiedenis">Terug naar Geschiedenis</a> · <button class="og-knop licht" id="reset">Voortgang wissen</button></p>`);
   app.querySelectorAll('.og-keuze[data-h]').forEach(b => b.addEventListener('click', () => nieuweRonde(+b.dataset.h)));
   app.querySelector('#toets').addEventListener('click', () => { history.pushState({ s: 'ronde' }, ''); if (toets && !toets.klaar) toetsVraag(); else if (toets && toets.v.some(v => v.o !== undefined && v.punten === undefined)) nakijken(); else toetsUitleg(); });
   app.querySelector('#open').addEventListener('click', () => { history.pushState({ s: 'ronde' }, ''); openLijst(); });
@@ -67,7 +69,7 @@ function toon() {
   let fb = '';
   if (klaar) {
     const ok = v.opts[v.gekozen].juist;
-    fb = `<p class="fb ${ok ? 'ok' : 'nok'}"><b>${ok ? 'Goed.' : 'Niet goed.'}</b> ${esc(q.u)} <span class="og-meta">(${esc(plek(q))})</span></p>`;
+    fb = `<p class="fb ${ok ? 'ok' : 'nok'}"><b>${ok ? 'Goed.' : 'Niet goed.'}</b> ${esc(q.u)} <span class="og-meta">(${(plek(q))})</span></p>`;
   }
   const laatste = r.i === r.vragen.length - 1;
   render(`<p class="og-meta">Vraag ${r.i + 1} van ${r.vragen.length} · ${esc(q.k)}</p>
@@ -88,7 +90,7 @@ function toon() {
 function einde() {
   const r = ronde;
   const fout = r.vragen.filter(v => !v.opts[v.gekozen].juist);
-  const lijst = fout.length ? '<h3>Dit ging nog niet goed</h3><ul>' + fout.map(v => `<li><b>${esc(v.q.v)}</b><br>${esc(v.opts.find(o => o.juist).t)}. ${esc(v.q.u)} <span class="og-meta">(${esc(plek(v.q))})</span></li>`).join('') + '</ul><p>Lees deze stukken nog eens.</p>' : '<p>Alles goed. Pak nog een ronde of kies een ander onderwerp.</p>';
+  const lijst = fout.length ? '<h3>Dit ging nog niet goed</h3><ul>' + fout.map(v => `<li><b>${esc(v.q.v)}</b><br>${esc(v.opts.find(o => o.juist).t)}. ${esc(v.q.u)} <span class="og-meta">(${(plek(v.q))})</span></li>`).join('') + '</ul><p>Lees deze stukken nog eens.</p>' : '<p>Alles goed. Pak nog een ronde of kies een ander onderwerp.</p>';
   render(`<p class="og-meta">Klaar</p><p class="og-score">${r.score} van ${r.vragen.length} goed</p>${lijst}
   <div class="og-acties"><button class="og-knop" id="weer">Nog een ronde</button><button class="og-knop licht" id="menu">Terug naar het begin</button></div>`);
   app.querySelector('#weer').addEventListener('click', () => nieuweRonde(r.h));
@@ -108,7 +110,7 @@ function openVraag(id) {
   render(`<p class="og-meta">Open vraag ${id} van ${OPEN.length} · ${esc(q.k)}</p>
   <blockquote class="og-bericht">${esc(q.b)}</blockquote><p class="og-vraag">${esc(q.v)}</p>
   <label class="og-label" for="antw">Jouw antwoord</label><textarea id="antw" class="og-tekst" rows="6" maxlength="900">${esc(a.tekst || '')}</textarea>
-  ${klaar ? `<div class="og-model"><p><b>Goed antwoord, 4 punten.</b> ${esc(q.goed)}</p><p><b>Half antwoord, 2 punten.</b> ${esc(q.half)}</p><p class="og-meta">Lees het na: ${esc(plek(q))}</p></div><p><b>Hoeveel punten geef jij jezelf?</b></p><div class="og-acties">${[0, 1, 2, 3, 4].map(n => `<button class="og-knop${a.punten === n ? '' : ' licht'}" data-p="${n}" aria-pressed="${a.punten === n}">${n}</button>`).join('')}</div>` : ''}
+  ${klaar ? `<div class="og-model"><p><b>Goed antwoord, 4 punten.</b> ${esc(q.goed)}</p><p><b>Half antwoord, 2 punten.</b> ${esc(q.half)}</p><p class="og-meta">Lees het na: ${(plek(q))}</p></div><p><b>Hoeveel punten geef jij jezelf?</b></p><div class="og-acties">${[0, 1, 2, 3, 4].map(n => `<button class="og-knop${a.punten === n ? '' : ' licht'}" data-p="${n}" aria-pressed="${a.punten === n}">${n}</button>`).join('')}</div>` : ''}
   <div class="og-acties">${klaar ? '' : `<button class="og-knop" id="model"${(a.tekst || '').trim().length < 20 ? ' disabled' : ''}>Kijk je antwoord na</button>`}${klaar && volgende ? '<button class="og-knop" id="vlg">Volgende open vraag</button>' : ''}<button class="og-knop licht" id="lijst">Alle open vragen</button></div>${klaar ? '' : '<p class="og-meta">Schrijf eerst minstens 20 tekens. Dan kun je nakijken.</p>'}`);
   const veld = app.querySelector('#antw'), m = app.querySelector('#model');
   veld.addEventListener('input', () => { a.tekst = veld.value; bewaarOpen(); if (m) m.disabled = veld.value.trim().length < 20; });
@@ -201,7 +203,7 @@ function uitslag() {
   const fout = mc.filter(v => v.keus !== 0);
   render(`<p class="og-meta">Uitslag van je oefentoets</p><p class="og-score">${p} van 39 punten</p><p>Dat zou een <b>${cijfer(p)}</b> zijn. Meerkeuze: ${pm} van 27. Open vragen: ${po} van 12, zelf nagekeken.</p>
   <p>${p >= 27 ? 'Je zit op een voldoende. Kijk nog naar de vragen die niet goed gingen.' : 'Je hebt nog ' + (27 - p) + (27 - p === 1 ? ' punt' : ' punten') + ' nodig voor een 5,5. Lees de stukken hieronder na en probeer het opnieuw.'}</p>
-  ${fout.length ? '<h3>Dit ging nog niet goed</h3><ul>' + fout.map(v => { const q = mcVraag(v.m); return `<li class="og-fout"><b>${esc(q.v)}</b><br>Jij koos: ${v.keus === null ? 'niets' : esc(q.o[v.keus])}<br>Goed is: ${esc(q.o[0])}<br>${esc(q.u)} <span class="og-meta">(${esc(plek(q))})</span></li>`; }).join('') + '</ul>' : '<p>Alle meerkeuzevragen zijn goed.</p>'}
+  ${fout.length ? '<h3>Dit ging nog niet goed</h3><ul>' + fout.map(v => { const q = mcVraag(v.m); return `<li class="og-fout"><b>${esc(q.v)}</b><br>Jij koos: ${v.keus === null ? 'niets' : esc(q.o[v.keus])}<br>Goed is: ${esc(q.o[0])}<br>${esc(q.u)} <span class="og-meta">(${(plek(q))})</span></li>`; }).join('') + '</ul>' : '<p>Alle meerkeuzevragen zijn goed.</p>'}
   <div class="og-acties"><button class="og-knop" id="weer">Nieuwe oefentoets</button><button class="og-knop licht" id="menu">Terug naar het begin</button></div>`);
   app.querySelector('#weer').addEventListener('click', toetsUitleg);
   app.querySelector('#menu').addEventListener('click', terug);

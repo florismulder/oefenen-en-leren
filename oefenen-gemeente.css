@@ -26,3 +26,4 @@
 .og-nav button[aria-current] { outline: 3px solid var(--accent); outline-offset: 1px; }
 .opt.gekozen { border-color: #1e1420; box-shadow: inset 0 0 0 2px #1e1420; }
 .og-fout { margin: 0 0 14px; }
+.og-meta a { color: var(--accent-ink); }
